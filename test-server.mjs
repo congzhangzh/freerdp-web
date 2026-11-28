@@ -10,8 +10,8 @@
 // copies it; the start command; the Linux host; the session manager only when install.json has it;
 // no client on it; the link to all files; no sideways scrolling at phone width in any tab; without install.json, or with a broken one, only the link to the kit's latest
 // release. rdp-kit-server first in each system's tab, then "Or step by step" and the tab's own steps.
-// Get a client: the two ways in the browser, uvx, the offline pack, pip, freerdp-tk, its
-// videos, the same fallback. Every page's header links to both, Get a client right after Get a server, and none
+// Get a client: the two ways in the browser, uvx (with the rename hint), the offline pack, pip, RDP Kit
+// Client (#rdp-kit-client; an old #freerdp-tk link lands there too), its videos, the same fallback. Every page's header links to both, Get a client right after Get a server, and none
 // to "Install as app" any more. Screenshots go to the out
 // dir (default out/). CHROME=<binary> picks another Chrome or Chromium.
 import { spawn } from "node:child_process";
@@ -182,7 +182,7 @@ check("the Windows host's video in its tab, the Mac host's in its own",
 check("macOS: a card per processor (a link that is not https left out), both archives linked",
   same(await ev("[...document.querySelectorAll('#macos section.distro h5')].map((h) => h.textContent)"), ["Apple Silicon", "Intel"])
   && await ev(`${JSON.stringify(want.mac.slice(0, 2).map((m) => m.url))}.every((u) => [...document.querySelectorAll('#macos a')].some((a) => a.href === u))`));
-check("no client, no freerdp-tk: they are on Get a client", await ev("document.querySelectorAll('#clients, #freerdp-tk').length") === 0);
+check("no client, no RDP Kit Client: they are on Get a client", await ev("document.querySelectorAll('#clients, #rdp-kit-client, #freerdp-tk').length") === 0);
 // every tab at phone width: what is hidden has no width to measure
 for (const id of ["linux", "windows", "macos", "notes", "server-ubuntu", "server-fedora"]) {
   await ev(`document.querySelector('.tabs a[href="#${id}"]').click(), true`); await sleep(100);
@@ -231,25 +231,34 @@ for (const [label, json] of [["without install.json", null], ["with a broken ins
 await screenshot("server-fallback.png");
 check("no page errors", !logs.some((l) => l.startsWith("EXCEPTION")), logs.filter((l) => l.startsWith("EXCEPTION")).join("; "));
 
-// Get a client: the native clients, freerdp-tk, its videos
+// Get a client: the native clients, RDP Kit Client, its videos
 await send("Emulation.setDeviceMetricsOverride", { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
 await open(sample, "client.html");
-check("client.html: the browser's two ways, the native client's three, then freerdp-tk",
-  same(await ev("[...document.querySelectorAll('main h2, main h3')].map((h) => h.id)"), ["browser", "page", "app", "native-clients", "uvx", "offline", "pip", "freerdp-tk"])
+check("client.html: the browser's two ways, the native client's three, then RDP Kit Client",
+  same(await ev("[...document.querySelectorAll('main h2, main h3')].map((h) => h.id)"), ["browser", "page", "app", "native-clients", "uvx", "offline", "pip", "rdp-kit-client"])
   && await ev("!!document.querySelector('#app ~ p a[href=\"install.html\"]')"));
 const clients = await ev("[...document.querySelectorAll('#clients tr')].slice(1).map((r) => [r.cells[0].textContent, r.cells[1].textContent, r.querySelector('a').href])");
 check("the clients table: platform and file link, a link that is not https left out",
   JSON.stringify(clients) === JSON.stringify(want.clients.slice(0, 2).map((c) => [c.platform, c.file, c.url])), JSON.stringify(clients.map((c) => c[0])));
 check("uvx and pip each with their line and a Copy button, around the offline pack's table", await ev("document.querySelector('#clients + h3')?.id") === "pip"
   && same(await ev("[...document.querySelectorAll('#native .copyable')].map((c) => [c.querySelector('pre').textContent, !!c.querySelector('button[data-copy]')])"),
-    [["uvx freerdp-tk", true], ["pip install freerdp-tk", true]]));
+    [["uvx rdp-kit-client", true], ["pip install rdp-kit-client", true]]));
+check("the rename hint right under the uvx line, the links to rdp-kit-client's code and PyPI page",
+  (await ev("document.querySelector('#uvx ~ .copyable + p.hint')?.textContent") || "").startsWith("It was called freerdp-tk: uvx freerdp-tk still works")
+  && same(await ev("[...document.querySelectorAll('#rdp-kit-client ~ p a')].slice(0, 2).map((a) => a.href)"), ["https://github.com/congzhangzh/rdp-kit-client", "https://pypi.org/project/rdp-kit-client/"]));
+check("the old name freerdp-tk only in the rename hint", await ev(`(() => { const hint = document.querySelector('#uvx ~ .copyable + p.hint');
+  return [...document.querySelectorAll('main p, main h2, main h3')].filter((e) => e !== hint && e.textContent.includes('freerdp-tk')).length; })()`) === 0);
+await ev("window.scrollTo(0, 0), location.hash = 'freerdp-tk', true"); await sleep(300);
+check("an old #freerdp-tk link lands on RDP Kit Client", Math.abs(await ev("document.getElementById('rdp-kit-client').getBoundingClientRect().top")) < 40,
+  `top ${await ev("document.getElementById('rdp-kit-client').getBoundingClientRect().top")}`);
+await ev("history.replaceState(null, '', location.pathname), window.scrollTo(0, 0), true");
 // opened with the section in its address: the page draws it after the browser looked for it
 await open(sample, "client.html#pip");
 check("client.html#pip, opened afresh, scrolls to With pip", Math.abs(await ev("document.getElementById('pip').getBoundingClientRect().top")) < 40,
   `top ${await ev("document.getElementById('pip').getBoundingClientRect().top")}`);
 await open(sample, "client.html");
 const clips = await ev("[...document.querySelectorAll('#native figure.clip')].map((f) => [f.querySelector('b').textContent, f.querySelector('video').getAttribute('src'), f.querySelector('video').getAttribute('poster'), f.querySelector('video').preload])");
-check("demo.json's freerdp-tk videos, each with its title and poster, loading nothing before play",
+check("demo.json's client videos, each with its title and poster, loading nothing before play",
   JSON.stringify(clips) === JSON.stringify(JSON.parse(demoJson).clients.map((c) => [c.title, c.src, c.poster, "none"])), JSON.stringify(clips.map((c) => c[0])));
 check("client.html: the link to all files, the fallback line gone", (await ev("document.getElementById('native').innerText")).includes("All files and checksums: " + want.url)
   && await ev("!document.getElementById('nativeFallback')"));

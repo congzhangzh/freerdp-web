@@ -199,8 +199,8 @@ await zh.open("client.html");
 const native = await zh.ev("document.getElementById('native').innerText") || "";
 check("zh: client.html with a Chinese title, its two parts in Chinese", await zh.ev("document.title") === "获取客户端 · FreeRDP Web"
   && JSON.stringify(await zh.ev("[...document.querySelectorAll('main h2')].map((h) => h.textContent)")) === JSON.stringify(["在浏览器里", "原生客户端"]));
-check("zh: the clients' labels in Chinese, the uvx command as it is", ["平台", "文件", "freerdp-tk：连接窗口", "全部文件及校验和："].every((s) => native.includes(s))
-  && native.includes("uvx freerdp-tk"), native.split("\n").slice(0, 3).join(" | "));
+check("zh: the clients' labels in Chinese, the uvx command as it is", ["平台", "文件", "RDP Kit Client：连接窗口", "全部文件及校验和："].every((s) => native.includes(s))
+  && native.includes("uvx rdp-kit-client"), native.split("\n").slice(0, 3).join(" | "));
 
 // every page at phone width, in Chinese
 await zh.width(390);
