@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261128.3
+
+- **Get a client: RDP Kit Client.** The connection window freerdp-tk is now RDP Kit Client:
+  `uvx rdp-kit-client`, `pip install rdp-kit-client`, the offline pack's rdp-kit-client.cmd and
+  rdp-kit-client.command, its code at github.com/congzhangzh/rdp-kit-client. A line under the uvx
+  command says that `uvx freerdp-tk` still works for now and that saved connections stay. The
+  section is #rdp-kit-client; an old #freerdp-tk link lands on it.
+
 ## 20261128.2
 
 - **Get a server: rdp-kit-server first.** Each system's tab (Linux, Windows, macOS) starts with
