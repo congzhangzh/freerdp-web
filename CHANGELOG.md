@@ -15,6 +15,13 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261129.1
+
+- **Get a client: freerdp-tk stopped at 20261129.1.** The line under the uvx command now says
+  that the old name stopped at version 20261129.1 and that newer versions come with
+  `uvx rdp-kit-client`; saved connections still come along. (It said `uvx freerdp-tk` still
+  works for now: true until rdp-kit-client 20261129.2, which no longer publishes freerdp-tk.)
+
 ## 20261128.3
 
 - **Get a client: RDP Kit Client.** The connection window freerdp-tk is now RDP Kit Client:

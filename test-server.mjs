@@ -244,7 +244,7 @@ check("uvx and pip each with their line and a Copy button, around the offline pa
   && same(await ev("[...document.querySelectorAll('#native .copyable')].map((c) => [c.querySelector('pre').textContent, !!c.querySelector('button[data-copy]')])"),
     [["uvx rdp-kit-client", true], ["pip install rdp-kit-client", true]]));
 check("the rename hint right under the uvx line, the links to rdp-kit-client's code and PyPI page",
-  (await ev("document.querySelector('#uvx ~ .copyable + p.hint')?.textContent") || "").startsWith("It was called freerdp-tk: uvx freerdp-tk still works")
+  (await ev("document.querySelector('#uvx ~ .copyable + p.hint')?.textContent") || "").startsWith("It used to be called freerdp-tk. That name stopped at version 20261129.1")
   && same(await ev("[...document.querySelectorAll('#rdp-kit-client ~ p a')].slice(0, 2).map((a) => a.href)"), ["https://github.com/congzhangzh/rdp-kit-client", "https://pypi.org/project/rdp-kit-client/"]));
 check("the old name freerdp-tk only in the rename hint", await ev(`(() => { const hint = document.querySelector('#uvx ~ .copyable + p.hint');
   return [...document.querySelectorAll('main p, main h2, main h3')].filter((e) => e !== hint && e.textContent.includes('freerdp-tk')).length; })()`) === 0);
