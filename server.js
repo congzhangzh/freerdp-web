@@ -23,7 +23,7 @@
 // One entry of "server" per distribution release ("Debian 13", "Ubuntu 26.04", "Fedora 45"…);
 // the page groups them by the name's first word. Without the file, or with one it cannot read
 // (a local build), each page keeps its one line that links to the kit's latest release.
-// With the native clients, Get a client shows freerdp-tk, their connection window, and its demo videos:
+// With the native clients, Get a client shows RDP Kit Client (rdp-kit-client, once freerdp-tk), their connection window, and its demo videos:
 // demo/demo.json's "clients" (the kit records them; without them, no videos).
 // Everything is built with textContent, never as HTML: the installed app requires Trusted Types.
 (function (root) {
@@ -81,7 +81,7 @@
     return { release: text(data.release), url: https(data.url) || LATEST, families, start: text(data.start), clients, linux, sesman, windows, mac, av2 };
   }
 
-  // demo.json's videos of a kind: "clients" (freerdp-tk, Get a client), "windows" or "mac" (the
+  // demo.json's videos of a kind: "clients" (RDP Kit Client, Get a client), "windows" or "mac" (the
   // Windows and macOS hosts, Get a server): [{ title, src, poster, caption }], files next to the page in
   // demo/ only; anything else is skipped. Title and caption in the page's language where the kit
   // wrote one (the entry's i18n.<lang>, i18n.js's kit()), else in English.
@@ -152,9 +152,12 @@
   // every tab around an element, outermost last
   function reveal(e) { for (let p = e; p; p = p.parentElement) if (p.dataset?.tab) select(p.dataset.tab, p.id); }
   // the address's section, if it is one of these: its tabs open, and it comes into view
+  // a section's old id: links to it keep working
+  const MOVED = { "freerdp-tk": "rdp-kit-client" };
   function fromAddress(into) {
     let id = "";
     try { id = decodeURIComponent(location.hash.slice(1)); } catch (e) {}
+    if (Object.hasOwn(MOVED, id)) id = MOVED[id];
     const target = id && document.getElementById(id);
     if (!target || !into.contains(target)) return false;
     reveal(target);
@@ -302,26 +305,27 @@
     settle(into);
   }
 
-  // Get a client: the native client's three ways (uvx, the offline pack, pip), then freerdp-tk and
-  // its videos
+  // Get a client: the native client's three ways (uvx, the offline pack, pip), then RDP Kit Client
+  // (rdp-kit-client, once freerdp-tk) and its videos
   function renderClients(k, into, videos = []) {
     const out = document.createDocumentFragment();
     out.append(from(k),
       el("h3", { id: "uvx", text: t("cli.uvx", "With uvx") }),
       el("p", { text: t("cli.uvxWhy", "One line, if you have uv: it brings the client, a Python with Tk and the connection window.") }),
-      copyable("uvx freerdp-tk"),
+      copyable("uvx rdp-kit-client"),
+      el("p", { class: "hint", text: t("cli.renamed", "It was called freerdp-tk: uvx freerdp-tk still works for now and starts RDP Kit Client, and your saved connections stay.") }),
       el("h3", { id: "offline", text: t("cli.offline", "Download: an offline pack") }),
-      el("p", { text: t("cli.offlineWhy", "An archive with everything inside, for a computer with no Python or no network. Unpack it and start freerdp-tk (Windows: freerdp-tk.cmd; macOS: freerdp-tk.command, in Finder).") }));
+      el("p", { text: t("cli.offlineWhy", "An archive with everything inside, for a computer with no Python or no network. Unpack it and start rdp-kit-client (Windows: rdp-kit-client.cmd; macOS: rdp-kit-client.command, in Finder).") }));
     const table = el("table", { id: "clients" }, el("tr", {}, el("th", { text: t("srv.platform", "Platform") }), el("th", { text: t("srv.file", "File") })));
     for (const c of k.clients) table.append(el("tr", {}, el("td", { text: c.platform }), el("td", {}, link(c.url, c.file))));
     out.append(table,
       el("h3", { id: "pip", text: t("cli.pip", "With pip") }),
-      el("p", { text: t("cli.pipWhy", "Into a Python 3.10 or newer that has Tk. A Linux system Python often lacks it: freerdp-tk then says what to install.") }),
-      copyable("pip install freerdp-tk"),
-      el("h3", { id: "freerdp-tk", text: t("srv.tk", "freerdp-tk, the connection window") }),
-      el("p", { text: t("srv.tkWhy", "All three give you freerdp-tk: a window that keeps your connections, their passwords in the system's own keyring, and starts the client.") }),
-      el("p", {}, t("srv.tkLinks", "Its code and how to use it: "), link("https://github.com/congzhangzh/freerdp-tk", "github.com/congzhangzh/freerdp-tk"),
-        " · ", link("https://pypi.org/project/freerdp-tk/", "PyPI")));
+      el("p", { text: t("cli.pipWhy", "Into a Python 3.10 or newer that has Tk. A Linux system Python often lacks it: RDP Kit Client then says what to install.") }),
+      copyable("pip install rdp-kit-client"),
+      el("h3", { id: "rdp-kit-client", text: t("srv.tk", "RDP Kit Client, the connection window") }),
+      el("p", { text: t("srv.tkWhy", "All three give you RDP Kit Client: a window that keeps your connections, their passwords in the system's own keyring, and starts the client.") }),
+      el("p", {}, t("srv.tkLinks", "Its code and how to use it: "), link("https://github.com/congzhangzh/rdp-kit-client", "github.com/congzhangzh/rdp-kit-client"),
+        " · ", link("https://pypi.org/project/rdp-kit-client/", "PyPI")));
     if (videos.length) out.append(shelf(videos));
     out.append(all(k));
     into.replaceChildren(out);
@@ -345,7 +349,7 @@
       const show = () => (server ? renderServer(k, into, videos()) : renderClients(k, into, videos()));
       show();
       // the address's section, drawn only now (the browser looked for it before): on both pages,
-      // so a link such as client.html#uvx lands there too
+      // so client.html#rdp-kit-client and an old #freerdp-tk land there too
       fromAddress(into);
       addEventListener("hashchange", () => fromAddress(into));
       if (server) {
