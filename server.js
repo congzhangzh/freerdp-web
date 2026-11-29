@@ -313,7 +313,7 @@
       el("h3", { id: "uvx", text: t("cli.uvx", "With uvx") }),
       el("p", { text: t("cli.uvxWhy", "One line, if you have uv: it brings the client, a Python with Tk and the connection window.") }),
       copyable("uvx rdp-kit-client"),
-      el("p", { class: "hint", text: t("cli.renamed", "It was called freerdp-tk: uvx freerdp-tk still works for now and starts RDP Kit Client, and your saved connections stay.") }),
+      el("p", { class: "hint", text: t("cli.renamed", "It used to be called freerdp-tk. That name stopped at version 20261129.1; for newer versions, use uvx rdp-kit-client. Your saved connections come along.") }),
       el("h3", { id: "offline", text: t("cli.offline", "Download: an offline pack") }),
       el("p", { text: t("cli.offlineWhy", "An archive with everything inside, for a computer with no Python or no network. Unpack it and start rdp-kit-client (Windows: rdp-kit-client.cmd; macOS: rdp-kit-client.command, in Finder).") }));
     const table = el("table", { id: "clients" }, el("tr", {}, el("th", { text: t("srv.platform", "Platform") }), el("th", { text: t("srv.file", "File") })));
