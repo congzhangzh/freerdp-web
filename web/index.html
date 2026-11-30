@@ -143,6 +143,17 @@
         <label><input id="fs" type="checkbox"> <span data-i18n="set.fullscreen">Full screen</span></label>
       </div>
       <p class="hint muted" id="cameraReason" hidden></p>
+      <!-- USB (experiment, probe branch only): WebUSB in Chrome and Edge; app.js shows it where
+           navigator.usb exists, and enables it in a client built with urbdrc + libusb's WebUSB backend -->
+      <div id="usbRow" hidden>
+        <p><button id="usbShare" type="button" class="small" data-i18n="set.usb" disabled>Share a USB device (experiment)</button>
+          <small class="muted" id="usbNote" data-i18n="set.usbNote">(not in this build)</small></p>
+        <p class="hint muted" data-i18n="set.usbHelp">Chrome asks which device to share; it goes to the remote computer while you're connected. One device at a time; webcams and sound devices don't work this way.</p>
+        <p class="hint muted" data-i18n="set.usbForget">Chrome remembers the devices you allowed; you can remove them in Chrome's settings for this app (USB devices).</p>
+        <ul id="usbList" class="hint"></ul>
+        <p class="hint" id="usbReason" role="status" hidden></p>
+      </div>
+      <p class="hint muted" id="usbNone" data-i18n="set.usbAppOnly" hidden>USB sharing works only in the installed app in Chrome.</p>
     </fieldset>
     <fieldset>
       <legend data-i18n="set.video">Video</legend>

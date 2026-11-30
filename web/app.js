@@ -551,6 +551,8 @@ function moduleConfig() {
     }
     // a client built with the browser camera backend (FreeRDP's rdpecam "emscripten")
     if (typeof Module._camera_emscripten_release === "function") { cameraReady = true; showCamera(); updateSessionText(); }
+    // a client built with urbdrc on libusb's WebUSB backend (the USB experiment)
+    if (typeof Module._libusb_get_version === "function") { usbReady = true; showUsb(); }
     if (autoconnect) { autoconnect = false; connect(); }   // the first client only
   },
   onExit(code) {
@@ -1886,6 +1888,8 @@ async function connect(againPassword = null, retrying = false) {
     let args;
     try { args = FreeRDPVault.connectionArgs(resolved, size, scale); } finally { resolved.password = ""; }
     clipboardOn = !args.some((a) => /^-clipboard$|^[/+]clipboard:(?:off|false)$/i.test(a));
+    // the USB devices picked on this page (the experiment): already granted, so libusb lists them
+    { const usb = usbReady ? usbArg() : ""; if (usb) args.push(usb); }
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
     } else if (!window.WebSocket.counted) {
@@ -2216,6 +2220,67 @@ async function cameraList() {
     return list;
   } catch (e) { log("[page] no camera list: " + (e?.name || e)); return []; }
 }
+// USB (an experiment: the probe branch only, never the site). WebUSB (navigator.usb: Chrome and
+// Edge) and a client built with FreeRDP's urbdrc on libusb's WebUSB backend (Module._libusb_get_version
+// exported). That backend has no hotplug: it lists, once, when urbdrc starts, the devices this page
+// already holds (navigator.usb.getDevices()), so a device is picked before Connect, one per click,
+// in Chrome's own chooser, and the session gets /usb:id:<vid>:<pid>[#…] for exactly those. Keyboards,
+// mice (HID, interface class 3) and hubs (device class 9) are left out of the chooser; webcams and
+// sound devices can't work (no isochronous transfers in WebUSB).
+const USB_EXCLUDE = [{ classCode: 3 }, { classCode: 9 }];
+let usbReady = false;
+const usbShared = [];   // the USBDevice objects picked on this page, in order
+const hex4 = (n) => n.toString(16).padStart(4, "0");
+const usbId = (d) => hex4(d.vendorId) + ":" + hex4(d.productId);
+const usbName = (d) => d.productName || d.manufacturerName || usbId(d);
+// the /usb argument for the picked devices, or "" (urbdrc's parser: hex, ':' inside, '#' between)
+function usbArg() {
+  const ids = [...new Set(usbShared.map(usbId))];
+  return ids.length ? "/usb:id:" + ids.join("#") : "";
+}
+function usbSay(text) { $("usbReason").textContent = text; $("usbReason").hidden = !text; }
+function showUsb() {
+  const web = !!navigator.usb;
+  $("usbRow").hidden = !web; $("usbNone").hidden = web;
+  if (!web) return;
+  $("usbShare").disabled = !usbReady || !window.isSecureContext; $("usbNote").hidden = usbReady;
+  const list = $("usbList");
+  list.replaceChildren(...usbShared.map((d) => {
+    const li = document.createElement("li"), stop = document.createElement("button");
+    li.append(t("set.usbShared", "{device} is shared with the remote computer.", { device: usbName(d) }), " · ");
+    stop.type = "button"; stop.className = "small"; stop.textContent = t("set.usbStop", "Stop sharing");
+    stop.addEventListener("click", () => usbStop(d));
+    li.append(stop);
+    return li;
+  }));
+}
+// Chrome's chooser, on the click; then a quick open and close, so a device that this computer's own
+// driver holds (Windows without WinUSB, a USB stick on a Mac) is named here, not deep in the session
+async function usbPick() {
+  usbSay("");
+  let d;
+  try { d = await navigator.usb.requestDevice({ filters: [], exclusionFilters: USB_EXCLUDE }); }
+  catch (e) { log("[page] usb: nothing picked (" + (e?.name || e) + ")"); return; }   // closed the chooser: say nothing
+  try { await d.open(); await d.close(); }
+  catch (e) {
+    log(`[page] usb: ${usbId(d)} "${usbName(d)}" could not be opened: ${e?.name || e}: ${e?.message || ""}`);
+    usbSay(t("set.usbOpenFailed", "{device} couldn't be opened: this computer's own driver is using it. On Windows, give it WinUSB with Zadig (see the README); on a Mac, a USB stick can't be shared from the browser.", { device: usbName(d) }));
+    return;
+  }
+  if (!usbShared.includes(d)) usbShared.push(d);
+  log(`[page] usb: ${usbId(d)} "${usbName(d)}" picked (class ${d.deviceClass}, ${d.configurations?.length ?? 0} configuration(s))`);
+  showUsb();
+}
+// forget() takes back Chrome's permission too, so libusb no longer lists it at the next Connect
+async function usbStop(d) {
+  const at = usbShared.indexOf(d);
+  if (at >= 0) usbShared.splice(at, 1);
+  try { await d.forget(); } catch (e) { log("[page] usb: forget failed: " + (e?.name || e)); }
+  log(`[page] usb: ${usbId(d)} no longer shared`);
+  usbSay(""); showUsb();
+}
+$("usbShare").addEventListener("click", () => { usbPick(); });
+showUsb();
 function showGo() { $("go").textContent = goReady ? t("form.connect", "Connect") : t("form.loading", "Loading…"); }
 function showMicTitle() {
   $("optMic").parentElement.title = micReady ? t("set.micTitle", "Send this browser's microphone to the remote session (the browser asks first)")
@@ -2223,7 +2288,7 @@ function showMicTitle() {
 }
 function showFsButton() { $("tbFs").textContent = document.fullscreenElement || filling ? t("tb.window", "Window") : t("tb.fullscreen", "Full screen"); }
 globalThis.FreeRDPi18n?.onChange(() => {
-  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); showLogView();
+  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); showLogView();
   updateSessionText(); showHotkeys(); updateRoute(); status(...statusLine);
 });
 
