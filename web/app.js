@@ -2261,6 +2261,18 @@ async function usbPick() {
   let d;
   try { d = await navigator.usb.requestDevice({ filters: [], exclusionFilters: USB_EXCLUDE }); }
   catch (e) { log("[page] usb: nothing picked (" + (e?.name || e) + ")"); return; }   // closed the chooser: say nothing
+  return usbAdd(d);
+}
+// For the experiment's CI driver only (no button, nothing calls it on its own): share the devices
+// Chrome already grants this page without a chooser (an enterprise policy, WebUsbAllowDevicesForUrls),
+// through the same check as a pick. Resolves to the number now shared. The page itself never shares a
+// remembered device: only a click does.
+window.freerdpUsbShareGranted = async () => {
+  if (!navigator.usb || !usbReady) return 0;
+  for (const d of await navigator.usb.getDevices()) await usbAdd(d);
+  return usbShared.length;
+};
+async function usbAdd(d) {
   try { await d.open(); await d.close(); }
   catch (e) {
     log(`[page] usb: ${usbId(d)} "${usbName(d)}" could not be opened: ${e?.name || e}: ${e?.message || ""}`);

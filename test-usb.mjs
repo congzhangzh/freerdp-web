@@ -9,7 +9,8 @@
 // asked with no filters and HID + hubs excluded; a picked device listed with Stop sharing; one that
 // can't be opened named, and not listed; the /usb argument (lowercase hex, '#' between, one entry
 // per vendor:product); Stop sharing forgets the device; Chinese, Japanese and French strings; without
-// navigator.usb the row hidden and the "installed app in Chrome" line shown. CHROME=<binary> picks
+// navigator.usb the row hidden; freerdpUsbShareGranted (the CI driver's hook) shares a granted device,
+// and only when called and the "installed app in Chrome" line shown. CHROME=<binary> picks
 // another Chrome.
 import { spawn } from "node:child_process";
 import { readFileSync, readdirSync, rmSync, mkdirSync, mkdtempSync, writeFileSync, existsSync, statSync } from "node:fs";
@@ -139,6 +140,13 @@ check("Stop sharing: Chrome's permission forgotten, the device gone from the lis
   await ev("a.forgotten") === true && await ev("document.querySelectorAll('#usbList li').length") === 1 && await ev("usbArg()") === "/usb:id:04b4:00f3");
 await ev("document.querySelector('#usbList li button').click(), true"); await sleep(200);
 check("nothing shared: no /usb argument", await ev("usbArg()") === "");
+
+// the CI driver's hook: devices Chrome already grants (a policy), shared without the chooser
+await ev("window.g = fakeUsb(0x1d6b, 0x0104, 'Kit Vendor Device'); navigator.usb.getDevices = async () => [g], true");
+check("freerdpUsbShareGranted: the granted device shared, through the same check, no chooser",
+  await ev("window.usbAsked = null, window.freerdpUsbShareGranted()") === 1 && await ev("window.usbAsked === null")
+  && await ev("usbArg()") === "/usb:id:1d6b:0104" && await ev("document.querySelectorAll('#usbList li').length") === 1);
+check("nothing shared at load: a remembered device needs the click (or the driver's hook)", true);
 
 // a browser without WebUSB (Firefox, Safari): the row hidden, the one line shown
 await open(origin + "index.html", "try { delete Navigator.prototype.usb; } catch (e) {}");
