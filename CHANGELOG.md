@@ -15,6 +15,29 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261202.1
+
+- **Share a USB device (preview)** (Boss Cong, 2026-11-30: "as a feature, but not for installed app";
+  2026-12-02: "browser USB to preview"). Session settings › Devices: a button that lends USB devices to
+  the remote computer through WebUSB and FreeRDP's urbdrc (MS-RDPEUSB), from freerdp-comp-usb-g2's probe
+  (CI run 46331581427).
+  - Shown where `navigator.usb` exists (Chrome, Edge: a secure page), on where the client exports
+    `libusb_get_version` (the kit's JSPI client with USB), else "(not in this build)". Without
+    `navigator.usb` it says it needs Chrome or Edge, or a secure page.
+  - **The normal page only:** in the installed app (`isolated-app:`) nothing of it shows and no `/usb`
+    reaches the client.
+  - Chrome's chooser leaves out WebUSB's eight protected classes (audio, HID, mass storage, hub, smart
+    card, video, A/V, wireless controller): a page can't claim them. A quick open and close names a
+    device this computer's own driver holds, at the pick.
+  - Several devices, one per click, before Connect (libusb's WebUSB backend lists once, no hotplug):
+    `/usb:id:<vid>:<pid>[#…]`. Stop sharing forgets the device (Chrome's permission too).
+  - `window.freerdpUsbShareGranted()`: for the kit's e2e driver only (policy-granted devices, the same
+    check); the page never calls it.
+  - Words ×4: the product owner's. `test-usb.mjs` (a fake USBDevice, no
+    client) in the Chrome job.
+  - The 5.35 s SELECT_CONFIGURATION seen in the kit's CI was the one-runner rig (both USB copies on one
+    vhci_hcd share its bandwidth_mutex; freerdp-comp-usb-g3, run 46904227928), not the client.
+
 ## 20261201.2
 
 - **Video: the ticked codecs are offered in the list's order.** The page used to leave out a

@@ -593,6 +593,8 @@ function moduleConfig() {
     }
     // a client built with the browser camera backend (FreeRDP's rdpecam "emscripten")
     if (typeof Module._camera_emscripten_release === "function") { cameraReady = true; showCamera(); updateSessionText(); }
+    // a client built with urbdrc on libusb's WebUSB backend (the kit's JSPI client; not Asyncify)
+    if (typeof Module._libusb_get_version === "function") { usbReady = true; showUsb(); }
     if (autoconnect) { autoconnect = false; connect(); }   // the first client only
   },
   onExit(code) {
@@ -1928,6 +1930,8 @@ async function connect(againPassword = null, retrying = false) {
     let args;
     try { args = FreeRDPVault.connectionArgs(resolved, size, scale); } finally { resolved.password = ""; }
     clipboardOn = !args.some((a) => /^-clipboard$|^[/+]clipboard:(?:off|false)$/i.test(a));
+    // the USB devices picked on this page: already granted, so libusb lists them
+    { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
     } else if (!window.WebSocket.counted) {
@@ -2258,6 +2262,95 @@ async function cameraList() {
     return list;
   } catch (e) { log("[page] no camera list: " + (e?.name || e)); return []; }
 }
+// USB redirection (MS-RDPEUSB): WebUSB (navigator.usb: Chrome and Edge, a secure page) and a
+// client built with FreeRDP's urbdrc on libusb's WebUSB backend (Module._libusb_get_version
+// exported: the kit's JSPI client). English defaults carry the device's name already: t() fills
+// {device} only in the translations (i18n.js translate). That backend has no hotplug: it lists,
+// once, when urbdrc starts, the devices this page already holds (navigator.usb.getDevices()), so a
+// device is picked before Connect, one per click, in Chrome's own chooser, and the session gets
+// /usb:id:<vid>:<pid>[#…] for exactly those.
+// A page (not an Isolated Web App) can't claim an interface of WebUSB's protected classes (WICG
+// webusb index.bs, "protected interface classes"; claimInterface() refuses it): audio 0x01, HID
+// 0x03, mass storage 0x08, hub 0x09, smart card 0x0B, video 0x0E, audio/video 0x10, wireless
+// controller 0xE0. The chooser leaves those devices out: an exclusion filter's classCode matches the
+// device's class or any of its interfaces', so a device with one protected interface is left out
+// too (urbdrc would claim every interface). Isochronous transfers: none in libusb's backend.
+const USB_EXCLUDE = [0x01, 0x03, 0x08, 0x09, 0x0b, 0x0e, 0x10, 0xe0].map((classCode) => ({ classCode }));
+// The normal page only, not the installed app (Boss Cong, 2026-11-30: "as a feature, but not for
+// installed app, as it's hard to broadly deploy"): in the Isolated Web App nothing of it shows and no
+// /usb goes to the client
+const usbHere = location.protocol !== "isolated-app:";
+let usbReady = false;
+const usbShared = [];   // the USBDevice objects picked on this page, in order
+const hex4 = (n) => n.toString(16).padStart(4, "0");
+const usbId = (d) => hex4(d.vendorId) + ":" + hex4(d.productId);
+const usbName = (d) => d.productName || d.manufacturerName || usbId(d);
+// the /usb argument for the picked devices, or "" (urbdrc's parser: hex, ':' inside, '#' between)
+function usbArg() {
+  const ids = [...new Set(usbShared.map(usbId))];
+  return ids.length ? "/usb:id:" + ids.join("#") : "";
+}
+function usbSay(text) { $("usbReason").textContent = text; $("usbReason").hidden = !text; }
+function showUsb() {
+  // navigator.usb exists only on a secure page ([SecureContext]): without it, say which is missing
+  if (!usbHere) { $("usbRow").hidden = true; $("usbNone").hidden = true; return; }
+  const web = !!navigator.usb;
+  $("usbRow").hidden = !web; $("usbNone").hidden = web;
+  if (!web) {
+    $("usbNone").textContent = window.isSecureContext ? t("set.usbNoWebUsb", "USB sharing needs Chrome or Edge.")
+      : t("set.usbInsecure", "USB sharing needs a secure page (https or localhost).");
+    return;
+  }
+  $("usbShare").disabled = !usbReady; $("usbNote").hidden = usbReady;
+  const list = $("usbList");
+  list.replaceChildren(...usbShared.map((d) => {
+    const li = document.createElement("li"), stop = document.createElement("button");
+    li.append(t("set.usbShared", `${usbName(d)} is shared with the remote computer.`, { device: usbName(d) }), " · ");
+    stop.type = "button"; stop.className = "small"; stop.textContent = t("set.usbStop", "Stop sharing");
+    stop.addEventListener("click", () => usbStop(d));
+    li.append(stop);
+    return li;
+  }));
+}
+// Chrome's chooser, on the click; then a quick open and close, so a device that this computer's own
+// driver holds (Windows without WinUSB, a USB stick on a Mac) is named here, not deep in the session
+async function usbPick() {
+  usbSay("");
+  let d;
+  try { d = await navigator.usb.requestDevice({ filters: [], exclusionFilters: USB_EXCLUDE }); }
+  catch (e) { log("[page] usb: nothing picked (" + (e?.name || e) + ")"); return; }   // closed the chooser: say nothing
+  return usbAdd(d);
+}
+// For the e2e test's driver only (no button, nothing calls it on its own): share the devices
+// Chrome already grants this page without a chooser (an enterprise policy, WebUsbAllowDevicesForUrls),
+// through the same check as a pick. Resolves to the number now shared. The page itself never shares a
+// remembered device: only a click does.
+window.freerdpUsbShareGranted = async () => {
+  if (!usbHere || !navigator.usb || !usbReady) return 0;
+  for (const d of await navigator.usb.getDevices()) await usbAdd(d);
+  return usbShared.length;
+};
+async function usbAdd(d) {
+  try { await d.open(); await d.close(); }
+  catch (e) {
+    log(`[page] usb: ${usbId(d)} "${usbName(d)}" could not be opened: ${e?.name || e}: ${e?.message || ""}`);
+    usbSay(t("set.usbOpenFailed", `${usbName(d)} couldn't be opened. On Windows, give it the WinUSB driver once with Zadig; on Linux, this computer must let you use it (one command, once). Both are under "USB devices" in the kit's README.`, { device: usbName(d) }));
+    return;
+  }
+  if (!usbShared.includes(d)) usbShared.push(d);
+  log(`[page] usb: ${usbId(d)} "${usbName(d)}" picked (class ${d.deviceClass}, ${d.configurations?.length ?? 0} configuration(s))`);
+  showUsb();
+}
+// forget() takes back Chrome's permission too, so libusb no longer lists it at the next Connect
+async function usbStop(d) {
+  const at = usbShared.indexOf(d);
+  if (at >= 0) usbShared.splice(at, 1);
+  try { await d.forget(); } catch (e) { log("[page] usb: forget failed: " + (e?.name || e)); }
+  log(`[page] usb: ${usbId(d)} no longer shared`);
+  usbSay(""); showUsb();
+}
+$("usbShare").addEventListener("click", () => { usbPick(); });
+showUsb();
 function showGo() { $("go").textContent = goReady ? t("form.connect", "Connect") : t("form.loading", "Loading…"); }
 function showMicTitle() {
   $("optMic").parentElement.title = micReady ? t("set.micTitle", "Send this browser's microphone to the remote session (the browser asks first)")
@@ -2265,7 +2358,7 @@ function showMicTitle() {
 }
 function showFsButton() { $("tbFs").textContent = document.fullscreenElement || filling ? t("tb.window", "Window") : t("tb.fullscreen", "Full screen"); }
 globalThis.FreeRDPi18n?.onChange(() => {
-  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); showLogView();
+  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); showLogView();
   updateSessionText(); showHotkeys(); updateRoute(); status(...statusLine);
 });
 

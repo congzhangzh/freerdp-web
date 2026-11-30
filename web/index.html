@@ -143,6 +143,18 @@
         <label><input id="fs" type="checkbox"> <span data-i18n="set.fullscreen">Full screen</span></label>
       </div>
       <p class="hint muted" id="cameraReason" hidden></p>
+      <!-- USB: WebUSB in Chrome and Edge; app.js shows it where navigator.usb exists, and enables it
+           in a client built with urbdrc + libusb's WebUSB backend (the kit's JSPI client) -->
+      <div id="usbRow" hidden>
+        <p><button id="usbShare" type="button" class="small" data-i18n="set.usb" disabled>Share a USB device (preview)</button>
+          <small class="muted" id="usbNote" data-i18n="set.usbNote">(not in this build)</small></p>
+        <p class="hint muted" data-i18n="set.usbHelp">Your browser asks which device to share; it goes to the remote computer while you're connected. Pick devices before you connect: one per click, and you can add more.</p>
+        <p class="hint muted" data-i18n="set.usbKinds">A web page can't share USB sticks, keyboards, mice, security keys, webcams, headsets, card readers or Bluetooth adapters, so the browser doesn't list them. Serial adapters, development boards and printers can be shared.</p>
+        <p class="hint muted" data-i18n="set.usbForget">Your browser remembers the devices you allowed for this site. Stop sharing takes that back; you can also remove them in the browser's site settings (USB devices).</p>
+        <ul id="usbList" class="hint"></ul>
+        <p class="hint" id="usbReason" role="status" hidden></p>
+      </div>
+      <p class="hint muted" id="usbNone" hidden></p>
     </fieldset>
     <fieldset>
       <legend data-i18n="set.video">Video</legend>
