@@ -2220,8 +2220,9 @@ async function cameraList() {
     return list;
   } catch (e) { log("[page] no camera list: " + (e?.name || e)); return []; }
 }
-// USB (an experiment: the probe branch only, never the site). WebUSB (navigator.usb: Chrome and
-// Edge) and a client built with FreeRDP's urbdrc on libusb's WebUSB backend (Module._libusb_get_version
+// USB (an experiment: the probe branch only, never the site). English defaults carry the device's
+// name already: t() fills {device} only in the translations (i18n.js translate).
+// WebUSB (navigator.usb: Chrome and Edge) and a client built with FreeRDP's urbdrc on libusb's WebUSB backend (Module._libusb_get_version
 // exported). That backend has no hotplug: it lists, once, when urbdrc starts, the devices this page
 // already holds (navigator.usb.getDevices()), so a device is picked before Connect, one per click,
 // in Chrome's own chooser, and the session gets /usb:id:<vid>:<pid>[#…] for exactly those. Keyboards,
@@ -2247,7 +2248,7 @@ function showUsb() {
   const list = $("usbList");
   list.replaceChildren(...usbShared.map((d) => {
     const li = document.createElement("li"), stop = document.createElement("button");
-    li.append(t("set.usbShared", "{device} is shared with the remote computer.", { device: usbName(d) }), " · ");
+    li.append(t("set.usbShared", `${usbName(d)} is shared with the remote computer.`, { device: usbName(d) }), " · ");
     stop.type = "button"; stop.className = "small"; stop.textContent = t("set.usbStop", "Stop sharing");
     stop.addEventListener("click", () => usbStop(d));
     li.append(stop);
@@ -2276,7 +2277,7 @@ async function usbAdd(d) {
   try { await d.open(); await d.close(); }
   catch (e) {
     log(`[page] usb: ${usbId(d)} "${usbName(d)}" could not be opened: ${e?.name || e}: ${e?.message || ""}`);
-    usbSay(t("set.usbOpenFailed", "{device} couldn't be opened: this computer's own driver is using it. On Windows, give it WinUSB with Zadig (see the README); on a Mac, a USB stick can't be shared from the browser.", { device: usbName(d) }));
+    usbSay(t("set.usbOpenFailed", `${usbName(d)} couldn't be opened: this computer's own driver is using it. On Windows, give it WinUSB with Zadig (see the README); on a Mac, a USB stick can't be shared from the browser.`, { device: usbName(d) }));
     return;
   }
   if (!usbShared.includes(d)) usbShared.push(d);
