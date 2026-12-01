@@ -23,13 +23,13 @@ test("video: the old AV1 choices become a Custom list that sends what they did (
 });
 test("video: a custom order is kept by leaving out what the server would take first", () => {
   const list = O.codecList([{id: "h264", on: true}, {id: "av2", on: true}, {id: "av1", on: true, i444: false}, {id: "rfx", on: true}]);
-  assert.deepEqual(list.map((r) => r.id), ["h264", "av2", "av1", "rfx", "progressive"]);   // the missing one comes last, off
+  assert.deepEqual(list.map((r) => r.id), ["h264", "av2", "av1", "rfx", "hevc", "progressive"]);   // the missing ones come last, off
   const rows = O.offered(list);
   assert.deepEqual(rows.map((r) => [r.id, r.offered, r.before ?? null]),
-    [["h264", true, null], ["av2", false, "h264"], ["av1", false, "h264"], ["rfx", true, null], ["progressive", false, null]]);
+    [["h264", true, null], ["av2", false, "h264"], ["av1", false, "h264"], ["rfx", true, null], ["hevc", false, null], ["progressive", false, null]]);
   assert.equal(O.gfx(list), "/gfx:AV2:off,AV1:off,AVC444,AVC420,RFX");
   // in the server's own order everything on is offered
-  assert.ok(O.offered(O.PRESETS.bandwidth()).every((r) => r.offered));
+  assert.ok(O.offered(O.PRESETS.bandwidth()).every((r) => r.offered || !r.on));
   // nothing on: only the basic codecs (planar, ClearCodec) remain
   assert.equal(O.gfx(O.codecList([])), "/gfx:AV2:off,AV1:off");
   // a skipped codec names the first one above it that it would beat
@@ -37,11 +37,55 @@ test("video: a custom order is kept by leaving out what the server would take fi
 });
 test("video: a stored list is cleaned, and Custom is the only choice that uses it", () => {
   const list = O.codecList([{id: "av1", on: true}, {id: "av1", on: false}, {id: "bogus", on: true}, null, {id: "rfx", on: "yes"}]);
-  assert.deepEqual(list.map((r) => [r.id, r.on]), [["av1", true], ["rfx", false], ["av2", false], ["h264", false], ["progressive", false]]);
+  assert.deepEqual(list.map((r) => [r.id, r.on]), [["av1", true], ["rfx", false], ["av2", false], ["hevc", false], ["h264", false], ["progressive", false]]);
   assert.equal(O.resolve({codec: "custom", codecs: [{id: "rfx", on: true}]}, "")[0], "/gfx:AV2:off,AV1:off,RFX");
   assert.equal(O.resolve({codec: "auto", codecs: [{id: "rfx", on: true}]}, "")[0], "/gfx");
   assert.ok(O.isDefault({codecs: [{id: "rfx", on: true}]}));   // the list is not a change while Video is Automatic
   assert.deepEqual(O.resolve({codec: "bandwidth"}, "/gfx:AV1:i420").filter((a) => /gfx/.test(a)), ["/gfx:AV1:i420"]);   // extra options win
+});
+// the browser's answers, as app.js gives them (the client's own codec strings)
+const HEVC_ALL = {hevc: {i420: true, i444: true, i420_10: true, i444_10: true}};
+const HEVC_420 = {hevc: {i420: true, i444: false, i420_10: false, i444_10: false}};
+const HEVC_NONE = {hevc: {i420: false, i444: false, i420_10: false, i444_10: false}};
+test("HEVC: the bit depth goes in the client's tokens (release-20261201.1), Automatic names none", () => {
+  const one = (r) => O.gfx(O.codecList([{id: "hevc", on: true, ...r}]), HEVC_ALL);
+  assert.equal(one({}), "/gfx:AV2:off,AV1:off,HEVC:i444");
+  assert.equal(one({i444: false}), "/gfx:AV2:off,AV1:off,HEVC:i420");
+  assert.equal(one({bits: "10"}), "/gfx:AV2:off,AV1:off,HEVC:i444:10");
+  assert.equal(one({i444: false, bits: "8"}), "/gfx:AV2:off,AV1:off,HEVC:i420:8");
+  assert.equal(one({bits: "12"}), "/gfx:AV2:off,AV1:off,HEVC:i444");   // not a choice: Automatic
+  // only HEVC keeps a bit depth; a stored one on another row is dropped
+  assert.equal(O.codecList([{id: "av1", on: true, bits: "10"}])[0].bits, "auto");
+  // the server takes HEVC after AV2 and AV1, before H.264
+  assert.equal(O.gfx(O.codecList([{id: "av1", on: true}, {id: "hevc", on: true, bits: "8"}, {id: "h264", on: true}]), HEVC_ALL),
+    "/gfx:AV2:off,AV1:i444,HEVC:i444:8,AVC444,AVC420");
+  assert.equal(O.offered(O.codecList([{id: "h264", on: true}, {id: "hevc", on: true}]), HEVC_ALL)[1].before, "h264");
+});
+test("HEVC: a form the browser says no to is never sent; not known yet, it is", () => {
+  const list = (r) => O.codecList([{id: "hevc", on: true, ...r}, {id: "h264", on: true, i444: false}]);
+  assert.equal(O.gfx(list({}), HEVC_NONE), "/gfx:AV2:off,AV1:off,AVC420");
+  assert.ok(O.offered(list({}), HEVC_NONE)[0].missing);
+  assert.equal(O.gfx(list({}), HEVC_420), "/gfx:AV2:off,AV1:off,AVC420");   // no 4:4:4 decoder
+  assert.equal(O.gfx(list({i444: false}), HEVC_420), "/gfx:AV2:off,AV1:off,HEVC:i420,AVC420");
+  // 10-bit it can't decode: the client would not start, so it goes as Automatic
+  assert.equal(O.gfx(list({i444: false, bits: "10"}), HEVC_420), "/gfx:AV2:off,AV1:off,HEVC:i420,AVC420");
+  assert.equal(O.gfx(list({i444: false, bits: "10"})), "/gfx:AV2:off,AV1:off,HEVC:i420:10,AVC420");   // no answers yet
+  assert.equal(O.hevcDecodes(HEVC_NONE), false); assert.equal(O.hevcDecodes(HEVC_420), true);
+  assert.equal(O.hevcDecodes({hevc: {i420: false, i444: null}}), null); assert.equal(O.hevcDecodes(undefined), null);
+});
+test("HEVC in the presets only where the browser decodes it (Least CPU: in hardware)", () => {
+  const video = (codec, env) => O.resolve({codec}, "", env)[0];
+  assert.equal(video("bandwidth", HEVC_ALL), "/gfx:AV2:i444,AV1:i444,HEVC:i444,AVC444,AVC420,progressive,RFX");
+  assert.equal(video("bandwidth", HEVC_420), "/gfx:AV2:i444,AV1:i444,HEVC:i420,AVC444,AVC420,progressive,RFX");
+  assert.equal(video("bandwidth", HEVC_NONE), "/gfx:AV2:i444,AV1:i444,AVC444,AVC420,progressive,RFX");
+  assert.equal(video("cpu", {...HEVC_ALL, hevcHardware: true}), "/gfx:AV2:off,AV1:off,HEVC:i420,AVC420,progressive,RFX");
+  assert.equal(video("cpu", {...HEVC_ALL, hevcHardware: true, av1Hardware: true}), "/gfx:AV2:off,AV1:i420,HEVC:i420,AVC420,progressive,RFX");
+  assert.equal(video("cpu", HEVC_ALL), "/gfx:AV2:off,AV1:off,AVC420,progressive,RFX");
+  // every preset row is in the server's order, so all that is on is offered
+  for (const env of [HEVC_ALL, HEVC_420, {...HEVC_ALL, hevcHardware: true, av1Hardware: true}])
+    for (const p of ["bandwidth", "cpu"]) assert.ok(O.offered(O.PRESETS[p](env), env).every((r) => r.offered || !r.on));
+  // the Custom list a fresh page starts from has HEVC off: nobody's saved list changes
+  assert.deepEqual(O.normalize({}).codecs.find((r) => r.id === "hevc"), {id: "hevc", on: false, i444: true, bits: "auto"});
 });
 test("the two priorities are opposite and never mixed", () => {
   const bw = O.resolve({strategy: "bandwidth"}, ""), sv = O.resolve({strategy: "server"}, "");

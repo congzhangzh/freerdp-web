@@ -314,9 +314,21 @@ await ev(`(() => { for (const s of ['input[name=codec][value="bandwidth"]', 'inp
   document.getElementById('host').value = '127.0.0.1:1'; document.getElementById('user').value = 'synthetic-user';
   document.getElementById('pass').value = 'synthetic-password';
   return true; })()`);
-// Video: Least data, every codec in the server's own order (Least CPU depends on the browser's hardware)
-const expected = "/gfx:AV2:i444,AV1:i444,AVC444,AVC420,progressive,RFX /sound -clipboard /network:broadband-low +compression /compression-level:2";
-check("the settings preview", await ev("document.getElementById('preview').textContent") === expected);
+// Video: Least data, every codec in the server's own order (Least CPU depends on the browser's hardware);
+// HEVC only where this browser decodes it, 4:4:4 where it can (the client's own codec strings)
+const hevc = await ev(`(async () => { const ok = async (codec) => typeof VideoDecoder === "function" && (await VideoDecoder.isConfigSupported({ codec })).supported;
+  return await ok("hvc1.4.10.L120.9E.08") ? "HEVC:i444," : await ok("hvc1.1.6.L93.B0") ? "HEVC:i420," : ""; })()`);
+const expected = `/gfx:AV2:i444,AV1:i444,${hevc}AVC444,AVC420,progressive,RFX /sound -clipboard /network:broadband-low +compression /compression-level:2`;
+// the page asks the browser too, and redraws when the answers are in
+for (let i = 0; i < 30 && await ev("document.getElementById('preview').textContent") !== expected; i++) await sleep(100);
+check("the settings preview", await ev("document.getElementById('preview').textContent") === expected, `HEVC in this browser: ${hevc || "none"}`);
+// the HEVC row: Colour and Bit depth (Automatic, 10-bit, 8-bit); AV1 and AV2 show 8-bit, greyed: 10-bit comes later
+const rowsBits = await ev(`[...document.querySelectorAll("#codecList li[data-id]")].map((li) => {
+  const b = li.querySelector("select.bits");
+  return [li.dataset.id, b ? [...b.options].map((o) => o.value).join("/") + (b.disabled ? " greyed" : "") : ""]; })`);
+check("the bit depth: HEVC chooses it, AV1 and AV2 show 8-bit greyed, the others have none",
+  JSON.stringify((rowsBits ?? []).sort()) === JSON.stringify(Object.entries({ av1: "8 greyed", av2: "8 greyed", h264: "", hevc: hevc ? "auto/10/8" : "auto/10/8 greyed", progressive: "", rfx: "" })),
+  JSON.stringify(rowsBits));
 await screenshot("page-settings.png");
 await ev("document.getElementById('go').click(), true");
 await sleep(4000);

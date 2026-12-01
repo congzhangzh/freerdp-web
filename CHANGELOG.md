@@ -15,6 +15,25 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261201.1
+
+- **Video: an HEVC row, with a Bit depth.** Session settings › Video's list has HEVC between AV1
+  and H.264, where the server ranks it. It has Colour (4:4:4 or 4:2:0) and a new Bit depth
+  (Automatic, 10-bit, 8-bit), the same choices as RDP Kit Client's codec list. The page sends the
+  client's tokens: `HEVC:i444` or `HEVC:i420`, then `:10` or `:8` (Automatic names none: the best
+  the client decodes). This needs a client of FreeRDP release-20261201.1 or later.
+- **HEVC only where this browser decodes it.** The page asks the browser with the client's own
+  codec strings: Main, Main 10, and 4:4:4 with and without 10-bit. If the browser decodes no
+  HEVC (Firefox, or Chrome without a platform decoder), the row is greyed out, says "not decoded
+  in this browser" and is never sent. A 4:4:4 or 10-bit form the browser says no to can't be
+  chosen; a saved 10-bit one goes as Automatic, because the client would not start with it.
+- **The presets.**
+  - Least data takes HEVC where the browser decodes it: 4:4:4 if it can, else 4:2:0.
+  - Least CPU takes HEVC 4:2:0 after AV1 where the browser reports a hardware HEVC decoder.
+  - A saved Custom list gets HEVC off, so nobody's settings change.
+- **AV1 and AV2 show their Bit depth too**: 8-bit, greyed, with "10-bit comes later".
+- The words are in English, Chinese, Japanese and French.
+
 ## 20261129.1
 
 - **Get a client: freerdp-tk stopped at 20261129.1.** The line under the uvx command now says

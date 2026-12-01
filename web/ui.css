@@ -148,11 +148,16 @@ label.check { font-size:14px; }
 .hint { margin:6px 0 0; font-size:12px; color:var(--muted); }
 /* Video's list: a row per codec, dragged or moved with its arrows */
 .codec-list { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:4px; max-width:640px; }
-.codec-list li { display:grid; grid-template-columns:auto 1fr auto auto auto; grid-template-areas:"grip name chroma up down" "grip state state state state" "grip detail detail detail detail";
+.codec-list li { display:grid; grid-template-columns:auto 1fr auto auto auto auto; grid-template-areas:"grip name chroma bits up down" "grip state state state state state" "grip detail detail detail detail detail";
   align-items:center; gap:0 8px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); font-size:13px; }
 .codec-list .grip { grid-area:grip; color:var(--muted); cursor:grab; user-select:none; align-self:start; padding-top:2px; }
 .codec-list .name { grid-area:name; display:inline-flex; align-items:center; gap:6px; }
 .codec-list select { grid-area:chroma; padding:2px 6px; font-size:12px; }
+.codec-list select.bits { grid-area:bits; }
+/* a phone: the two selects go on a line of their own, under the name */
+@media (max-width:480px) {
+  .codec-list li { grid-template-columns:auto auto 1fr auto auto; grid-template-areas:"grip name name up down" "grip chroma bits . ." "grip state state state state" "grip detail detail detail detail"; gap:4px 8px; }
+}
 .codec-list .arrow { padding:2px 8px; font-size:12px; }
 .codec-list .arrow[data-act=up] { grid-area:up; } .codec-list .arrow[data-act=down] { grid-area:down; }
 .codec-list .state { grid-area:state; }

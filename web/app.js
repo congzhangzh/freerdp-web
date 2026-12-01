@@ -278,7 +278,25 @@ function hardware(codec) {
 const hwText = (h) => h === true ? t("info.hardwareReported", "hardware, as the browser reports") : h === false ? t("info.software", "software") : t("info.checking", "checking…");
 // the codec strings the hardware is asked about: AV1 Main (4:2:0) and H.264 High, as Info does
 const HW = { av1: "av01.0.13M.08", h264: "avc1.640028" };
-const codecEnv = () => ({ av1Hardware: hardware(HW.av1) === true });
+// Whether the browser decodes a codec string at all (isConfigSupported with no preference, as the
+// client asks it: h264_webcodecs.c). The browser's claim, not a decode: the client asks the same.
+const decoder = {};
+function decodes(codec) {
+  if (!(codec in decoder)) {
+    decoder[codec] = null;
+    if (typeof VideoDecoder === "function")
+      VideoDecoder.isConfigSupported({ codec })
+        .then((r) => { decoder[codec] = !!r.supported; }, () => { decoder[codec] = false; })
+        .then(() => { if (document.readyState !== "loading") updateSessionText(); });
+    else decoder[codec] = false;
+  }
+  return decoder[codec];
+}
+// HEVC's forms, by the client's own codec strings (h264_webcodecs.c), so both ask the same: Main
+// 3.1, Main 10, and Range Extensions 4:4:4 with and without the 8-bit limit
+const HEVC = { i420: "hvc1.1.6.L93.B0", i420_10: "hvc1.2.4.L93.B0", i444: "hvc1.4.10.L120.9E.08", i444_10: "hvc1.4.10.L120.9C.08" };
+const codecEnv = () => ({ av1Hardware: hardware(HW.av1) === true, hevcHardware: hardware(HEVC.i420) === true,
+  hevc: Object.fromEntries(Object.entries(HEVC).map(([form, codec]) => [form, decodes(codec)])) });
 
 // ---- Session settings: a few plain choices; options.js turns them into FreeRDP options
 const radio = (name) => document.querySelector(`input[name=${name}]:checked`)?.value;
@@ -302,16 +320,17 @@ function showSession(session) {
 const said = (m) => t(m.i18n, m.text);
 const CODEC_HINTS = {
   auto: { i18n: "hint.codecAuto", text: "The server picks from every codec the client offers (AV1 4:4:4 included)." },
-  bandwidth: { i18n: "hint.codecBandwidth", text: "Every codec, with full colour: the server takes the newest it has (AV2, then AV1, then H.264). The least data, the most work for both sides." },
-  cpu: { i18n: "hint.codecCpu", text: "What this browser decodes in hardware, one stream with half-resolution colour: H.264, and AV1 first where the graphics card decodes it. No AV2: this page decodes it in software." },
+  bandwidth: { i18n: "hint.codecBandwidth", text: "Every codec, with full colour: the server takes the newest it has (AV2, then AV1, then HEVC, then H.264). HEVC only where this browser decodes it, in full colour where it can. The least data, the most work for both sides." },
+  cpu: { i18n: "hint.codecCpu", text: "What this browser decodes in hardware, one stream with half-resolution colour: H.264, and first AV1, then HEVC, where the graphics card decodes them. No AV2: this page decodes it in software." },
   custom: { i18n: "hint.codecCustom", text: "Your order: drag a codec, or use its arrows. The server picks from what the client offers, by its own order, so a codec it would take before one you put higher is not offered." },
 };
 // Video's list: a row per codec, in the order of the choice; a change to a preset's list makes it Custom
-const CODEC_NAMES = { av2: "AV2", av1: "AV1", h264: "H.264", progressive: "RemoteFX progressive", rfx: "RemoteFX" };
+const CODEC_NAMES = { av2: "AV2", av1: "AV1", hevc: "HEVC", h264: "H.264", progressive: "RemoteFX progressive", rfx: "RemoteFX" };
 function codecNote(id) {
   if (id === "av2") return t("codec.av2Note", "least data; decoded in software, in this page");
-  if (id === "av1" || id === "h264") {
-    const hw = hwText(hardware(HW[id]));
+  if (id === "hevc" && FreeRDPOptions.hevcDecodes(codecEnv()) === false) return t("codec.notInBrowser", "not decoded in this browser");
+  if (id === "av1" || id === "h264" || id === "hevc") {
+    const hw = hwText(hardware(id === "hevc" ? HEVC.i420 : HW[id]));
     return t("codec.webcodecsNote", `WebCodecs: ${hw} in this browser`, { hw });
   }
   return id === "progressive" ? t("codec.progressiveNote", "sharpens in passes; decoded in software") : t("codec.rfxNote", "decoded in software");
@@ -319,6 +338,7 @@ function codecNote(id) {
 function codecState(r) {
   if (!r.on) return t("codec.off", "off");
   if (r.offered) return t("codec.offered", "offered");
+  if (r.missing) return t("codec.notInBrowser", "not decoded in this browser");
   const before = CODEC_NAMES[r.before];
   return t("codec.skipped", `not offered: the server would take it before ${before}`, { before });
 }
@@ -327,13 +347,17 @@ function renderCodecs(s) {
   const box = $("codecList"), list = FreeRDPOptions.listOf(s, codecEnv());
   box.hidden = !list;
   if (!list) return;
-  const rows = FreeRDPOptions.offered(list);
+  const env = codecEnv(), rows = FreeRDPOptions.offered(list, env);
+  const no = t("codec.notInBrowser", "not decoded in this browser");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const items = rows.map((r, i) => {
     const v = FreeRDPOptions.VIDEO.find((x) => x.id === r.id), li = el("li", r.offered ? "on" : r.on ? "skipped" : "off");
     li.draggable = true; li.dataset.id = r.id;
     li.append(el("span", "grip", "⠿"));
     const name = el("label", "name"), check = el("input"); check.type = "checkbox"; check.checked = r.on; check.dataset.act = "on";
+    // HEVC where this browser decodes none of it: greyed, never sent (options.js offered)
+    const hevcNone = r.id === "hevc" && FreeRDPOptions.hevcDecodes(env) === false;
+    if (hevcNone) { check.disabled = !r.on; name.title = no; }
     name.append(check, el("b", null, CODEC_NAMES[r.id]));
     li.append(name);
     if (v.chroma) {
@@ -341,6 +365,24 @@ function renderCodecs(s) {
       sel.setAttribute("aria-label", t("codec.chroma", "Colour"));
       for (const [value, text] of [["444", "4:4:4"], ["420", "4:2:0"]]) { const o = el("option", null, text); o.value = value; sel.append(o); }
       sel.value = r.i444 ? "444" : "420";
+      // HEVC 4:4:4 needs a Range Extensions decoder, which many browsers lack
+      if (r.id === "hevc" && FreeRDPOptions.hevcSays(env, true) === false && !r.i444) { sel.options[0].disabled = true; sel.options[0].title = no; }
+      li.append(sel);
+    }
+    // Bit depth: HEVC's own; AV1 and AV2 show 8-bit, greyed, until the client decodes their 10-bit
+    if (v.depth) {
+      const sel = el("select"); sel.dataset.act = "bits"; sel.className = "bits";
+      sel.setAttribute("aria-label", t("codec.bits", "Bit depth"));
+      const words = { auto: t("codec.bitsAuto", "Automatic"), 10: t("codec.bits10", "10-bit"), 8: t("codec.bits8", "8-bit") };
+      if (v.depth === "later") {
+        const o = el("option", null, words[8]); o.value = "8"; sel.append(o);
+        sel.disabled = true; sel.title = t("codec.bitsLater", "10-bit comes later");
+      } else {
+        for (const value of FreeRDPOptions.BITS) { const o = el("option", null, words[value]); o.value = value; sel.append(o); }
+        sel.value = r.bits; sel.disabled = !r.on;
+        const ten = sel.querySelector('option[value="10"]');
+        if (FreeRDPOptions.hevcSays(env, r.i444, "10") === false && r.bits !== "10") { ten.disabled = true; ten.title = no; }
+      }
       li.append(sel);
     }
     const up = el("button", "arrow", "↑"), down = el("button", "arrow", "↓");
@@ -366,7 +408,7 @@ function changeCodecs(change) {
 $("codecList").addEventListener("change", (e) => {
   const id = e.target.closest("li")?.dataset.id, act = e.target.dataset.act;
   if (!id || !act) return;
-  changeCodecs((list) => { const r = list.find((x) => x.id === id); if (act === "on") r.on = e.target.checked; else r.i444 = e.target.value === "444"; });
+  changeCodecs((list) => { const r = list.find((x) => x.id === id); if (act === "on") r.on = e.target.checked; else if (act === "bits") r.bits = e.target.value; else r.i444 = e.target.value === "444"; });
 });
 $("codecList").addEventListener("click", (e) => {
   const act = e.target.dataset?.act, id = e.target.closest("li")?.dataset.id;
