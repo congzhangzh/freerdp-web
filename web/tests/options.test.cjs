@@ -21,19 +21,27 @@ test("video: the old AV1 choices become a Custom list that sends what they did (
     assert.equal(O.resolve(s, "")[0], `/gfx:AV2:i444,AV1:${av1}`);
   }
 });
-test("video: a custom order is kept by leaving out what the server would take first", () => {
+test("video: a custom order is offered as it is, every ticked codec in the list's order", () => {
   const list = O.codecList([{id: "h264", on: true}, {id: "av2", on: true}, {id: "av1", on: true, i444: false}, {id: "rfx", on: true}]);
   assert.deepEqual(list.map((r) => r.id), ["h264", "av2", "av1", "rfx", "hevc", "progressive"]);   // the missing ones come last, off
-  const rows = O.offered(list);
-  assert.deepEqual(rows.map((r) => [r.id, r.offered, r.before ?? null]),
-    [["h264", true, null], ["av2", false, "h264"], ["av1", false, "h264"], ["rfx", true, null], ["hevc", false, null], ["progressive", false, null]]);
-  assert.equal(O.gfx(list), "/gfx:AV2:off,AV1:off,AVC444,AVC420,RFX");
-  // in the server's own order everything on is offered
+  assert.deepEqual(O.offered(list).map((r) => [r.id, r.offered]),
+    [["h264", true], ["av2", true], ["av1", true], ["rfx", true], ["hevc", false], ["progressive", false]]);
+  // the order named is the client's order; AVC444 keeps AVC420 as its own fallback
+  assert.equal(O.gfx(list), "/gfx:AVC444,AVC420,AV2:i444,AV1:i420,RFX");
+  // in the newest-first order everything on is offered, as before
   assert.ok(O.offered(O.PRESETS.bandwidth()).every((r) => r.offered || !r.on));
   // nothing on: only the basic codecs (planar, ClearCodec) remain
   assert.equal(O.gfx(O.codecList([])), "/gfx:AV2:off,AV1:off");
-  // a skipped codec names the first one above it that it would beat
-  assert.equal(O.offered(O.codecList([{id: "av1", on: true}, {id: "h264", on: true}, {id: "av2", on: true}]))[2].before, "av1");
+  // an AV1 or AV2 that is off says so first: an off names no place in the order
+  assert.equal(O.gfx(O.codecList([{id: "rfx", on: true}, {id: "av2", on: true}])), "/gfx:AV1:off,RFX,AV2:i444");
+});
+test("video: a codec below the first is the fallback, kept (HEVC, then AV1)", () => {
+  const env = {hevc: {i420: true, i444: true, i420_10: true, i444_10: true}};
+  const list = O.codecList([{id: "hevc", on: true, i444: false}, {id: "av1", on: true}]);
+  assert.deepEqual(O.offered(list, env).filter((r) => r.offered).map((r) => r.id), ["hevc", "av1"]);
+  assert.equal(O.gfx(list, env), "/gfx:AV2:off,HEVC:i420,AV1:i444");
+  // where this browser decodes no HEVC, AV1 is what is left
+  assert.equal(O.gfx(list, {hevc: {i420: false, i444: false}}), "/gfx:AV2:off,AV1:i444");
 });
 test("video: a stored list is cleaned, and Custom is the only choice that uses it", () => {
   const list = O.codecList([{id: "av1", on: true}, {id: "av1", on: false}, {id: "bogus", on: true}, null, {id: "rfx", on: "yes"}]);
@@ -56,10 +64,10 @@ test("HEVC: the bit depth goes in the client's tokens (release-20261201.1), Auto
   assert.equal(one({bits: "12"}), "/gfx:AV2:off,AV1:off,HEVC:i444");   // not a choice: Automatic
   // only HEVC keeps a bit depth; a stored one on another row is dropped
   assert.equal(O.codecList([{id: "av1", on: true, bits: "10"}])[0].bits, "auto");
-  // the server takes HEVC after AV2 and AV1, before H.264
   assert.equal(O.gfx(O.codecList([{id: "av1", on: true}, {id: "hevc", on: true, bits: "8"}, {id: "h264", on: true}]), HEVC_ALL),
     "/gfx:AV2:off,AV1:i444,HEVC:i444:8,AVC444,AVC420");
-  assert.equal(O.offered(O.codecList([{id: "h264", on: true}, {id: "hevc", on: true}]), HEVC_ALL)[1].before, "h264");
+  // H.264 above HEVC: both offered, H.264 first
+  assert.equal(O.gfx(O.codecList([{id: "h264", on: true}, {id: "hevc", on: true}]), HEVC_ALL), "/gfx:AV2:off,AV1:off,AVC444,AVC420,HEVC:i444");
 });
 test("HEVC: a form the browser says no to is never sent; not known yet, it is", () => {
   const list = (r) => O.codecList([{id: "hevc", on: true, ...r}, {id: "h264", on: true, i444: false}]);

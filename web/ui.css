@@ -164,7 +164,7 @@ label.check { font-size:14px; }
 .codec-list .detail { grid-area:detail; color:var(--muted); }
 .codec-list li.on { border-left:4px solid var(--signal); }
 .codec-list li.on .state { color:var(--signal); }
-.codec-list li.skipped .state { color:var(--caution); }
+.codec-list li.missing .state { color:var(--caution); }
 .codec-list li.off { opacity:.7; }
 .codec-list li.off .state { color:var(--muted); }
 .codec-list li.fixed { display:block; border-style:dashed; color:var(--muted); font-size:12px; }

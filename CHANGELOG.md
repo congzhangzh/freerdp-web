@@ -15,6 +15,27 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261201.2
+
+- **Video: the ticked codecs are offered in the list's order.** The page used to leave out a
+  codec that the server ranks above one higher in the list ("not offered: the server would take
+  it before …"). Now every ticked codec is offered, named in /gfx in the list's order, and that
+  order becomes the client's own (FreeRDP_GfxCodecOrder, a client of release-20261201.1 or later).
+  - Our servers take the first one they can send (the shadow server follows the client's
+    order). So a codec below the first is a fallback: a list of HEVC, then AV1, keeps AV1 where
+    HEVC can't be sent. Other servers, such as Windows', may still choose by their own ranking.
+  - Each row is "offered" or "off", or "not decoded in this browser" for HEVC there. The
+    "skipped" state and its words are gone.
+  - The presets send what they did: Least data is newest first (AV2, AV1, HEVC, H.264), so it was
+    already in order.
+- **The hints say so**, ×4:
+  - Custom: our servers take the first they can send; other servers may choose for themselves.
+  - Least data: newest first.
+  - Automatic: FreeRDP's default order, which is HEVC 4:2:0 where this browser decodes it, then
+    AV1, AV2, H.264 and the older codecs.
+- **10-bit's tooltip:** "decoded in 10 bits, shown in 8: fewer bands in smooth gradients". FreeRDP
+  draws into an 8-bit surface in every client.
+
 ## 20261201.1
 
 - **Video: an HEVC row, with a Bit depth.** Session settings › Video's list has HEVC between AV1
