@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "0e30e9ac84ff59c15139fcc2081269d647c0bb14",
-    "web": "web-20261202.7-0e30e9ac84ff",
-    "xrdp": "xrdp-20261202.6-0e30e9ac84ff",
+    "kit": "ad0a0cc1e45188bdbfff832a5c0dd470a69693f3",
+    "web": "web-20261202.8-ad0a0cc1e451",
+    "xrdp": "xrdp-20261202.7-ad0a0cc1e451",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -219,7 +219,8 @@
         "kit": "0e30e9ac84ff59c15139fcc2081269d647c0bb14",
         "mean_fps": 23.7,
         "written_fps": 25.1,
-        "label": "AV1 4:2:0 · dav1d (software) · 24/s"
+        "label": "AV1 4:2:0 · dav1d (software) · 24/s",
+        "reused_from": "20261202.2"
       },
       "i18n": {
         "zh": {
