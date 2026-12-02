@@ -1,9 +1,9 @@
 FreeRDP web client (preview), built 2026-12-02 with emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
 page: freerdp-web cba91a43734ba76dabcdfb9203a28c9a4bdadf7e
 
-kit: rdp-release-kit c7d2090c1decab914bba87356bc13af2f00b37af
+kit: rdp-release-kit e63180888977c0f6322f740213ab20f25e458d76
 sources (sources.lock):
-  freerdp          20261202.9 62b44cf16ccef15f86cfb9ed8df9fb6e7d46c1ad https://github.com/congzhangzh/FreeRDP
+  freerdp          20261202.10 87871aae8b09a5ce95fa21170cd341a0362e3029 https://github.com/congzhangzh/FreeRDP
   sdl3_wasm        3.4.18+timer 1d615c14f95a3389bf0026e719144ad51378e40c https://github.com/congzhangzh/SDL
   sdl3_ttf         3.2.2     63547d58d0185c833213885b635a2c0548201cc8f301e6587c0be1a67e1e045d https://github.com/libsdl-org/SDL_ttf/releases/download/release-3.2.2/SDL3_ttf-3.2.2.tar.gz
   freetype         2.15.0    93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5 https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz
