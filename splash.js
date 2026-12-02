@@ -25,6 +25,12 @@
   const fileId = (v) => v.src.replace(/^.*\//, "").replace(/\.[^.]*$/, "");
   const idOf = (v) => v.id || fileId(v);
   const names = (v) => [idOf(v), fileId(v), ...(Array.isArray(v.aliases) ? v.aliases : [])];
+  // Shadow first (Boss Cong: FreeRDP's shadow server over xrdp): the demos of FreeRDP's shadow
+  // server lead, in this order (the kit's lasting ids, build/site-anchors.json); every other demo
+  // follows in demo.json's own order, and one not listed here keeps its place among them
+  const SHADOW_FIRST = ["windows-host", "mac-host", "linux-shadow-two-screens", "windows-shadow-native-client"];
+  const rank = (v) => { const i = SHADOW_FIRST.indexOf(idOf(v)); return i < 0 ? SHADOW_FIRST.length : i; };
+  const shadowFirst = (list) => list.map((v, i) => [v, i]).sort((a, b) => rank(a[0]) - rank(b[0]) || a[1] - b[1]).map(([v]) => v);
   // the demo an anchor asks for; -1 without one
   const indexOf = (hash) => {
     let id = hash.replace(/^#/, "");
@@ -115,7 +121,7 @@
   addEventListener("hashchange", () => { const i = indexOf(location.hash); if (videos.length && i >= 0) open(i); });
   fetch("demo/demo.json").then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d || !Array.isArray(d.videos) || !d.videos.length) return;
-    videos = d.videos;
+    videos = shadowFirst(d.videos);
     const tabs = $("splashTabs");
     // links, so a demo's address can be copied or opened in a new tab; a plain click stays here
     tabs.replaceChildren(...videos.map((v, i) => {

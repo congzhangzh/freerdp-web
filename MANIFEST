@@ -1,9 +1,9 @@
 FreeRDP web client (preview), built 2026-12-02 with emcc (Emscripten gcc/clang-like replacement + linker emulating GNU ld) 6.0.13 (e13ee988ce3d87a738dd8f3661d02223308c412a)
-page: freerdp-web cba91a43734ba76dabcdfb9203a28c9a4bdadf7e
+page: freerdp-web e5aab9cc6a5a64341e39e202a3aa36df237643d2
 
-kit: rdp-release-kit e63180888977c0f6322f740213ab20f25e458d76
+kit: rdp-release-kit 889b8396272151c309ad6f3a05b2c6c0c9bb99cd
 sources (sources.lock):
-  freerdp          20261202.10 87871aae8b09a5ce95fa21170cd341a0362e3029 https://github.com/congzhangzh/FreeRDP
+  freerdp          20261202.15 c1cd5cca49e8bf97f88f41c9c9cede2247ced71a https://github.com/congzhangzh/FreeRDP
   sdl3_wasm        3.4.18+timer 1d615c14f95a3389bf0026e719144ad51378e40c https://github.com/congzhangzh/SDL
   sdl3_ttf         3.2.2     63547d58d0185c833213885b635a2c0548201cc8f301e6587c0be1a67e1e045d https://github.com/libsdl-org/SDL_ttf/releases/download/release-3.2.2/SDL3_ttf-3.2.2.tar.gz
   freetype         2.15.0    93cd47eb719c325107f2d3cf087d06299e944c3b48a40b55537302304dea1dd5 https://download.savannah.gnu.org/releases/freetype/freetype-2.15.0.tar.xz
@@ -13,3 +13,4 @@ sources (sources.lock):
   avm              20261119.6 060f612045132f2b0ba747dc74de6ba09f69386b https://github.com/congzhangzh/avm
   zlib             1.3.2     bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16 https://github.com/madler/zlib/releases/download/v1.3.2/zlib-1.3.2.tar.gz
   jansson          2.15.1    0c7114dc0b2d22a670724a1f95922029d7077c19dbf79a584cb8084d2f267f2f https://github.com/akheron/jansson/releases/download/v2.15.1/jansson-2.15.1.tar.gz
+  libusb           1.0.30    fea36f34f9156400209595e300840767ab1a385ede1dc7ee893015aea9c6dbaf https://github.com/libusb/libusb/releases/download/v1.0.30/libusb-1.0.30.tar.bz2
