@@ -109,6 +109,11 @@ if (hasDemo) {
   check("the splash shows the demo on a first visit", await splashShown()
     && await ev("document.querySelectorAll('#splashTabs [role=tab]').length") >= 2);
   await screenshot("page-splash.png");
+  // Shadow first: where the site has a demo of FreeRDP's shadow server, the first tab is one
+  const shadowIds = ["#windows-host", "#mac-host", "#linux-shadow-two-screens", "#windows-shadow-native-client"];
+  const firstTabs = await ev("[...document.querySelectorAll('#splashTabs [role=tab]')].map(a => a.hash)");
+  if (firstTabs.some((h) => shadowIds.includes(h)))
+    check("Shadow first: the first demo is FreeRDP's shadow server", shadowIds.includes(firstTabs[0]), firstTabs.join(" "));
   await ev("document.getElementById('splashSkip').click(), true");
   check("Skip closes it, and the Demo link stays", !await splashShown() && await ev("!document.getElementById('demoOpen').hidden"));
   // each demo has an address: #intro the first, #<id> that one; the address bar follows the tabs
@@ -127,7 +132,9 @@ if (hasDemo) {
   check("the demo's link is shown under it, as the address bar has it",
     await ev("document.getElementById('splashLink').href === location.href && document.getElementById('splashLink').textContent.endsWith(location.hash)"));
   // a demo's file name (its address before the kit's anchors) leads to it, under its lasting address
-  const file = await ev("fetch('demo/demo.json').then(r => r.json()).then(d => d.videos[2].src.replace(/^.*\\//, '').replace(/\\.[^.]*$/, ''))");
+  // (the page orders the demos Shadow first, so the file is looked up by the tab's id, not by its place in demo.json)
+  const file = await ev(`fetch('demo/demo.json').then(r => r.json()).then(d => d.videos.find(v => '#' + (v.id || v.src.replace(/^.*\\//, '').replace(/\\.[^.]*$/, '')) === ${JSON.stringify(tabs[2])})
+    .src.replace(/^.*\\//, '').replace(/\\.[^.]*$/, ''))`);
   await ev(`location.hash = '#${file}', true`); await sleep(300);
   check(`#${file} leads to that demo, at ${tabs[2]}`, await selected() === 2 && await ev("location.hash") === tabs[2]);
   await ev("document.getElementById('splashSkip').click(), true");

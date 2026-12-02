@@ -1,7 +1,8 @@
 # FreeRDP Web
 
-**Lightning-fast remote desktop in your browser:** AV1 decoded by the browser, multi-user
-sessions with xrdp, no client to install.
+**Lightning-fast remote desktop in your browser:** show a computer's own screen with FreeRDP
+Shadow (Windows, Mac, Linux), or give each user a desktop of their own with xrdp. The browser
+decodes the video (HEVC and AV1); nothing to install.
 
 A gift from a hobby to the world, for VDI, HPC, AI, VPS, research and the community: free and
 open source under the Apache License 2.0.
@@ -12,15 +13,19 @@ open source under the Apache License 2.0.
 
 ## Demos
 
-Our xrdp with GNOME on Wayland, sent in AV1 and decoded by the browser (unmute for sound):
-
-https://github.com/user-attachments/assets/cfed0bd1-1bf8-4614-9800-f35469f1d236
-
-All four demos: each clip opens its video on the page, where it plays in full with sound. The
+FreeRDP Shadow first: the page in a browser shows a computer's own screen, a Windows PC's or a
+Mac's, through FreeRDP's shadow server; then xrdp's and GNOME's desktops. Each clip opens its
+video on the page, where it plays in full (with sound where the server has a sound card). The
 videos are recorded by the [release kit](https://github.com/congzhangzh/rdp-release-kit)'s CI:
 a browser login to a throwaway server, then Firefox on the server with web video and WebGL.
 
 <table>
+<tr>
+<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#windows-host"><img src="docs/media/windows-host.webp" alt="FreeRDP's shadow server on Windows Server 2025, in AV1"></a><br>
+<b>FreeRDP Shadow + Windows Server 2025, AV1</b><br>the PC's own console session, shared by the shadow server as a Windows service</td>
+<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#mac-host"><img src="docs/media/mac-host.webp" alt="FreeRDP's shadow server on macOS, in AV1"></a><br>
+<b>FreeRDP Shadow + macOS, AV1</b><br>the Mac's own screen; web video and WebGL side by side</td>
+</tr>
 <tr>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#xrdp-gnome"><img src="docs/media/xrdp-gnome.webp" alt="xrdp with GNOME on Wayland, in AV1"></a><br>
 <b>xrdp + GNOME Wayland, AV1</b><br>sesman starts a GNOME session per user; xrdp sends it in AV1 (4:4:4)</td>
@@ -35,9 +40,13 @@ a browser login to a throwaway server, then Firefox on the server with web video
 </tr>
 </table>
 
+Our xrdp with GNOME on Wayland, sent in AV1 and decoded by the browser (unmute for sound):
+
+https://github.com/user-attachments/assets/cfed0bd1-1bf8-4614-9800-f35469f1d236
+
 The links are the demos' lasting addresses (the release kit's `build/site-anchors.json`; the
 kit publishes the site). The clips are 8-second
-animated WebP cuts of the videos (480px, 10 fps, about 1.1 MB each), kept in
+animated WebP cuts of the videos (480px, 10 fps, 0.2 to 1.2 MB each), kept in
 [`docs/media/`](docs/media). GitHub plays a video in a README only when it is uploaded to
 GitHub itself (the `user-attachments` link above); a `<video>` tag is removed and other sites
 are not allowed to serve media to the README. In the videos: Big Buck Bunny © Blender
@@ -90,9 +99,9 @@ a passphrase if you ask). **Session settings** choose sound, clipboard, the vide
 and a priority (save bandwidth, or reduce server load); **Advanced** holds Direct TCP for
 the installed app, the passkey vault and free-form FreeRDP options. The help pages
 (`safety.html`, `keyboard.html`, `server.html`, `client.html`, and `install.html`, linked from
-`client.html`) sit next to it. **Get a server** (`server.html`) lists the release kit's xrdp
-packages per distribution and its shadow servers that share a Windows PC's or a Mac's own
-screen, and **Get a client** (`client.html`) the three ways to connect: this
+`client.html`) sit next to it. **Get a server** (`server.html`) lists FreeRDP's shadow
+servers first, which share a computer's own screen (Linux, Windows, a Mac), then the release
+kit's xrdp packages per distribution, and **Get a client** (`client.html`) the three ways to connect: this
 page, the installed app, and the kit's native clients with freerdp-tk and its videos. Both read
 the `install.json` the kit writes next to the page when it publishes the site; without that
 file (a local build) they link to the kit's latest release.

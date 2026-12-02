@@ -15,6 +15,22 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261202.2
+
+- **FreeRDP Shadow first** (Boss Cong: Shadow over xrdp; the product owner's tagline ×4):
+  - The intro (splash) shows the demos of FreeRDP's shadow server first, in this order: Windows,
+    Mac, Linux two screens, Windows with the native client (the kit's lasting ids); every other
+    demo follows in the kit's `demo.json` order. A demo the page doesn't list keeps its place.
+  - The tagline, ×4: show a computer's own screen with FreeRDP Shadow (Windows, Mac, Linux), or
+    give each user a desktop of their own with xrdp; the browser decodes the video (HEVC and AV1);
+    nothing to install. The page's description and its link preview say the same; the preview
+    picture is now the Windows shadow demo (`docs/media/windows-host.jpg`).
+  - README: the same tagline; the demo table opens with the Windows and Mac shadow clips (new
+    8-second WebP cuts of the site's videos), then the four xrdp and GNOME ones; the xrdp video
+    with sound comes after the table.
+  - `test-page.mjs`: where the site has a shadow demo, the first tab is one; the file-name check
+    looks the demo up by its id, not by its place in `demo.json`.
+
 ## 20261202.1
 
 - **Share a USB device (preview)** (Boss Cong, 2026-11-30: "as a feature, but not for installed app";
