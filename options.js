@@ -24,23 +24,24 @@
   // All screens (app.js): each screen a monitor of its own on the server, or one desktop as wide
   // as all of them (mstsc's /multimon and /span). The page's own choice: no FreeRDP option.
   const SCREENS = ["separate", "span"];
-  // Video. The client can only tell the server which codecs it takes, not in what order: the server
-  // confirms one capability set, the best it knows of those offered (FreeRDP's shadow server: AV2's
-  // FRDP_2, then AV1's FRDP_1, then HEVC's 11.x, then 10.x, where it takes H.264 before RemoteFX). So a list in the
-  // page's order works by leaving out what the server would take before something the list puts
-  // first: offered() keeps a codec only if the server ranks it below every codec kept above it.
-  // "auto" sends a bare /gfx, as before: FreeRDP's own defaults. Planar, ClearCodec and
-  // uncompressed bitmaps are part of every capability set: always there, never in the list.
+  // Video. The client offers the ticked codecs in the list's order: /gfx names them in that order,
+  // which becomes the client's FreeRDP_GfxCodecOrder (FreeRDP 3.34.0, release-20261201.1), and our
+  // shadow server takes the first of them it can send (GfxFollowClientCapsOrder,
+  // shadow_caps_order.c). A server that ignores the client's order (Windows) picks among them by
+  // its own ranking. A codec below the first one is the fallback where the first can't be sent.
+  // "auto" sends a bare /gfx: FreeRDP's own default order (HEVC 4:2:0 where it decodes, AV1, AV2,
+  // then the others). Planar, ClearCodec and uncompressed bitmaps are part of every capability
+  // set: always there, never in the list.
   // depth: the row has a Bit depth (Automatic, 10-bit, 8-bit); "later": it shows 8-bit, greyed,
   // until the client decodes the codec's 10-bit form
-  const VIDEO = [   // rank: how the server chooses, best first
-    { id: "av2", rank: 6, chroma: true, depth: "later" }, { id: "av1", rank: 5, chroma: true, depth: "later" },
-    { id: "hevc", rank: 4, chroma: true, depth: true }, { id: "h264", rank: 3, chroma: true },
-    { id: "progressive", rank: 2 }, { id: "rfx", rank: 1 },
+  const VIDEO = [   // newest first: the order a stored list fills in the codecs it lacks
+    { id: "av2", chroma: true, depth: "later" }, { id: "av1", chroma: true, depth: "later" },
+    { id: "hevc", chroma: true, depth: true }, { id: "h264", chroma: true },
+    { id: "progressive" }, { id: "rfx" },
   ];
   // Bit depth: "auto" names none (the best the client decodes), else HEVC:<chroma>:10 or :8
   const BITS = ["auto", "10", "8"];
-  const RANK = Object.fromEntries(VIDEO.map((v) => [v.id, v.rank]));
+  const KNOWN = new Set(VIDEO.map((v) => v.id));
   const row = (id, on = true, i444 = true, bits = "auto") => ({ id, on, i444, bits });
   // HEVC decodes only where the browser has a decoder for it (WebCodecs, no software one in this
   // page): env.hevc holds the browser's answers for each form, true, false or null (not yet
@@ -53,8 +54,8 @@
     const a = hevcSays(env, false), b = hevcSays(env, true);
     return a === true || b === true ? true : a === false && b === false ? false : null;
   }
-  // Least data: every codec, 4:4:4 where there is one; the server takes the newest it has. HEVC
-  // only where the browser decodes it: 4:4:4 when it can, else 4:2:0.
+  // Least data: every codec, 4:4:4 where there is one, newest first (AV2, AV1, HEVC, H.264): the
+  // server takes the first it has. HEVC only where the browser decodes it: 4:4:4 when it can, else 4:2:0.
   // Least CPU here: what the browser decodes in hardware, one stream (4:2:0); AV1 first when this
   // browser has a hardware AV1 decoder, then HEVC when it has a hardware HEVC one; AV2 last and off
   // (software only, in this page).
@@ -79,7 +80,7 @@
   function codecList(list) {
     const seen = new Set(), out = [];
     for (const r of Array.isArray(list) ? list : [])
-      if (r && Object.hasOwn(RANK, r.id) && !seen.has(r.id)) {
+      if (r && KNOWN.has(r.id) && !seen.has(r.id)) {
         seen.add(r.id);
         out.push(row(r.id, r.on === true, r.i444 !== false, r.id === "hevc" && BITS.includes(r.bits) ? r.bits : "auto"));
       }
@@ -88,33 +89,33 @@
   }
   // the list a choice stands for (env: what this browser decodes in hardware)
   const listOf = (s, env) => s.codec === "custom" ? s.codecs : PRESETS[s.codec]?.(env) ?? null;
-  // which rows are offered; a skipped one names the first codec above it that the server would
-  // have passed over for it; HEVC in a form this browser said no to is "missing", never offered,
-  // and a 10-bit it said no to goes as Automatic (the client would not start)
+  // which rows are offered: every ticked one, in the list's order; HEVC in a form this browser said
+  // no to is "missing", never offered, and a 10-bit it said no to goes as Automatic (the client
+  // would not start)
   function offered(list, env) {
-    const kept = [];
     return list.map((r) => {
       if (!r.on) return { ...r, offered: false };
       if (r.id === "hevc" && hevcSays(env, r.i444) === false) return { ...r, offered: false, missing: true };
       if (r.id === "hevc" && r.bits === "10" && hevcSays(env, r.i444, "10") === false) r = { ...r, bits: "auto" };
-      const before = kept.find((id) => RANK[id] < RANK[r.id]);
-      if (before) return { ...r, offered: false, before };
-      kept.push(r.id);
       return { ...r, offered: true };
     });
   }
-  // the /gfx option for a list: AV1 and AV2 are on unless turned off; HEVC, H.264, RemoteFX and its
-  // progressive form are on only when named (FreeRDP turns off the ones a /gfx:… does not name).
-  // HEVC:<i444|i420>[:<10|8>] needs a client of release-20261201.1 or later (the bit depth).
+  // the /gfx option for a list: the codecs offered, in the list's order (the order they are named
+  // is the client's order). AV1 and AV2 are on unless turned off, so an AV2:off and AV1:off come
+  // first, where they are not offered (an off names no place in the order); HEVC, H.264, RemoteFX
+  // and its progressive form are on only when named (FreeRDP turns off the ones a /gfx:… does not
+  // name). HEVC:<i444|i420>[:<10|8>] needs a client of release-20261201.1 or later.
+  const chroma = (r) => (r.i444 ? "i444" : "i420");
+  const TOKENS = {
+    av2: (r) => [`AV2:${chroma(r)}`], av1: (r) => [`AV1:${chroma(r)}`],
+    hevc: (r) => [`HEVC:${chroma(r)}${r.bits === "auto" ? "" : ":" + r.bits}`],
+    h264: (r) => (r.i444 ? ["AVC444", "AVC420"] : ["AVC420"]),   // AVC420 is AVC444's own fallback
+    progressive: () => ["progressive"], rfx: () => ["RFX"],
+  };
   function gfx(list, env) {
-    const on = Object.fromEntries(offered(list, env).filter((r) => r.offered).map((r) => [r.id, r]));
-    const parts = [];
-    for (const [id, name] of [["av2", "AV2"], ["av1", "AV1"]]) parts.push(on[id] ? `${name}:${on[id].i444 ? "i444" : "i420"}` : `${name}:off`);
-    if (on.hevc) parts.push(`HEVC:${on.hevc.i444 ? "i444" : "i420"}${on.hevc.bits === "auto" ? "" : ":" + on.hevc.bits}`);
-    if (on.h264) parts.push(...(on.h264.i444 ? ["AVC444", "AVC420"] : ["AVC420"]));
-    if (on.progressive) parts.push("progressive");
-    if (on.rfx) parts.push("RFX");
-    return "/gfx:" + parts.join(",");
+    const rows = offered(list, env).filter((r) => r.offered);
+    const off = [["av2", "AV2"], ["av1", "AV1"]].filter(([id]) => !rows.some((r) => r.id === id)).map(([, name]) => `${name}:off`);
+    return "/gfx:" + [...off, ...rows.flatMap((r) => TOKENS[r.id](r))].join(",");
   }
   // Save bandwidth: tell the server the link is slow (it drops wallpaper, themes and
   // animations) and offer the strongest bulk compression. Reduce server load: a LAN link and

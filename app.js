@@ -319,10 +319,10 @@ function showSession(session) {
 // each with its key in i18n.js; said() gives the text in the visitor's language
 const said = (m) => t(m.i18n, m.text);
 const CODEC_HINTS = {
-  auto: { i18n: "hint.codecAuto", text: "The server picks from every codec the client offers (AV1 4:4:4 included)." },
-  bandwidth: { i18n: "hint.codecBandwidth", text: "Every codec, with full colour: the server takes the newest it has (AV2, then AV1, then HEVC, then H.264). HEVC only where this browser decodes it, in full colour where it can. The least data, the most work for both sides." },
+  auto: { i18n: "hint.codecAuto", text: "FreeRDP's default order: HEVC (4:2:0, only where this browser decodes it), then AV1, then AV2, then H.264 and the older codecs; our servers take the first one they can send." },
+  bandwidth: { i18n: "hint.codecBandwidth", text: "Every codec, with full colour, newest first: AV2, then AV1, then HEVC, then H.264; the server takes the first it has. HEVC only where this browser decodes it, in full colour where it can. The least data, the most work for both sides." },
   cpu: { i18n: "hint.codecCpu", text: "What this browser decodes in hardware, one stream with half-resolution colour: H.264, and first AV1, then HEVC, where the graphics card decodes them. No AV2: this page decodes it in software." },
-  custom: { i18n: "hint.codecCustom", text: "Your order: drag a codec, or use its arrows. The server picks from what the client offers, by its own order, so a codec it would take before one you put higher is not offered." },
+  custom: { i18n: "hint.codecCustom", text: "Your order: drag a codec, or use its arrows. The page offers the ticked codecs in this order, and our servers take the first one they can send; other servers may choose for themselves." },
 };
 // Video's list: a row per codec, in the order of the choice; a change to a preset's list makes it Custom
 const CODEC_NAMES = { av2: "AV2", av1: "AV1", hevc: "HEVC", h264: "H.264", progressive: "RemoteFX progressive", rfx: "RemoteFX" };
@@ -338,9 +338,7 @@ function codecNote(id) {
 function codecState(r) {
   if (!r.on) return t("codec.off", "off");
   if (r.offered) return t("codec.offered", "offered");
-  if (r.missing) return t("codec.notInBrowser", "not decoded in this browser");
-  const before = CODEC_NAMES[r.before];
-  return t("codec.skipped", `not offered: the server would take it before ${before}`, { before });
+  return t("codec.notInBrowser", "not decoded in this browser");   // ticked, but this browser can't
 }
 let dragged = null;
 function renderCodecs(s) {
@@ -351,7 +349,7 @@ function renderCodecs(s) {
   const no = t("codec.notInBrowser", "not decoded in this browser");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const items = rows.map((r, i) => {
-    const v = FreeRDPOptions.VIDEO.find((x) => x.id === r.id), li = el("li", r.offered ? "on" : r.on ? "skipped" : "off");
+    const v = FreeRDPOptions.VIDEO.find((x) => x.id === r.id), li = el("li", r.offered ? "on" : r.on ? "missing" : "off");
     li.draggable = true; li.dataset.id = r.id;
     li.append(el("span", "grip", "⠿"));
     const name = el("label", "name"), check = el("input"); check.type = "checkbox"; check.checked = r.on; check.dataset.act = "on";
@@ -381,7 +379,9 @@ function renderCodecs(s) {
         for (const value of FreeRDPOptions.BITS) { const o = el("option", null, words[value]); o.value = value; sel.append(o); }
         sel.value = r.bits; sel.disabled = !r.on;
         const ten = sel.querySelector('option[value="10"]');
+        // 10-bit is decoded in 10 bits and drawn in 8 (FreeRDP's surface is 8-bit BGRA, as in every client)
         if (FreeRDPOptions.hevcSays(env, r.i444, "10") === false && r.bits !== "10") { ten.disabled = true; ten.title = no; }
+        else ten.title = t("codec.bits10Why", "decoded in 10 bits, shown in 8: fewer bands in smooth gradients");
       }
       li.append(sel);
     }

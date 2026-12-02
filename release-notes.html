@@ -33,6 +33,11 @@
   <!-- shown only in Chinese (i18n.js): the entries below stay in English -->
   <p class="note" data-i18n="notes.english" data-i18n-only="zh ja fr" hidden></p>
 
+  <h2>20261201.2 <span class="muted">· 1 December 2026</span></h2>
+  <ul>
+    <li><b>Video</b>: your codec list is offered in its own order. Every ticked codec goes to the server, and our servers take the first one they can send, so a codec lower in the list is a fallback. Automatic uses FreeRDP's default order: HEVC where this browser decodes it, then AV1, then AV2. The 10-bit choice says what it does: decoded in 10 bits, shown in 8, with fewer bands in smooth gradients.</li>
+  </ul>
+
   <h2>20261201.1 <span class="muted">· 1 December 2026</span></h2>
   <ul>
     <li><b>Video</b>: HEVC has a row of its own in the list, with Colour and a new Bit depth: Automatic, 10-bit or 8-bit, as in RDP Kit Client. It is offered only where this browser decodes it; elsewhere the row is greyed out. AV1 and AV2 show 8-bit for now: 10-bit comes later.</li>
