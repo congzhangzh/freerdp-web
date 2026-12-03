@@ -15,6 +15,27 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261203.4
+
+- **A window per server screen** (W4): with a FreeRDP server that shows two screens or more (Server
+  screens ▾, W2), Server screens ▾ > A window per screen gives each of them a browser window of its
+  own: this window shows the first (it fills the window, the rest of the server's picture lies
+  beyond its edges), and a click opens the next one's window, placed on another screen of this
+  computer by Chrome's Window Management API (filling it), or as a window of its own shape on this
+  one when there are no more; Next screen for each further one, One screen closes them. The windows
+  are All screens' (`screen.html`), the other way round: each shows its server screen's part of the
+  picture (the shadow sends the shared screens as their bounding box, each at its place), and its
+  mouse and keys reach that part. A change to the server's screens, or the session's end, closes
+  them.
+  - Where the API is missing (Firefox, Safari) the menu says "A window per screen needs Chrome or
+    Edge; here the picked screens are shown together." (the product owner's words x4).
+  - `?serverscreens=WxH+X+Y,…` sets the server's screens by hand (tests), as `?screens=` this
+    computer's.
+- `screens.js`: serverLayout, placeIn, windowFor (3 unit tests). `test-windows.mjs` (Chromium and
+  Firefox, no client or server; All screens checked unchanged) in the browsers job. Not provable
+  headless, a by-hand check on two monitors: the permission prompt, windows really landing on the
+  other monitor at the size asked, one window per click as a person meets it, full screen there.
+
 ## 20261203.3
 
 - **Each saved host remembers what its server said** (W3; RDP Kit Client's rules and words, its

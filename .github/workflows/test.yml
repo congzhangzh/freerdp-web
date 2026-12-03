@@ -115,6 +115,9 @@ jobs:
       - name: Fill the window in Chromium, Firefox, WebKit and an iPhone (test-fill.mjs)
         run: PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright" node test-fill.mjs dist/site
         if: success() || failure()
+      - name: A window per server screen in Chromium, the sentence in Firefox (test-windows.mjs)
+        run: PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright" node test-windows.mjs dist/site
+        if: success() || failure()
       - name: The clipboard in Firefox and Chrome, full screen in Firefox (test-clipboard.mjs)
         run: PLAYWRIGHT="$RUNNER_TEMP/pw/node_modules/playwright" node test-clipboard.mjs dist/site
         if: success() || failure()

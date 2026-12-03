@@ -809,7 +809,7 @@ window.addEventListener("resize", (e) => {
 function onFullscreenChange() {
   if (!document.fullscreenElement) {
     document.body.classList.remove("fs"); kbLocked = false; syncCaptured(); log("[page] left full screen");
-    if (multiOn() && !screensSpec) screensOff();   // the canvas spans the screens from this one's full screen
+    if (multiOn() && !screensSpec && multi.mode !== "server") screensOff();   // the canvas spans the screens from this one's full screen
   } else browserNotice();
   showFsButton();
   document.body.classList.toggle("tbhide", !!document.fullscreenElement);
@@ -1480,7 +1480,19 @@ $("tbAbout").onclick = () => { const d = $("aboutPanel"); d.open = !d.open; back
 // The browser allows one new window per click, so more than two screens can take more clicks.
 // ?screens=WxH+X+Y,… sets the screens by hand (tests), this window on the first, no full screen.
 const screensSpec = FreeRDPScreens.parse(new URLSearchParams(location.search).get("screens"));
-const multi = { screens: null, cur: 0, box: null, wins: new Map(), details: null, poll: 0, toast: 0, stream: null, resends: 0, mode: "separate" };
+const multi = { screens: null, cur: 0, box: null, wins: new Map(), details: null, poll: 0, toast: 0, stream: null, resends: 0, mode: "separate", serverKey: "", vw: 0, vh: 0 };
+// W4, a window per server screen (Server screens ▾ > A window per screen): multi.mode "server",
+// multi.screens the server's shared screens in its own pixels, this window showing the first. The
+// windows are All screens' (screen.html), the other way round: each shows a server screen's part
+// of the picture, placed on one of this computer's other screens where Chrome's Window Management
+// API tells them. ?serverscreens=WxH+X+Y,… sets the server's screens by hand (tests), as ?screens=
+// this computer's.
+const serverScreensSpec = FreeRDPScreens.parse(new URLSearchParams(location.search).get("serverscreens"));
+const windowsApi = () => "getScreenDetails" in window || !!screensSpec;
+function serverLayoutNow() {
+  if (serverScreensSpec) return serverScreensSpec.map((s, i) => ({ ...s, number: i + 1, label: `${i + 1}: ${s.width} × ${s.height}` }));
+  return FreeRDPScreens.serverLayout(FreeRDPAbilities.parseScreens(window.freerdpClientStats?.strings(Module)?.SERVER_SCREENS));
+}
 const multiOn = () => !!multi.box;
 const screensReadable = !!screensSpec || !!window.screen.isExtended;
 if (screensReadable) {
@@ -1502,8 +1514,19 @@ function screensSay(text, key, vars) {
   clearTimeout(multi.toast); $("screensToast").textContent = t(key, text, vars); $("screensToast").hidden = false;
   multi.toast = setTimeout(() => { $("screensToast").hidden = true; }, 6000);
 }
-async function screensOn() {
-  if (!multiOn()) multi.mode = readSession().screens;   // Session settings, All screens
+async function screensOn(kind) {
+  if (!multiOn()) multi.mode = kind === "server" ? "server" : readSession().screens;   // Session settings, All screens
+  const server = multi.mode === "server";
+  if (!multi.screens && server) {
+    const layout = serverLayoutNow();
+    if (layout.length < 2) { log("[page] screens: a window per screen needs two shared server screens or more"); return; }
+    multi.screens = layout; multi.cur = 0; multi.serverKey = JSON.stringify(layout);
+    // this computer's screens, for the places; without them (refused) the windows open on this one
+    if (!screensSpec && "getScreenDetails" in window) {
+      try { multi.details ??= await window.getScreenDetails(); }
+      catch (e) { log("[page] screens: this computer's screens are not available (" + e.message + "), the windows open on this one"); }
+    }
+  }
   if (!multi.screens) {
     if (screensSpec) multi.screens = screensSpec;
     else {
@@ -1517,16 +1540,16 @@ async function screensOn() {
     if (multi.screens.length < 2) { multi.screens = null; screensSay("Only one screen is connected.", "screens.one"); return; }
   }
   // the permission prompt may have used up the click: full screen then asks for another one
-  if (!screensSpec && !document.fullscreenElement && !await enterFullscreen(multi.screens[multi.cur].screen)) {
+  if (!server && !screensSpec && !document.fullscreenElement && !await enterFullscreen(multi.screens[multi.cur].screen)) {
     multi.screens = null; screensSay("Full screen needs a click: click All screens again.", "screens.click"); return;
   }
   const s = multi.screens.find((x, i) => i !== multi.cur && !multi.wins.has(i)), i = multi.screens.indexOf(s);
   if (!s) return;
-  const at = s.screen ? [s.screen.availLeft, s.screen.availTop, s.screen.availWidth, s.screen.availHeight] : [s.left, s.top, s.width, s.height];
+  const at = server ? serverWindowAt(i, s) : s.screen ? [s.screen.availLeft, s.screen.availTop, s.screen.availWidth, s.screen.availHeight] : [s.left, s.top, s.width, s.height];
   const w = window.open("screen.html#" + i, "freerdp-screen-" + i, `popup,left=${at[0]},top=${at[1]},width=${at[2]},height=${at[3]}`);
   if (!w) {   // the click went to the permission prompt or to full screen, or pop-ups are blocked
-    screensSay(`The browser did not open the window for ${s.label}: click ${multiOn() ? "Next screen" : "All screens"} again, or allow pop-ups for this site.`,
-      "screens.blocked", { label: s.label, button: multiOn() ? t("tb.nextScreen", "Next screen") : t("set.screens", "All screens") });
+    const button = multiOn() ? t("tb.nextScreen", "Next screen") : server ? t("screens.perWindow", "A window per screen") : t("set.screens", "All screens");
+    screensSay(`The browser did not open the window for ${s.label}: click ${button} again, or allow pop-ups for this site.`, "screens.blocked", { label: s.label, button });
     if (!multiOn()) multi.screens = null;
     return;
   }
@@ -1550,11 +1573,16 @@ function screensCheck() {
 function screensLayout() {
   for (const [i, w] of multi.wins) if (w.closed) multi.wins.delete(i);
   if (!multi.wins.size) { screensOff(); return; }
-  multi.box = FreeRDPScreens.box([multi.cur, ...multi.wins.keys()].map((i) => multi.screens[i]));
-  const p = FreeRDPScreens.place(multi.screens[multi.cur], multi.box), st = document.documentElement.style;
+  const server = multi.mode === "server";
+  // the server's picture is all its shared screens, whichever have a window; this computer's
+  // remote desktop spans the screens in use
+  multi.box = FreeRDPScreens.box(server ? multi.screens : [multi.cur, ...multi.wins.keys()].map((i) => multi.screens[i]));
+  multi.vw = innerWidth; multi.vh = innerHeight;
+  const p = server ? FreeRDPScreens.placeIn(multi.screens[multi.cur], multi.box, innerWidth, innerHeight) : FreeRDPScreens.place(multi.screens[multi.cur], multi.box), st = document.documentElement.style;
   for (const k of ["left", "top", "width", "height"]) st.setProperty("--m" + k, p[k] + "px");
   document.body.classList.add("multi"); multi.resends = 0;
-  log(`[page] screens: ${multi.wins.size + 1} in use (${multi.mode === "separate" ? "separate monitors" : "one wide desktop"}), the remote desktop spans ${multi.box.width} × ${multi.box.height} (CSS pixels)`);
+  if (server) log(`[page] screens: a window per server screen, ${multi.wins.size + 1} of ${multi.screens.length} open, the server's picture ${multi.box.width} × ${multi.box.height}`);
+  else log(`[page] screens: ${multi.wins.size + 1} in use (${multi.mode === "separate" ? "separate monitors" : "one wide desktop"}), the remote desktop spans ${multi.box.width} × ${multi.box.height} (CSS pixels)`);
   screensResized();
 }
 function screensOff() {
@@ -1566,6 +1594,19 @@ function screensOff() {
   document.body.classList.remove("multi");
   if (was) { log("[page] screens: back to one"); screensResized(); }
 }
+// W4: where server screen i's window opens: one of this computer's other screens, or a window of
+// its shape on this one (screens.js windowFor)
+function serverWindowAt(i, s) {
+  const d = multi.details;
+  if (d) return FreeRDPScreens.windowFor(i, s, d.screens, d.currentScreen);
+  if (screensSpec) return FreeRDPScreens.windowFor(i, s, screensSpec, screensSpec[0]);
+  const here = { availLeft: screen.availLeft ?? 0, availTop: screen.availTop ?? 0, availWidth: screen.availWidth, availHeight: screen.availHeight };
+  return FreeRDPScreens.windowFor(i, s, [here], here);
+}
+// this window resized (full screen, dragged): the first server screen fills it again
+window.addEventListener("resize", () => {
+  if (multiOn() && multi.mode === "server" && (innerWidth !== multi.vw || innerHeight !== multi.vh)) screensLayout();
+});
 // Separate screens: the screens in use as monitors, their edges as fractions of the canvas (it
 // spans their bounding box), this window's screen the primary one. FreeRDP asks on each
 // resize and sends them in its display layout; null leaves it one monitor (One wide desktop).
@@ -1602,6 +1643,7 @@ for (const b of document.querySelectorAll("#screensMenu button")) b.onclick = ()
   showScreensMenu(false);
   setRadio("screens", b.dataset.mode); HostsUI.update({ session: readSession() }); updateSessionText();
   log(`[page] screens: ${b.dataset.mode === "separate" ? "separate screens" : "one wide desktop"} chosen`);
+  if (multiOn() && multi.mode === "server") screensOff();
   screensOn(); backToCanvas();
 };
 document.addEventListener("pointerdown", (e) => { if (!$("screensMenu").hidden && !e.target.closest("#screensMenu, #tbScreens")) showScreensMenu(false); });
@@ -1747,6 +1789,10 @@ function serverScreensTick(now, strs) {
     lines.push(...screenPick.onTick(sessionSeconds(), answers));
     for (const line of lines) log("[page] " + line);
   }
+  // W4: the server's shared screens changed (a pick, a monitor gone): the windows no longer match
+  if (multiOn() && multi.mode === "server" && !serverScreensSpec && JSON.stringify(FreeRDPScreens.serverLayout(screens)) !== multi.serverKey) {
+    screensOff(); screensSay("The screens changed: the remote desktop is back on this one.", "screens.changed");
+  }
   if (!$("serverScreensMenu").hidden) renderServerScreensMenu(screens);
 }
 // the ticks: what the server shows, or what was asked while the server has not shown it yet
@@ -1763,6 +1809,12 @@ function renderServerScreensMenu(screens) {
     b.onclick = () => serverScreensClick(s.number);
     return b;
   });
+  // W4: a window per screen, once the server shows two or more; the sentence where the browser
+  // can't place windows
+  if (screens.filter((s) => s.shared).length >= 2 || (multiOn() && multi.mode === "server")) {
+    if (windowsApi()) items.push(windowsEntry());
+    else { const why = document.createElement("small"); why.className = "why"; why.textContent = t("screens.perWindowNoApi", "A window per screen needs Chrome or Edge; here the picked screens are shown together."); items.push(why); }
+  }
   const status = document.createElement("small");
   status.textContent = pickNote || FreeRDPAbilities.pickStateText(screenPick?.state());
   status.hidden = !status.textContent;
@@ -1770,6 +1822,22 @@ function renderServerScreensMenu(screens) {
   m.replaceChildren(...items, status);
   if (focused) m.querySelector(`[data-n="${focused}"]`)?.focus();
 }
+function windowsEntry() {
+  const b = document.createElement("button"), on = multiOn() && multi.mode === "server";
+  b.setAttribute("role", "menuitemcheckbox"); b.setAttribute("aria-checked", String(on)); b.dataset.act = "windows";
+  b.textContent = `${on ? "☑" : "☐"} ${t("screens.perWindow", "A window per screen")}`;
+  b.title = t("screens.perWindowTitle", "Each of the server's picked screens in its own browser window, placed on a screen of this computer");
+  b.onclick = () => { showServerScreensMenu(false); windowPerScreen(); backToCanvas(); };
+  return b;
+}
+// the entry's click: on (the first window; Next screen opens the others, one per click) or off
+function windowPerScreen() {
+  if (multiOn() && multi.mode === "server") { screensOff(); return; }
+  if (multiOn()) screensOff();
+  log("[page] screens: a window per server screen chosen");
+  return screensOn("server");
+}
+window.freerdpWeb.windowPerScreen = windowPerScreen;
 function serverScreensClick(n) {
   const now = clientStats(), strs = window.freerdpClientStats.strings(Module);
   const screens = FreeRDPAbilities.parseScreens(strs.SERVER_SCREENS);
@@ -2275,6 +2343,7 @@ const refusedBeforePicture = () => connLog.some((l) => HUNG_UP.test(l)) && Date.
   window.freerdpCodecStats?.paintedNothing(conn.paints, codecReading()) === true;
 const LOGON_FAILED = /ERRCONNECT_(LOGON_FAILURE|WRONG_PASSWORD|ACCESS_DENIED|ACCOUNT_\w+|PASSWORD_\w+|NO_OR_MISSING_CREDENTIALS)|credentials do not work/;
 function showEnd(text, canReconnect, local = null) {
+  if (multiOn() && multi.mode === "server") screensOff();
   $("endText").textContent = text;
   $("endLocal").hidden = !local; if (local) $("endLocal").href = local;
   $("endReconnect").hidden = !canReconnect;

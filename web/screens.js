@@ -45,7 +45,31 @@
     x: rect.left + (s.left - b.left + f.fx * s.width) * rect.width / b.width,
     y: rect.top + (s.top - b.top + f.fy * s.height) * rect.height / b.height,
   });
-  const api = { parse, box, place, slice, fit, fraction, toCanvas };
+  // W4, a window per server screen: the server's shared screens (abilities.js parseScreens) as a
+  // layout in the server's own pixels. Its picture is their bounding box, each screen at its place
+  // (the shadow's GFX mapping, astats.h), so slice() and toCanvas() hold as for this computer's
+  // screens
+  const serverLayout = (screens) => screens.filter((s) => s.shared)
+    .map((s) => ({ number: s.number, left: s.left, top: s.top, width: s.width, height: s.height, label: `${s.number}: ${s.width} × ${s.height}` }));
+  // the canvas in a window of vw x vh (CSS pixels) that shows screen cur of box b: cur as large as
+  // it fits, centred, the rest of the box beyond the window's edges
+  function placeIn(cur, b, vw, vh) {
+    const k = Math.min(vw / cur.width, vh / cur.height);
+    return { left: (vw - cur.width * k) / 2 - (cur.left - b.left) * k, top: (vh - cur.height * k) / 2 - (cur.top - b.top) * k,
+      width: b.width * k, height: b.height * k };
+  }
+  // where server screen j's window opens (CSS pixels of the browser's screen space): the j-th of
+  // this computer's other screens, left to right, filling it; with no screen left, a window of its
+  // screen's shape, at most 80 % of this one's, centred on it, one step down and right per window
+  function windowFor(j, server, local, current) {
+    const others = local.filter((l) => l !== current).sort((a, b) => a.left - b.left || a.top - b.top);
+    const at = (l) => [l.availLeft ?? l.left, l.availTop ?? l.top, l.availWidth ?? l.width, l.availHeight ?? l.height];
+    if (others[j - 1]) return at(others[j - 1]);
+    const [cl, ct, cw, ch] = at(current), k = Math.min(0.8 * cw / server.width, 0.8 * ch / server.height);
+    const w = Math.round(server.width * k), h = Math.round(server.height * k), step = 32 * (j - 1);
+    return [Math.round(cl + (cw - w) / 2 + step), Math.round(ct + (ch - h) / 2 + step), w, h];
+  }
+  const api = { parse, box, place, slice, fit, fraction, toCanvas, serverLayout, placeIn, windowFor };
   root.FreeRDPScreens = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);
