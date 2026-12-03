@@ -193,3 +193,16 @@ test("W2: refusals stop the asking, with the reason; no answer is said once", ()
   assert.deepStrictEqual(last.ids, []);
   assert.match(last.lines[0], /did not show 2 after 3 asks, it shows 1; not asking again/);
 });
+
+// the PO's check of 20261203.5: zh and ja join the decoder and its fallback with their own comma
+test("this browser in Chinese and Japanese: the AV1 fallback joined with the language's comma", () => {
+  global.window = global.window ?? {};
+  require("../i18n.js");
+  const i18n = globalThis.FreeRDPi18n, tr = (k, text, vars) => i18n.t(k, text, vars);
+  for (const [lang, want] of [["zh", "，备用：dav1d"], ["ja", "、"], ["en", ", dav1d as the fallback"]]) {
+    i18n.set(lang);
+    const av1 = A.browserCan(env).map((b) => A.browserText(b, tr)).find((x) => x.startsWith("AV1 4:2:0"));
+    assert.ok(av1.includes(want) && (lang === "en" || !av1.includes(", ")), `${lang}: ${av1}`);
+  }
+  i18n.set("en");
+});

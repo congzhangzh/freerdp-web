@@ -101,7 +101,7 @@
     }
     // AV1: WebCodecs where the browser says so, and dav1d in the page always (the fallback)
     for (const chroma of [420, 444])
-      add("AV1", chroma, 8, env.decodes(AV1[chroma]) ? (tr) => webCodecs(env.hardware(AV1[chroma]), tr) + ", " + tr("abilities.dav1dFallback", "dav1d as the fallback") : dav1d);
+      add("AV1", chroma, 8, env.decodes(AV1[chroma]) ? (tr) => webCodecs(env.hardware(AV1[chroma]), tr) + tr("abilities.join", ", ") + tr("abilities.dav1dFallback", "dav1d as the fallback") : dav1d);
     if (env.av2) for (const chroma of [420, 444]) add("AV2", chroma, 8, libavm);
     return out;
   }

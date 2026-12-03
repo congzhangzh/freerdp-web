@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261203.5
+
+- Info, This browser can: in Chinese and Japanese the AV1 row joins WebCodecs and its dav1d fallback
+  with the language's own comma (，/、), as its other parts already were (the product owner's check
+  of 20261203.4); a unit test.
+- test-stats.mjs: "Surface 1" is checked against the client's own surface reading; the canvas's size
+  only matches where the server follows the window (a fixed-size server, the shadow, is fitted in it).
+
 ## 20261203.4
 
 - **A window per server screen** (W4): with a FreeRDP server that shows two screens or more (Server
