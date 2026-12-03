@@ -1652,8 +1652,89 @@ function abilitiesTick() {
   for (const line of abilityLog(now, strs, { browser: browserCan(), decoderOf, seconds: (Date.now() - info.started) / 1000 })) log("[page] " + line);
   const key = [now.SERVER_ABILITIES_UPDATES, now.SERVER_SCREENS_UPDATES, now.SERVER_PICK_ANSWERS, strs.SERVER_ENCODER_CODEC, strs.SERVER_ENCODER].join("/");
   if (key !== serverSeen) { serverSeen = key; window.dispatchEvent(new CustomEvent("freerdpserverchange", { detail: FreeRDPAbilities.server(now, strs) })); }
+  serverScreensTick(now, strs);
 }
 setInterval(abilitiesTick, 1000);
+// W2: Server screens ▾ on the toolbar, a tick per server screen (FreeRDP's statistics channel, as
+// /server-screens and the SDL client's top bar): a click asks the server to show the ticked ones,
+// in the same session (no reconnect); the server answers, and its next list shows the ticks it took.
+// The picker is the SDL client's (abilities.js screenPicker): one pick per new list, at most 3, a
+// refusal stops it with its reason. Shown with a client that has freerdp_web_screens_pick (FreeRDP's
+// web export, after release-20261203.4) and a server that tells two screens or more.
+let screenPick = null, pickAnswersBase = 0, pickNote = "", pickSession = 0;
+const canPick = () => typeof Module?._freerdp_web_screens_pick === "function";
+const sessionSeconds = () => Math.floor((Date.now() - info.started) / 1000);
+function sendScreensPick(list, ids) {
+  const ptr = heapCopy(Uint8Array.from(ids));
+  try { return Module.ccall("freerdp_web_screens_pick", "number", ["number", "number", "number"], [list, ptr, ids.length]) === 1; }
+  finally { Module._free(ptr); } // the client copied the ids
+}
+function serverScreensTick(now, strs) {
+  if (pickSession !== info.started) { pickSession = info.started; screenPick = null; pickNote = ""; }
+  const screens = FreeRDPAbilities.parseScreens(strs.SERVER_SCREENS);
+  const show = canPick() && (now.SERVER_SCREENS_UPDATES ?? 0) > 0 && screens.length >= 2;
+  if ($("tbServerScreens").hidden === show) { $("tbServerScreens").hidden = !show; requestAnimationFrame(placeToolbar); }
+  if (!show && !$("serverScreensMenu").hidden) showServerScreensMenu(false);
+  if (screenPick) {
+    const answers = now.SERVER_PICK_ANSWERS ?? 0, lines = [];
+    // only answers that came after the click
+    if (answers !== pickAnswersBase) lines.push(...screenPick.onResult(now.SERVER_PICK_LIST ?? 0, now.SERVER_PICK_RESULT ?? 0));
+    const list = now.SERVER_SCREENS_LIST ?? 0, step = screenPick.onList(list, screens);
+    lines.push(...step.lines);
+    if (step.ids.length) {
+      if (sendScreensPick(list, step.ids)) screenPick.noteSent(sessionSeconds(), answers);
+      else lines.push("server screens: the pick could not be sent (no statistics channel)");
+    }
+    lines.push(...screenPick.onTick(sessionSeconds(), answers));
+    for (const line of lines) log("[page] " + line);
+  }
+  if (!$("serverScreensMenu").hidden) renderServerScreensMenu(screens);
+}
+// the ticks: what the server shows, or what was asked while the server has not shown it yet
+function serverScreensTicks(screens) {
+  const st = screenPick?.state().state;
+  return st === "asking" ? screenPick.wanted : screens.filter((s) => s.shared).map((s) => s.number);
+}
+function renderServerScreensMenu(screens) {
+  const m = $("serverScreensMenu"), ticks = serverScreensTicks(screens);
+  const items = screens.map((s) => {
+    const b = document.createElement("button"), on = ticks.includes(s.number);
+    b.setAttribute("role", "menuitemcheckbox"); b.setAttribute("aria-checked", String(on)); b.dataset.n = s.number;
+    b.textContent = `${on ? "☑" : "☐"} ${s.number}: ${s.width} × ${s.height}` + (s.primary ? " · " + t("abilities.primary", "primary") : "");
+    b.onclick = () => serverScreensClick(s.number);
+    return b;
+  });
+  const status = document.createElement("small");
+  status.textContent = pickNote || FreeRDPAbilities.pickStateText(screenPick?.state());
+  status.hidden = !status.textContent;
+  const focused = document.activeElement?.dataset?.n;
+  m.replaceChildren(...items, status);
+  if (focused) m.querySelector(`[data-n="${focused}"]`)?.focus();
+}
+function serverScreensClick(n) {
+  const now = clientStats(), strs = window.freerdpClientStats.strings(Module);
+  const screens = FreeRDPAbilities.parseScreens(strs.SERVER_SCREENS);
+  const next = FreeRDPAbilities.toggled(serverScreensTicks(screens), n);
+  if (!next) { pickNote = t("screens.pickOne", "at least one screen must stay shown"); renderServerScreensMenu(screens); return; }
+  pickNote = "";
+  log(`[page] server screens: ${next.join(", ")} ticked on the toolbar`);
+  screenPick = FreeRDPAbilities.screenPicker(next); pickAnswersBase = now?.SERVER_PICK_ANSWERS ?? 0;
+  if (now) serverScreensTick(now, strs);
+  renderServerScreensMenu(screens);
+}
+function showServerScreensMenu(show = $("serverScreensMenu").hidden) {
+  const m = $("serverScreensMenu");
+  m.hidden = !show;
+  if (!show) return;
+  pickNote = "";
+  renderServerScreensMenu(FreeRDPAbilities.parseScreens(window.freerdpClientStats.strings(Module).SERVER_SCREENS));
+  const r = $("tbServerScreens").getBoundingClientRect();
+  m.style.left = r.left + "px"; m.style.top = r.bottom + 4 + "px";
+  m.querySelector("button")?.focus();
+}
+$("tbServerScreens").onclick = () => showServerScreensMenu();
+document.addEventListener("pointerdown", (e) => { if (!$("serverScreensMenu").hidden && !e.target.closest("#serverScreensMenu, #tbServerScreens")) showServerScreensMenu(false); });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("serverScreensMenu").hidden) { showServerScreensMenu(false); backToCanvas(); } });
 // what the page has of the server now (abilities.js server()): its abilities, its screens, its
 // encoder, the last pick's answer; null without a session or with a client without the names
 Object.defineProperty(window.freerdpWeb, "server", { configurable: true, enumerable: true, get: () => {

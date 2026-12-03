@@ -143,10 +143,10 @@
     return out;
   }
   // the answer to a pick of screens (ASTATS_PICK_*), the overlay's words
-  const pickResultText = (r) => [t("screens.pickDone", "done"), t("screens.pickChanged", "the list changed, asking again"),
-    t("screens.pickNoSuch", "no such screen"), t("screens.pickLimit", "over the server's /monitors limit"),
-    t("screens.pickCannot", "this server can't change its screens live"), t("screens.pickShared", "another session shares this picture")][r]
-    ?? t("screens.pickRefused", `refused (${r})`, { n: r });
+  const pickResultText = (r, tr = t) => [tr("screens.pickDone", "done"), tr("screens.pickChanged", "the list changed, asking again"),
+    tr("screens.pickNoSuch", "no such screen"), tr("screens.pickLimit", "over the server's /monitors limit"),
+    tr("screens.pickCannot", "this server can't change its screens live"), tr("screens.pickShared", "another session shares this picture")][r]
+    ?? tr("screens.pickRefused", `refused (${r})`, { n: r });
 
   // W0: what the page has of the server, for the page and for a driver (window.freerdpWeb.server):
   // null for a client without the names
@@ -219,7 +219,83 @@
     };
   }
 
-  const api = { parseAbilities, parseScreens, abilityText, formatText, canDecode, browserCan, browserText, livePair, silentServer, server, rows, logger,
+  // W2: the toolbar's pick of the server's screens, the SDL client's ScreenPicker (sdl_overlay_model.cpp)
+  // with its rules: a new list is looked at once; screens are numbered within one list, so a pick
+  // names that list's ids (number - 1); after MAX_TRIES picks the next list did not show, stop;
+  // "no such screen", "over the limit" and "can't change live" stop; no answer in WAIT_SECONDS: say
+  // so. Each call gives English lines for the console; state() is what the menu shows.
+  const MAX_TRIES = 3;
+  const numbersText = (ns) => ns.join(", ");
+  function screenPicker(wanted) {
+    wanted = [...new Set(wanted)].sort((a, b) => a - b);
+    let list = 0, answered = 0, tries = 0, done = false, stopped = null, waiting = false, sentAt = 0, answersAtSend = 0, noAnswer = false, noList = false;
+    return {
+      wanted,
+      // the newest list: the ids to send (none: no pick) and the lines
+      onList(n, screens) {
+        const step = { ids: [], lines: [] };
+        if (!wanted.length || !n || n === list) return step;
+        list = n;
+        if (stopped !== null) return step;
+        const present = wanted.filter((w) => screens.some((s) => s.number === w)), missing = wanted.filter((w) => !present.includes(w));
+        if (missing.length) step.lines.push(`server screens: the server has no screen ${numbersText(missing)} (it has ${screens.length})`);
+        if (!present.length) { step.lines.push("server screens: nothing to show, the server's screens stay"); return step; }
+        const shared = screens.filter((s) => s.shared).map((s) => s.number).sort((a, b) => a - b);
+        if (shared.join() === present.join()) {
+          if (!done) step.lines.push(`server screens: showing the server's screens ${numbersText(present)}`);
+          done = true; tries = 0; return step;
+        }
+        done = false;
+        if (tries >= MAX_TRIES) {
+          if (tries++ === MAX_TRIES) step.lines.push(`server screens: the server did not show ${numbersText(present)} after ${MAX_TRIES} asks, it shows ${shared.length ? numbersText(shared) : "none"}; not asking again`);
+          return step;
+        }
+        tries++;
+        step.ids = present.map((p) => p - 1);
+        step.lines.push(`server screens: asking for the server's screens ${numbersText(present)} of list ${n} (it shows ${shared.length ? numbersText(shared) : "none"})`);
+        return step;
+      },
+      // the answer (SERVER_PICK_LIST, SERVER_PICK_RESULT), once per pick
+      onResult(n, result) {
+        if (!wanted.length || !n || n === answered) return [];
+        answered = n; waiting = false;
+        if (result === 0 || result === 1 || result === 5) return [];
+        stopped = result;
+        return ["server screens: not asking again: " + pickResultText(result, EN)];
+      },
+      noteSent(seconds, answers) { waiting = true; noAnswer = false; sentAt = seconds; answersAtSend = answers; },
+      onTick(seconds, answers) {
+        if (!waiting) return [];
+        if (answers !== answersAtSend) { waiting = false; return []; }
+        if (seconds < sentAt + WAIT_SECONDS) return [];
+        waiting = false; noAnswer = true;
+        return [`server screens: the server did not answer the pick of list ${list} in ${WAIT_SECONDS} s (a server that does not take picks)`];
+      },
+      onNoList(silent) {
+        if (!wanted.length || !silent || noList || list) return [];
+        noList = true;
+        return ["server screens: this server doesn't tell its screens, they stay as they are"];
+      },
+      // for the menu: "asking", "done", "stopped" (result), "noAnswer", "idle"
+      state: () => (stopped !== null ? { state: "stopped", result: stopped } : noAnswer ? { state: "noAnswer" } : done ? { state: "done" } : waiting || tries ? { state: "asking" } : { state: "idle" }),
+    };
+  }
+  // the menu's status line for a picker's state, in the page's language
+  function pickStateText(st, tr = t) {
+    if (!st) return "";
+    if (st.state === "asking") return tr("screens.pickAsking", "asking the server…");
+    if (st.state === "noAnswer") return tr("screens.pickNoAnswer", `the server didn't answer within ${WAIT_SECONDS} s; it may not support picking screens`);
+    if (st.state === "stopped") { const reason = pickResultText(st.result, tr); return tr("screens.pickStopped", `stopped asking: ${reason}`, { reason }); }
+    return "";
+  }
+  // the ticks after a click on screen n: the screens shown (or wanted), n toggled; null when that
+  // would leave none
+  function toggled(shown, n) {
+    const next = shown.includes(n) ? shown.filter((x) => x !== n) : [...shown, n];
+    return next.length ? next.sort((a, b) => a - b) : null;
+  }
+
+  const api = { screenPicker, pickStateText, toggled, MAX_TRIES, parseAbilities, parseScreens, abilityText, formatText, canDecode, browserCan, browserText, livePair, silentServer, server, rows, logger,
     pickResultText, webCodecs, dav1d, libavm, WAIT_SECONDS, HEVC, AV1, H264, EN };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.FreeRDPAbilities = api;

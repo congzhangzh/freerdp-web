@@ -152,3 +152,44 @@ test("the server's brackets in the language's own form (zh: full-width, its comm
     assert.strictEqual(A.abilityText(b, A.EN), "HEVC 4:2:0 8-bit: Kvazaar (hardware, off)");
   } finally { delete globalThis.FreeRDPi18n; }
 });
+
+test("W2: the screen picker asks once per list, with that list's ids, as the SDL client's", () => {
+  const two = (shared) => [{ number: 1, width: 1280, height: 800, left: 0, top: 0, primary: true, shared: shared.includes(1) },
+    { number: 2, width: 1024, height: 768, left: 0, top: 0, primary: false, shared: shared.includes(2) }];
+  const p = A.screenPicker([2]);
+  assert.deepStrictEqual(A.toggled([1, 2], 1), [2]);
+  assert.strictEqual(A.toggled([2], 2), null);
+  const s1 = p.onList(1, two([1, 2]));
+  assert.deepStrictEqual(s1.ids, [1]);
+  assert.match(s1.lines[0], /asking for the server's screens 2 of list 1 \(it shows 1, 2\)/);
+  assert.deepStrictEqual(p.onList(1, two([1, 2])).ids, [], "a list is looked at once");
+  p.noteSent(5, 0);
+  assert.strictEqual(p.state().state, "asking");
+  assert.deepStrictEqual(p.onResult(1, 0), []);
+  const s2 = p.onList(2, two([2]));
+  assert.deepStrictEqual(s2.ids, []);
+  assert.match(s2.lines[0], /showing the server's screens 2/);
+  assert.strictEqual(p.state().state, "done");
+  assert.strictEqual(A.pickStateText(p.state(), A.EN), "");
+});
+
+test("W2: refusals stop the asking, with the reason; no answer is said once", () => {
+  const one = [{ number: 1, width: 800, height: 600, left: 0, top: 0, primary: true, shared: true }, { number: 2, width: 800, height: 600, left: 800, top: 0, primary: false, shared: false }];
+  const p = A.screenPicker([2]);
+  p.onList(1, one); p.noteSent(0, 0);
+  assert.match(p.onResult(1, 4)[0], /not asking again: this server can't change its screens live/);
+  assert.deepStrictEqual(p.onList(2, one).ids, [], "stopped: no more picks");
+  assert.strictEqual(A.pickStateText(p.state(), A.EN), "stopped asking: this server can't change its screens live");
+  const q = A.screenPicker([2]);
+  q.onList(1, one); q.noteSent(3, 7);
+  assert.deepStrictEqual(q.onTick(12, 7), []);
+  assert.match(q.onTick(13, 7)[0], /did not answer the pick of list 1 in 10 s/);
+  assert.deepStrictEqual(q.onTick(20, 7), []);
+  assert.strictEqual(q.state().state, "noAnswer");
+  const r = A.screenPicker([2]);
+  r.onList(1, one); r.noteSent(0, 0);
+  for (let n = 2; n <= 3; n++) { r.onResult(n - 1, 0); assert.deepStrictEqual(r.onList(n, one).ids, [1]); }
+  const last = r.onList(4, one);
+  assert.deepStrictEqual(last.ids, []);
+  assert.match(last.lines[0], /did not show 2 after 3 asks, it shows 1; not asking again/);
+});

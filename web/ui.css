@@ -288,6 +288,14 @@ body.captured, body.captured * { cursor:none !important; }
 #screensMenu button { font-size:12px; padding:6px 10px; border:0; border-radius:6px; background:#34404d; color:#fff; text-align:left; }
 #screensMenu button:hover, #screensMenu button:focus-visible, #screensMenu button.current { background:#2f6fde; }
 #screensMenu small { display:block; color:#d3dce5; font-size:11px; }
+/* Server screens: a tick per server screen (app.js, "W2") */
+#serverScreensMenu { position:fixed; z-index:13; display:flex; flex-direction:column; gap:3px; padding:4px; border-radius:8px;
+  background:rgba(24,33,43,.95); box-shadow:0 4px 14px rgba(0,0,0,.35); max-width:22em; }
+#serverScreensMenu[hidden] { display:none; }
+#serverScreensMenu button { font-size:12px; padding:6px 10px; border:0; border-radius:6px; background:#34404d; color:#fff; text-align:left; }
+#serverScreensMenu button:hover, #serverScreensMenu button:focus-visible { background:#2f6fde; }
+#serverScreensMenu small { display:block; padding:2px 6px; color:#d3dce5; font-size:11px; }
+#serverScreensMenu small[hidden] { display:none; }
 #toolbar #tbPin { opacity:.55; } #toolbar #tbPin.on { opacity:1; background:#2f6fde; }
 /* connection info overlay, toggled from the toolbar */
 #info { position:fixed; top:calc(var(--tbtop, 8px) + 44px); right:24px; z-index:10; min-width:260px; padding:8px 12px;

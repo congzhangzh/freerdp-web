@@ -15,6 +15,23 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261203.2
+
+- **Server screens on the toolbar** (W2; the product owner's words ×4): with a FreeRDP server that
+  tells two screens or more, **Server screens ▾** lists them ("1: 1280 × 800 · primary"), ticked as
+  the server shows them. A click asks the server to show the ticked ones in the same session, no
+  reconnect: the picture becomes their size (a screen of 1024 × 768 alone: a 1024 × 768 picture).
+  "asking the server…" until the server's next list shows them; a refusal stops the asking with its
+  reason ("this server can't change its screens live", "over the server's /monitors limit"...); no
+  answer in 10 s says so; the last ticked screen stays ("at least one screen must stay shown").
+- The picker is the SDL client's (`/server-screens` and its top bar): one pick per new list, the
+  ids of that list, at most 3 asks; the console says each step in English ("[page] server screens:
+  asking for the server's screens 2 of list 2 (it shows 1, 2)", "... showing the server's screens 2").
+- Shown only with a client that has `freerdp_web_screens_pick` (FreeRDP's web export, sent from a
+  thread of its own so the page never waits on the channel) and a server that tells its screens;
+  otherwise the toolbar is as before.
+- Tests: `web/tests/abilities.test.cjs` (12).
+
 ## 20261203.1
 
 - **What each end can, in Info** (the SDL client's overlay rows, in the browser; the product
