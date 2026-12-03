@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261203.6
+
+- Tests only (d50cd4a): when a page never says "ready", test-connect.mjs's error carries what the page
+  was doing (status, Connect's state, the runtime's ready/failed flags, cross-origin isolation, JSPI, the
+  page log's last lines, its errors and its last requests), so a kit cell that stalls says why. Tagged
+  to reach the kit's CI: three rounds in a row (KDE, Xorg, GNOME) had one cell whose client never
+  started, each passing on a rerun, with nothing kept to read.
+
 ## 20261203.5
 
 - Fixed: on the page's first connect, while it waited for the layout, the runtime and the vault
