@@ -29,7 +29,7 @@ function fixture({search="", extra="", direct=true}={}) {
     document:{getElementById:element,querySelector:element,querySelectorAll:()=>[],exitFullscreen:()=>Promise.resolve(),
       addEventListener(){},body:{classList},documentElement:element("root")},
     AudioContext:function(){this.resume=()=>Promise.resolve();},
-    FreeRDPVault:{connectionArgs,validateOptions},FreeRDPOptions,FreeRDPKeyboard,FreeRDPScreens,FreeRDPClipFiles,screen:{},
+    FreeRDPVault:{connectionArgs,validateOptions},FreeRDPOptions,FreeRDPServerMemory:require("../server-memory.js"),FreeRDPKeyboard,FreeRDPScreens,FreeRDPClipFiles,screen:{},
     WebSocket:class{},directSocketsAvailable:direct,addEventListener(){},useDirectTcp(){context.usedDirect=true;},
   };
   context.window=context;

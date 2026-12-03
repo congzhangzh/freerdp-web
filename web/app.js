@@ -345,7 +345,7 @@ function renderCodecs(s) {
   const box = $("codecList"), list = FreeRDPOptions.listOf(s, codecEnv());
   box.hidden = !list;
   if (!list) return;
-  const env = codecEnv(), rows = FreeRDPOptions.offered(list, env);
+  const env = codecEnv(), rows = FreeRDPOptions.offered(list, env), memory = FreeRDPServerMemory.forForm(HostsUI.current());
   const no = t("codec.notInBrowser", "not decoded in this browser");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const items = rows.map((r, i) => {
@@ -389,12 +389,56 @@ function renderCodecs(s) {
     up.type = down.type = "button"; up.dataset.act = "up"; down.dataset.act = "down";
     up.disabled = i === 0; down.disabled = i === rows.length - 1;
     up.setAttribute("aria-label", t("codec.up", "Earlier")); down.setAttribute("aria-label", t("codec.down", "Later"));
-    li.append(el("small", "state", codecState(r)), el("small", "detail", codecNote(r.id)), up, down);
+    li.append(el("small", "state", codecState(r)), el("small", "detail", codecNote(r.id)));
+    // W3: what the server said of this codec last time, a hint only
+    const said = memory?.abilities ? FreeRDPServerMemory.hintText(FreeRDPServerMemory.codecHint(r.id, r.i444, memory.abilities.list)) : "";
+    if (said) li.append(el("small", "memory", said));
+    li.append(up, down);
     return li;
   });
   items.push(el("li", "fixed", t("codec.basics", "Planar, ClearCodec and uncompressed: always there, for what the others leave")));
   box.replaceChildren(...items);
 }
+// W3: what the selected host's server said last time, in the form: a note under Video's list (the
+// marks are on its rows, renderCodecs) and Server screens, a tick per screen of its last list. The
+// ticks are the host's pick, asked when a session starts (serverScreensTick); none ticked: all.
+// RDP Kit Client's words (its Display tab, 20261203.1)
+function renderServerMemory() {
+  const h = HostsUI.current(), M = FreeRDPServerMemory, memory = M.forForm(h);
+  const lang = globalThis.FreeRDPi18n?.lang, name = h.name;
+  const codecNote = $("codecMemory");
+  codecNote.hidden = !memory.abilities;
+  if (memory.abilities) {
+    const date = M.dateText(memory.abilities.at, lang);
+    if (!$("codecList").hidden) codecNote.textContent = t("memory.codecNote", `Beside each codec: what ${name} said it can encode, last time (${date}). A hint: every row stays yours to choose, the server may have changed.`, { server: name, date });
+    else {
+      // Automatic has no rows (FreeRDP's own order): each codec's mark in the note itself
+      const list = M.autoList(memory.abilities.list);
+      codecNote.textContent = t("memory.autoNote", `Last time (${date}), ${name} said for each codec: ${list}.`, { server: name, date, list });
+    }
+  }
+  const set = $("serverScreensSet"), pick = h.serverScreens ?? [];
+  set.hidden = !memory.screens && !pick.length;
+  if (set.hidden) return;
+  const box = $("serverScreensTicks");
+  box.replaceChildren(...M.screenTicks(memory.screens?.list ?? [], pick).map((r) => {
+    const label = document.createElement("label"), box = document.createElement("input");
+    box.type = "checkbox"; box.checked = r.on; box.dataset.n = r.number;
+    label.append(box, " ", r.missing ? t("memory.notInList", `${r.number}: not in its list last time`, { number: r.number })
+      : r.text + (r.primary ? " · " + t("abilities.primary", "primary") : ""));
+    return label;
+  }));
+  $("serverScreensNote").textContent = memory.screens
+    ? t("memory.screensNote", `What ${name} said last time (${M.dateText(memory.screens.at, lang)}). None ticked: all of them. A screen it no longer has is left out when you connect.`,
+      { server: name, date: M.dateText(memory.screens.at, lang) }) : "";
+}
+$("serverScreensTicks").addEventListener("change", () => {
+  const ticked = [...document.querySelectorAll("#serverScreensTicks input:checked")].map((b) => +b.dataset.n);
+  const pick = FreeRDPServerMemory.pickNumbers(ticked.sort((a, b) => a - b));
+  HostsUI.update({ serverScreens: pick });
+  // an unticked number the server no longer had goes with its row
+  renderServerMemory();
+});
 // a change to the list: it becomes Custom (from the list on show), stored with the host
 function changeCodecs(change) {
   const s = readSession();
@@ -457,6 +501,7 @@ function updateSessionText() {
   const s = readSession(), extra = $("extra").value;
   $("codecHint").textContent = said(CODEC_HINTS[s.codec]);
   renderCodecs(s);
+  renderServerMemory();
   $("strategyHint").textContent = said(STRATEGY_HINTS[s.strategy]);
   $("scaleHint").textContent = scaleHint(s.scale);
   $("screensHint").textContent = said(SCREENS_HINTS[s.screens]);
@@ -1652,6 +1697,12 @@ function abilitiesTick() {
   for (const line of abilityLog(now, strs, { browser: browserCan(), decoderOf, seconds: (Date.now() - info.started) / 1000 })) log("[page] " + line);
   const key = [now.SERVER_ABILITIES_UPDATES, now.SERVER_SCREENS_UPDATES, now.SERVER_PICK_ANSWERS, strs.SERVER_ENCODER_CODEC, strs.SERVER_ENCODER].join("/");
   if (key !== serverSeen) { serverSeen = key; window.dispatchEvent(new CustomEvent("freerdpserverchange", { detail: FreeRDPAbilities.server(now, strs) })); }
+  // W3: the host keeps what the server said (server-memory.js); the form shows it next time
+  const told = FreeRDPAbilities.server(now, strs);
+  let kept = false;
+  if (told?.abilities) kept = HostsUI.remember(info.hostId, info.server, "abilities", strs.SERVER_ABILITIES ?? "") || kept;
+  if (told?.screens) kept = HostsUI.remember(info.hostId, info.server, "screens", strs.SERVER_SCREENS ?? "") || kept;
+  if (kept && HostsUI.selected === info.hostId) renderServerMemory();
   serverScreensTick(now, strs);
 }
 setInterval(abilitiesTick, 1000);
@@ -1670,7 +1721,15 @@ function sendScreensPick(list, ids) {
   finally { Module._free(ptr); } // the client copied the ids
 }
 function serverScreensTick(now, strs) {
-  if (pickSession !== info.started) { pickSession = info.started; screenPick = null; pickNote = ""; }
+  if (pickSession !== info.started) {
+    pickSession = info.started; screenPick = null; pickNote = "";
+    // W3: the host's saved pick of the server's screens, asked as soon as the server tells its list
+    const saved = HostsUI.host(info.hostId)?.serverScreens ?? [];
+    if (saved.length && canPick()) {
+      screenPick = FreeRDPAbilities.screenPicker(saved); pickAnswersBase = now.SERVER_PICK_ANSWERS ?? 0;
+      log(`[page] server screens: the host's saved pick, ${saved.join(", ")}`);
+    }
+  }
   const screens = FreeRDPAbilities.parseScreens(strs.SERVER_SCREENS);
   const show = canPick() && (now.SERVER_SCREENS_UPDATES ?? 0) > 0 && screens.length >= 2;
   if ($("tbServerScreens").hidden === show) { $("tbServerScreens").hidden = !show; requestAnimationFrame(placeToolbar); }
@@ -2075,7 +2134,7 @@ async function connect(againPassword = null, retrying = false) {
     trackSockets();
     sessionPassword = host.password;
     if (modularClient()) again.keep(selectedId, host.password);
-    info.started = Date.now(); info.server = host.host;
+    info.started = Date.now(); info.server = host.host; info.hostId = selectedId;
     { const n = window.freerdpNet || { rx: 0, tx: 0 }; info.netBase = { rx: n.rx, tx: n.tx }; }
     info.transport = host.direct ? t("info.direct", "direct TCP (IWA)") : t("info.gateway", "WebSocket gateway");
     $("go").disabled = true; status("connecting…", "status.connecting");

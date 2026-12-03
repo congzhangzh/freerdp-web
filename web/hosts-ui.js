@@ -363,6 +363,17 @@
   window.FreeRDPHostsUI = {
     current,
     get selected() { return state.selected; },
+    host: (id) => state.hosts.find((h) => h.id === id) ?? null,
+    // W3: a list the server told in a session of host id, reached at address (server-memory.js);
+    // true when the host's memory changed. Nothing when the host is gone or its address changed
+    remember(id, address, what, text) {
+      const h = state.hosts.find((x) => x.id === id), M = globalThis.FreeRDPServerMemory;
+      if (!h || !M || M.serverOf(h) !== String(address ?? "").trim().toLowerCase()) return false;
+      const memory = M.remember(h, what, text);
+      if (!memory) return false;
+      h.memory = memory; store();
+      return true;
+    },
     onSelect(fn) { selectListener = fn; },
     openLink,
     // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options

@@ -167,6 +167,7 @@
       </div>
       <p class="hint" id="codecHint"></p>
       <ol class="codec-list" id="codecList" hidden></ol>
+      <p class="hint" id="codecMemory" hidden></p>
     </fieldset>
     <fieldset>
       <legend data-i18n="set.scale">Remote scale</legend>
@@ -186,6 +187,11 @@
         <label><input type="radio" name="screens" value="span"> <span data-i18n="screens.span">One wide desktop</span></label>
       </div>
       <p class="hint" id="screensHint"></p>
+    </fieldset>
+    <fieldset id="serverScreensSet" hidden>
+      <legend data-i18n="abilities.serverScreens">Server screens</legend>
+      <div class="ticks" id="serverScreensTicks"></div>
+      <p class="hint" id="serverScreensNote"></p>
     </fieldset>
     <fieldset>
       <legend data-i18n="set.priority">Priority</legend>
@@ -338,13 +344,14 @@
 <script src="keyboard.js"></script>
 <script src="screens.js"></script>
 <script src="clip-files.js"></script>
+<script src="abilities.js"></script>
+<script src="server-memory.js"></script>
 <script src="hosts.js"></script>
 <script src="hosts-ui.js"></script>
 <script src="about.js"></script>
 <script src="decode-stats.js"></script>
 <script src="codec-stats.js"></script>
 <script src="client-stats.js"></script>
-<script src="abilities.js"></script>
 <script src="dead-watch.js"></script>
 <script src="app.js"></script>
 <script src="splash.js"></script>

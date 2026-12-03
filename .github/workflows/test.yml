@@ -53,6 +53,9 @@ jobs:
       - name: Browser USB, the page side, with a stand-in chooser and no client or device (test-usb.mjs)
         run: node test-usb.mjs "$RUNNER_TEMP/usb"
         if: success() || failure()
+      - name: A saved host remembers its server's lists, the page side, without a client or a server (test-memory.mjs)
+        run: node test-memory.mjs "$RUNNER_TEMP/memory"
+        if: success() || failure()
       - name: The site, with the kit's newest web client
         run: NO_MEDIA=1 ./site.sh kit
         if: success() || failure()

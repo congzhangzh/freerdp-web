@@ -15,6 +15,27 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261203.3
+
+- **Each saved host remembers what its server said** (W3; RDP Kit Client's rules and words, its
+  20261203.1): a session with a FreeRDP server keeps the server's abilities and screens with the
+  host, in the browser's storage beside it (never a password), with the address they came from and
+  the date; the same list the same day is not written again.
+  - **Video**: a mark beside each codec row, "this server could, last time", "this server: 4:2:0
+    only, last time", "had it off", "couldn't" (none for RemoteFX), and a note with the host's name
+    and the date. Automatic has no rows (FreeRDP's own order): its note lists each codec with a
+    short mark ("Last time (date), Lab said for each codec: AV2: could; …; H.264: couldn't"; the PO's
+    words x4).
+  - **Server screens** (new, in the session settings): a tick per screen of the server's last
+    list; the ticked ones are asked for as soon as the next session's server tells its list (the
+    toolbar's picker, W2), none ticked: all. A ticked screen the server no longer had stays, as
+    "3: not in its list last time", and is left out when the session starts.
+  - A hint, never a block: every codec stays choosable. A host whose address changed shows no
+    memory until its new server speaks.
+- New `web/server-memory.js`; `hosts.js` keeps `memory` and `serverScreens` with each host (also in
+  an exported file). Tests: `web/tests/server-memory.test.cjs` (5), `test-memory.mjs` (the page in
+  Chrome, no client or server: the marks after a reload, the ticks kept, ×4 languages), in CI.
+
 ## 20261203.2
 
 - **Server screens on the toolbar** (W2; the product owner's words ×4): with a FreeRDP server that
