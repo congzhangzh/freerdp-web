@@ -1620,6 +1620,46 @@ function clientStats() {
   statsNames ??= cs.index(Module);
   return statsNames ? cs.read(Module, statsNames) : null;
 }
+// What each end can, and the pair in use (abilities.js, plan W0/W1): the server's lists come over
+// FreeRDP's statistics channel through the client's counters, this browser's from what WebCodecs
+// says it decodes, dav1d and libavm in the page. The client has AV2 when its own codec names know it
+// (freerdp_web_codec_name says "AV2" for AV1's codec ID under FRDP_2 only in a build with AV2)
+const RDPGFX_CODECID_AV1 = 0x0001;
+const clientHasAv2 = () => typeof Module._freerdp_web_codec_name === "function" &&
+  Module.ccall("freerdp_web_codec_name", "string", ["number", "number"], [RDPGFX_CODECID_AV1, window.freerdpClientStats?.FRDP_2 ?? 0x20000]) === "AV2";
+const browserCan = () => FreeRDPAbilities.browserCan({ decodes, hardware, av2: clientHasAv2() });
+// the decoder in use for what the server sends: AV1 through WebCodecs once one is configured (a
+// sequence header seen) and no fallback was logged, else dav1d
+function decoderOf(codec, chroma, tr, depth = 8) {
+  const A = FreeRDPAbilities;
+  if (codec === "AV2") return A.libavm(tr);
+  if (codec === "AV1") return av1Profile() >= 0 && !/dav1d/.test(info.decoder) ? A.webCodecs(hardware(A.AV1[chroma] ?? A.AV1[420]), tr) : A.dav1d(tr);
+  if (codec === "H.264") return A.webCodecs(hardware(A.H264), tr);
+  if (codec === "HEVC") return A.webCodecs(hardware(A.HEVC[`${chroma === 444 ? 444 : 420}/${depth === 10 ? 10 : 8}`]), tr);
+  return tr("abilities.unknown", "unknown");
+}
+// W0: each second of a session, whether Info shows or not, the page reads the server's lists and
+// logs them once (and the live pair when it changes), and tells a driver of the page when they
+// change: the window event "freerdpserverchange" (detail: freerdpWeb.server). A client without the
+// names (older than FreeRDP 20261202) logs nothing
+let abilityLog = null, abilitySession = 0, serverSeen = "";
+function abilitiesTick() {
+  if (!document.body.classList.contains("session") || !window.FreeRDPAbilities) return;
+  const now = clientStats();
+  if (now?.SERVER_ABILITIES_UPDATES === undefined) return;
+  if (abilitySession !== info.started) { abilitySession = info.started; abilityLog = FreeRDPAbilities.logger(); serverSeen = ""; }
+  const strs = window.freerdpClientStats.strings(Module);
+  for (const line of abilityLog(now, strs, { browser: browserCan(), decoderOf, seconds: (Date.now() - info.started) / 1000 })) log("[page] " + line);
+  const key = [now.SERVER_ABILITIES_UPDATES, now.SERVER_SCREENS_UPDATES, now.SERVER_PICK_ANSWERS, strs.SERVER_ENCODER_CODEC, strs.SERVER_ENCODER].join("/");
+  if (key !== serverSeen) { serverSeen = key; window.dispatchEvent(new CustomEvent("freerdpserverchange", { detail: FreeRDPAbilities.server(now, strs) })); }
+}
+setInterval(abilitiesTick, 1000);
+// what the page has of the server now (abilities.js server()): its abilities, its screens, its
+// encoder, the last pick's answer; null without a session or with a client without the names
+Object.defineProperty(window.freerdpWeb, "server", { configurable: true, enumerable: true, get: () => {
+  const now = document.body.classList.contains("session") ? clientStats() : null;
+  return now ? FreeRDPAbilities.server(now, window.freerdpClientStats.strings(Module)) : null;
+} });
 // Info: the live session only, refreshed every second while shown. What the client was built
 // with (its version, engine, FreeRDP, SDL, the decoders it has) is About's (about.js)
 function updateInfo() {
@@ -1652,7 +1692,7 @@ function updateInfo() {
   const notMeasured = t("info.notMeasured", "not measured");
   // Item 8 batch B: the server as the protocol tells it, the same rows and words as the SDL overlay
   // (comp-sdl-g1's reader: the numbers, the strings, and the library's names for the numbers)
-  const srv = stats && cs.server(stats, cs.strings(Module));
+  const strs = stats ? cs.strings(Module) : {}, srv = stats && cs.server(stats, strs);
   const named = (fn, fallback, ...args) => (typeof Module["_" + fn] === "function" ? Module.ccall(fn, "string", args.map(() => "number"), args) || fallback : fallback);
   const hex = (v) => "0x" + v.toString(16).padStart(8, "0");
   const rdpVersionName = (v) => named("freerdp_web_rdp_version_name", hex(v), v);
@@ -1670,6 +1710,8 @@ function updateInfo() {
     [t("info.serverOs", "Server OS"), srv?.osMajor ? named("freerdp_web_os_name", `${srv.osMajor} / ${srv.osMinor ?? 0}`, srv.osMajor, srv.osMinor ?? 0) : null],
     [t("info.gfxCaps", "Graphics caps"), srv?.capsVersion ? t("info.gfxCapsValue", `${named("freerdp_web_caps_version_name", hex(srv.capsVersion), srv.capsVersion)}, flags: ${named("freerdp_web_caps_flags_name", hex(srv.capsFlags ?? 0), srv.capsFlags ?? 0)}`,
       { caps: named("freerdp_web_caps_version_name", hex(srv.capsVersion), srv.capsVersion), flags: named("freerdp_web_caps_flags_name", hex(srv.capsFlags ?? 0), srv.capsFlags ?? 0) }) : null],
+    // what each end can, the pair in use and the server's screens (abilities.js), the SDL overlay's rows
+    ...(stats ? FreeRDPAbilities.rows(stats, strs, { browser: browserCan(), decoderOf, seconds: dur }) : []),
     ...surfaceRows,
     [t("info.certificate", "Certificate"), srv?.certificate ?? null],
     [t("info.resolution", "Resolution"), `${$("canvas").width} × ${$("canvas").height}`],

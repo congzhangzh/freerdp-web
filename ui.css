@@ -294,6 +294,9 @@ body.captured, body.captured * { cursor:none !important; }
   border-radius:6px; background:rgba(24,33,43,.9); color:#e3e9ef; font:12px/1.6 var(--mono); pointer-events:none; }
 body.fs #info, body.fill #info { top:44px; }
 #info td:first-child { color:#97a4b1; padding-right:12px; }
+/* a value of several lines (abilities.js: a line per codec, per screen) */
+#info td:last-child { white-space:pre-line; }
+#info td { vertical-align:top; }
 /* About during a session: the same look as Info, on the left, toggled from the toolbar */
 body.session #aboutPanel { position:fixed; top:calc(var(--tbtop, 8px) + 44px); left:24px; z-index:10; max-width:min(520px, calc(100vw - 48px));
   margin:0; padding:8px 12px; border-radius:6px; background:rgba(24,33,43,.9); color:#e3e9ef; font:12px/1.6 var(--mono); }
