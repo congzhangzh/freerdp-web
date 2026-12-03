@@ -167,6 +167,7 @@
       </div>
       <p class="hint" id="codecHint"></p>
       <ol class="codec-list" id="codecList" hidden></ol>
+      <p class="hint" id="codecMemory" hidden></p>
     </fieldset>
     <fieldset>
       <legend data-i18n="set.scale">Remote scale</legend>
@@ -186,6 +187,11 @@
         <label><input type="radio" name="screens" value="span"> <span data-i18n="screens.span">One wide desktop</span></label>
       </div>
       <p class="hint" id="screensHint"></p>
+    </fieldset>
+    <fieldset id="serverScreensSet" hidden>
+      <legend data-i18n="abilities.serverScreens">Server screens</legend>
+      <div class="ticks" id="serverScreensTicks"></div>
+      <p class="hint" id="serverScreensNote"></p>
     </fieldset>
     <fieldset>
       <legend data-i18n="set.priority">Priority</legend>
@@ -287,6 +293,7 @@
   <button id="tbPin" aria-label="Pin toolbar" data-i18n-attr="aria-label:tb.pin">📌</button>
   <button id="tbFs">Full screen</button>
   <button id="tbScreens" title="The remote desktop on every screen: a window on each other screen shows its part" data-i18n-attr="title:tb.screensTitle" hidden>All screens</button>
+  <button id="tbServerScreens" title="Which of the server's screens this session shows; a change applies at once, without reconnecting" data-i18n="tb.serverScreens" data-i18n-attr="title:tb.serverScreensTitle" hidden>Server screens ▾</button>
   <button id="tbCapture" title="Capture the mouse and keyboard; Ctrl + Alt releases them" data-i18n="tb.capture" data-i18n-attr="title:tb.captureTitle">Capture</button>
   <button id="tbInfo" title="This session: the server, the codecs in use, decoding, frame rate, network" data-i18n="tb.info" data-i18n-attr="title:tb.infoTitle">Info</button>
   <button id="tbAbout" title="This client: its version and what it was built with" data-i18n="tb.about" data-i18n-attr="title:tb.aboutTitle">About</button>
@@ -299,6 +306,7 @@
   <button role="menuitem" data-mode="separate"><span data-i18n="screens.separate">Separate screens</span><small data-i18n="screens.separateSub">a monitor each, as on physical screens</small></button>
   <button role="menuitem" data-mode="span"><span data-i18n="screens.span">One wide desktop</span><small data-i18n="screens.spanSub">one monitor across all of them</small></button>
 </div>
+<div id="serverScreensMenu" role="menu" aria-label="Server screens" data-i18n-attr="aria-label:abilities.serverScreens" hidden></div>
 <div id="tbGrip" aria-hidden="true"></div>
 <button id="tbFab" type="button" aria-label="Show the session toolbar" data-i18n-attr="aria-label:tb.fab">⋯</button>
 <div id="info" hidden><table id="infoTable"></table></div>
@@ -336,13 +344,14 @@
 <script src="keyboard.js"></script>
 <script src="screens.js"></script>
 <script src="clip-files.js"></script>
+<script src="abilities.js"></script>
+<script src="server-memory.js"></script>
 <script src="hosts.js"></script>
 <script src="hosts-ui.js"></script>
 <script src="about.js"></script>
 <script src="decode-stats.js"></script>
 <script src="codec-stats.js"></script>
 <script src="client-stats.js"></script>
-<script src="abilities.js"></script>
 <script src="dead-watch.js"></script>
 <script src="app.js"></script>
 <script src="splash.js"></script>

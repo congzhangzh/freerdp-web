@@ -148,7 +148,7 @@ label.check { font-size:14px; }
 .hint { margin:6px 0 0; font-size:12px; color:var(--muted); }
 /* Video's list: a row per codec, dragged or moved with its arrows */
 .codec-list { list-style:none; margin:8px 0 0; padding:0; display:grid; gap:4px; max-width:640px; }
-.codec-list li { display:grid; grid-template-columns:auto 1fr auto auto auto auto; grid-template-areas:"grip name chroma bits up down" "grip state state state state state" "grip detail detail detail detail detail";
+.codec-list li { display:grid; grid-template-columns:auto 1fr auto auto auto auto; grid-template-areas:"grip name chroma bits up down" "grip state state state state state" "grip detail detail detail detail detail" "grip memory memory memory memory memory";
   align-items:center; gap:0 8px; padding:6px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); font-size:13px; }
 .codec-list .grip { grid-area:grip; color:var(--muted); cursor:grab; user-select:none; align-self:start; padding-top:2px; }
 .codec-list .name { grid-area:name; display:inline-flex; align-items:center; gap:6px; }
@@ -156,7 +156,7 @@ label.check { font-size:14px; }
 .codec-list select.bits { grid-area:bits; }
 /* a phone: the two selects go on a line of their own, under the name */
 @media (max-width:480px) {
-  .codec-list li { grid-template-columns:auto auto 1fr auto auto; grid-template-areas:"grip name name up down" "grip chroma bits . ." "grip state state state state" "grip detail detail detail detail"; gap:4px 8px; }
+  .codec-list li { grid-template-columns:auto auto 1fr auto auto; grid-template-areas:"grip name name up down" "grip chroma bits . ." "grip state state state state" "grip detail detail detail detail" "grip memory memory memory memory"; gap:4px 8px; }
 }
 .codec-list .arrow { padding:2px 8px; font-size:12px; }
 .codec-list .arrow[data-act=up] { grid-area:up; } .codec-list .arrow[data-act=down] { grid-area:down; }
@@ -288,6 +288,17 @@ body.captured, body.captured * { cursor:none !important; }
 #screensMenu button { font-size:12px; padding:6px 10px; border:0; border-radius:6px; background:#34404d; color:#fff; text-align:left; }
 #screensMenu button:hover, #screensMenu button:focus-visible, #screensMenu button.current { background:#2f6fde; }
 #screensMenu small { display:block; color:#d3dce5; font-size:11px; }
+/* W3: what the server said last time, beside Video's rows and under Server screens (app.js) */
+.codec-list small.memory { grid-area:memory; color:var(--muted); font-style:italic; }
+#serverScreensTicks { display:flex; flex-direction:column; gap:4px; }
+/* Server screens: a tick per server screen (app.js, "W2") */
+#serverScreensMenu { position:fixed; z-index:13; display:flex; flex-direction:column; gap:3px; padding:4px; border-radius:8px;
+  background:rgba(24,33,43,.95); box-shadow:0 4px 14px rgba(0,0,0,.35); max-width:22em; }
+#serverScreensMenu[hidden] { display:none; }
+#serverScreensMenu button { font-size:12px; padding:6px 10px; border:0; border-radius:6px; background:#34404d; color:#fff; text-align:left; }
+#serverScreensMenu button:hover, #serverScreensMenu button:focus-visible { background:#2f6fde; }
+#serverScreensMenu small { display:block; padding:2px 6px; color:#d3dce5; font-size:11px; }
+#serverScreensMenu small[hidden] { display:none; }
 #toolbar #tbPin { opacity:.55; } #toolbar #tbPin.on { opacity:1; background:#2f6fde; }
 /* connection info overlay, toggled from the toolbar */
 #info { position:fixed; top:calc(var(--tbtop, 8px) + 44px); right:24px; z-index:10; min-width:260px; padding:8px 12px;

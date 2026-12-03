@@ -7,6 +7,7 @@
   "use strict";
   const Options = root.FreeRDPOptions || require("./options.js");
   const Vault = root.FreeRDPVault || require("./vault.js");
+  const Memory = root.FreeRDPServerMemory || require("./server-memory.js");
   const KEY = "freerdp-web-hosts", OLD_KEY = "freerdp-web-settings";
   const FORMAT = "freerdp-web-hosts", PBKDF2_ITERATIONS = 600000;
   const OLD_DEFAULT_EXTRA = "/gfx:AV1:i444";
@@ -30,7 +31,10 @@
     return { id: str(h.id) || crypto.randomUUID(), name: str(h.name).trim() || str(h.host) || "Host",
       host: str(h.host), directHost: str(h.directHost), direct: h.direct === true, user: str(h.user),
       session: Options.normalize(h.session), extra, fullscreen: h.fullscreen === true,
-      vault: h.vault === true, vaultSaved: h.vaultSaved === true, vaultNever: h.vaultNever === true };
+      vault: h.vault === true, vaultSaved: h.vaultSaved === true, vaultNever: h.vaultNever === true,
+      // what the server said of itself last time (server-memory.js) and the screens picked of it
+      ...(Memory.clean(h.memory) ? { memory: Memory.clean(h.memory) } : {}),
+      ...(Memory.pickNumbers(h.serverScreens).length ? { serverScreens: Memory.pickNumbers(h.serverScreens) } : {}) };
   }
   // settings from before the host list become its first host
   function migrate(old) {
