@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "0342ababe040c0fa8445d3b22a8513e2b3f38fe8",
-    "web": "web-20261203.9-0342ababe040",
-    "xrdp": "xrdp-20261203.10-0342ababe040",
+    "kit": "1287e6ae1948566d0949fef264ab4032cf13c0cb",
+    "web": "web-20261203.10-1287e6ae1948",
+    "xrdp": "xrdp-20261203.11-1287e6ae1948",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -219,7 +219,8 @@
         "kit": "0342ababe040c0fa8445d3b22a8513e2b3f38fe8",
         "mean_fps": 18.4,
         "written_fps": 25.6,
-        "label": "AV1 4:2:0 · dav1d (software) · 18/s"
+        "label": "AV1 4:2:0 · dav1d (software) · 18/s",
+        "reused_from": "20261203.7"
       },
       "i18n": {
         "zh": {
@@ -259,26 +260,6 @@
         "fr": {
           "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client (version publiée)",
           "caption": "RDP Kit Client, la fenêtre de connexion fournie avec les clients natifs du kit, sur un bureau Linux (Debian 13) : le client Linux décompressé depuis la version du kit, RDP Kit Client lancé depuis celui-ci (il prend le FreeRDP de la version, même si celui de Debian est installé aussi), une connexion remplie et enregistrée, le mot de passe gardé dans le trousseau du système. Le FreeRDP du kit se connecte en AV1 au xrdp de rdp-release-kit avec GNOME sous Wayland (Fedora 45) : un terminal, puis Firefox avec une vidéo web et du WebGL, avec le son ; puis RDP Kit Client est relancé et un double-clic sur la connexion enregistrée ouvre la session, avec le mot de passe du trousseau. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
-        }
-      }
-    },
-    {
-      "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client uvx",
-      "src": "demo/freerdp-tk-uvx.mp4",
-      "poster": "demo/freerdp-tk-uvx.jpg",
-      "caption": "RDP Kit Client from PyPI with plain uvx on a Linux desktop (Debian 13) whose Python has no Tk: RDP Kit Client starts again with uv's own Python, which has it. With the FreeRDP client in its package, the kit's own, taken before Debian's: the same connection, saved with its password in the system keyring, to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound, in AV1. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
-      "i18n": {
-        "zh": {
-          "title": "xrdp + GNOME Wayland，AV1，RDP Kit Client（uvx）",
-          "caption": "在一台 Python 不带 Tk 的 Linux 桌面（Debian 13）上，用普通的 uvx 从 PyPI 运行 RDP Kit Client：RDP Kit Client 会改用 uv 自带的、带 Tk 的 Python 重新启动。配合它包内自带的 FreeRDP 客户端（kit 自己的，优先于 Debian 的）：同样的连接，密码存在系统钥匙环中，连接 rdp-release-kit 的 xrdp，GNOME on Wayland（Fedora 45）：打开终端，然后在那里的 Firefox 里播放网页视频和 WebGL，带声音，使用 AV1。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
-        },
-        "ja": {
-          "title": "xrdp + GNOME Wayland、AV1、RDP Kit Client（uvx）",
-          "caption": "Python に Tk がない Linux デスクトップ（Debian 13）で、PyPI の RDP Kit Client を素の uvx で動かします。RDP Kit Client は Tk を持つ uv 自身の Python で起動し直します。パッケージ同梱の FreeRDP クライアント（kit 自身のもので、Debian のものより先に使われます）で、パスワードをシステムのキーリングに保存した同じ接続により、rdp-release-kit の xrdp と Wayland 上の GNOME（Fedora 45）に接続し、端末を開いてから、そこで Firefox の Web 動画と WebGL を音声付きで再生します。映像は AV1 です。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
-        },
-        "fr": {
-          "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client (uvx)",
-          "caption": "RDP Kit Client depuis PyPI avec un simple uvx, sur un bureau Linux (Debian 13) dont le Python n’a pas Tk : RDP Kit Client redémarre avec le Python d’uv, qui l’a. Avec le client FreeRDP de son paquet, celui du kit, pris avant celui de Debian : la même connexion, enregistrée avec son mot de passe dans le trousseau du système, vers le xrdp de rdp-release-kit avec GNOME sous Wayland (Fedora 45) : un terminal, puis Firefox avec une vidéo web et du WebGL, avec le son, en AV1. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       }
     },
