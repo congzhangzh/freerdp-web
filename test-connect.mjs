@@ -1,4 +1,25 @@
 // Legacy regression tests inject synthetic credentials through CDP, never through URLs.
+
+// When the page never says "ready": what it shows, read from inside it (callers pass only `send`, so
+// no CDP events): status, Connect, the runtime's flags, the page log's last lines (FreeRDP's and
+// Emscripten's own output), the errors since the first poll, the last requests (Resource Timing).
+// Kit round 8 (2026-12-03) had a rung-3 "not ready" with no evidence at all.
+const COLLECT = `(window.__tcErrors ??= (() => { const e = [];
+  addEventListener("error", (x) => e.push("error: " + (x.message || x.error)));
+  addEventListener("unhandledrejection", (x) => e.push("rejection: " + (x.reason?.message || x.reason)));
+  return e; })(), true)`;
+export const DIAGNOSE = `JSON.stringify((() => { const $ = (id) => document.getElementById(id), v = (f) => { try { return f(); } catch (e) { return "n/a"; } };
+  return { url: location.href, readyState: document.readyState, status: $("status")?.textContent ?? null, goDisabled: $("go")?.disabled ?? null,
+    runtimeReady: v(() => runtimeReady), runtimeFailed: v(() => runtimeFailed), crossOriginIsolated: self.crossOriginIsolated,
+    jspi: typeof WebAssembly.Suspending === "function", errors: (window.__tcErrors ?? ["(no collector: the page reloaded or never ran)"]).slice(-8),
+    log: ($("log")?.textContent ?? "").trim().split("\\n").slice(-12),
+    requests: performance.getEntriesByType("resource").slice(-8).map((r) => \`\${r.name.replace(location.origin, "")} \${r.responseStatus ?? "?"} done at \${Math.round(r.responseEnd)} ms, \${r.transferSize} B\`) }; })(), null, 1)`;
+async function diagnose(send) {
+  try {
+    const r = await Promise.race([send("Runtime.evaluate", { returnByValue: true, expression: DIAGNOSE }), new Promise((r) => setTimeout(() => r(null), 5000))]);
+    return r?.result?.value ?? `(the page did not answer: ${r?.exceptionDetails?.exception?.description ?? JSON.stringify(r?.exceptionDetails?.text ?? r)})`;
+  } catch (e) { return "(could not read the page: " + e.message + ")"; }
+}
 export async function connectTestSession(send, {password="test", timeout=60000}={}) {
   const deadline=Date.now()+timeout;
   const bounded=async promise=>{
@@ -11,7 +32,8 @@ export async function connectTestSession(send, {password="test", timeout=60000}=
   };
   while(Date.now()<deadline){
     const response=await bounded(send("Runtime.evaluate",{returnByValue:true,
-      expression:"document.getElementById('status')?.textContent === 'ready' && !document.getElementById('go')?.disabled"}));
+      expression:COLLECT+" && document.getElementById('status')?.textContent === 'ready' && !document.getElementById('go')?.disabled"}))
+      .catch(async e=>{throw new Error(e.message+" (waiting for ready) The page:\n"+await diagnose(send));});
     if(response?.result?.value===true){
       // Connect with a real mouse click (Input.dispatchMouseEvent): the browser's own user
       // activation, which the page's full screen request at Connect needs. A click made by
@@ -38,7 +60,7 @@ export async function connectTestSession(send, {password="test", timeout=60000}=
     }
     await new Promise(resolve=>setTimeout(resolve,100));
   }
-  throw new Error("WASM did not become ready within the test connection deadline.");
+  throw new Error("WASM did not become ready within the test connection deadline. The page:\n"+await diagnose(send));
 }
 
 // A real click on a page element (Input.dispatchMouseEvent at its centre), for what needs the
