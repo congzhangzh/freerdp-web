@@ -17,6 +17,12 @@ idle).
 
 ## 20261203.5
 
+- Fixed: on the page's first connect, while it waited for the layout, the runtime and the vault
+  (the session layout is shown before the session starts), the abilities tick (W0, 20261203.1) threw
+  "abilityLog is not a function" once a second: no logger is made until a session has started, and
+  both counters began at 0. The tick now reads nothing until the session has started. Found by
+  test-windows.mjs in CI, where the site has the kit's client (my local runs had none).
+- release-notes.html has its 20261203.5 entry (8893c78 forgot it; the version tests were red).
 - Info, This browser can: in Chinese and Japanese the AV1 row joins WebCodecs and its dav1d fallback
   with the language's own comma (，/、), as its other parts already were (the product owner's check
   of 20261203.4); a unit test.

@@ -1731,7 +1731,10 @@ function decoderOf(codec, chroma, tr, depth = 8) {
 // names (older than FreeRDP 20261202) logs nothing
 let abilityLog = null, abilitySession = 0, serverSeen = "";
 function abilitiesTick() {
-  if (!document.body.classList.contains("session") || !window.FreeRDPAbilities) return;
+  // the session layout comes before the session (connect() waits for the layout, the runtime and the
+  // vault first): nothing to read until it has started. Without this, on the page's first connect,
+  // abilitySession and info.started were both 0, no logger was made and each tick threw
+  if (!document.body.classList.contains("session") || !window.FreeRDPAbilities || !info.started) return;
   const now = clientStats();
   if (now?.SERVER_ABILITIES_UPDATES === undefined) return;
   if (abilitySession !== info.started) { abilitySession = info.started; abilityLog = FreeRDPAbilities.logger(); serverSeen = ""; }
