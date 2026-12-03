@@ -15,6 +15,34 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261203.1
+
+- **What each end can, in Info** (the SDL client's overlay rows, in the browser; the product
+  owner's words ×4):
+  - **Live**: the pair in use, the server's encoder and this browser's decoder, e.g. "AV1 4:4:4
+    8-bit: libaom (software) » WebCodecs (software)"; "no picture yet" before the first picture.
+  - **This server can**: what a FreeRDP server tells over its statistics channel, a line per codec,
+    colour and bit depth, as the server says it ("HEVC 4:2:0 8-bit: Kvazaar (software, off)": its
+    settings don't offer it); "· not this browser" on what this browser can't decode. A server that
+    tells nothing (xrdp, an older FreeRDP): "this server doesn't tell its abilities", said once it is
+    clear (10 s without the statistics channel, or a report without the list).
+  - **This browser can**: H.264 and HEVC where WebCodecs says it decodes them (per form, 8 and 10
+    bits for HEVC), AV1 with WebCodecs and dav1d in the page as the fallback, AV2 with libavm where
+    the client has it; hardware as the browser reports it.
+  - **Server screens**: each of the server's screens, its size and place, primary, shown or not.
+  - New `web/abilities.js` reads it from the client's counters (`SERVER_ABILITIES`,
+    `SERVER_SCREENS`, `SERVER_ENCODER*`, FreeRDP 20261202 and later); a client without them shows
+    none of these rows. In Chinese and Japanese the server's brackets are full-width.
+- **The page has the server's lists** (W0): each second of a session, Info open or not, the page
+  logs once "[page] page has the server's abilities (N): ..." and "... screens (list N, M): ...",
+  "this browser can: ...", and "live: ..." when the pair changes (English, for debugging). A driver
+  of the page reads `freerdpWeb.server` (abilities, screens, encoder, the last pick's answer) and
+  gets the window event `freerdpserverchange` when they change.
+- On a still desktop the encoder's name reaches the page only with FreeRDP's fix that copies the
+  statistics channel's strings when they come (not only after a frame); with an older client the
+  Live row waits for the screen to change.
+- Tests: `web/tests/abilities.test.cjs` (10).
+
 ## 20261202.2
 
 - **FreeRDP Shadow first** (Boss Cong: Shadow over xrdp; the product owner's tagline ×4):
