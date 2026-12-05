@@ -1785,11 +1785,16 @@ const decodeStats = (family) => (family === "av01" && Module.freerdpAv1?.stats) 
 const av1Profile = () => { let p = -1; for (const d of Module.freerdpAv1?.decoders?.values() ?? []) if (d.profile >= 0) p = d.profile; return p; };
 const AV1_CHROMA = { 0: "4:2:0", 1: "4:4:4" };
 // FreeRDP's own counters (client-stats.js): one reading, or null with a client that has none. The
-// names are looked up once per client
-let statsNames = null;
+// names are looked up once per client: per Module object. Each start of the client (a reconnect
+// too) makes a new Module, the config object, with no exports until the runtime is up; the names
+// of the client before, read against it, threw "m._freerdp_web_stats_value is not a function"
+// from the abilities tick (test-page.mjs, about 1 run in 3: its reconnect; proven by a logged run,
+// 2026-12-05). Until the exports come, index() says null and the next call asks again
+let statsNames = null, statsModule = null;
 function clientStats() {
   const cs = window.freerdpClientStats;
   if (!cs) return null;
+  if (statsModule !== Module) { statsModule = Module; statsNames = null; }
   statsNames ??= cs.index(Module);
   return statsNames ? cs.read(Module, statsNames) : null;
 }
