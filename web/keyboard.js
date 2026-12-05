@@ -65,6 +65,13 @@
     if (!codes || !codes.every((c) => held.has(c))) return null;
     return Object.keys(ACTIONS).find((a) => h.keys[a] === e.code) || null;
   }
+  // The grab key, as the SDL client's own (its feature-sdl-ui-fixes; the RM, 2026-12-05): Alt +
+  // Shift + G with either Alt and either Shift (Option on a Mac), whatever the hotkey modifiers
+  // are; off with the hotkeys. FreeRDP's hotkey mask cannot say "either side" (SDL_KeyModMask
+  // KMOD_ALT needs both Alts down), so the page takes the key itself, and the remote side never
+  // sees its G. AltGr (Ctrl + right Alt on Windows) is not Alt here.
+  const GRAB_KEY = "Alt + Shift + G";
+  const grabKey = (h, e) => !!MODIFIERS[h.modifier].codes && e.code === "KeyG" && !!e.altKey && !!e.shiftKey && !e.ctrlKey && !e.metaKey;
   const named = (v) => t(v.i18n, v.name);
   const hotkeyText = (h, a) => MODIFIERS[h.modifier].codes
     ? named(MODIFIERS[h.modifier]).replace(/ \(.*\)$|（.*）$/, "") + " + " + KEYS[h.keys[a]][0] : t("kb.off", "off");
@@ -81,7 +88,9 @@
   };
   // the shortcuts of a profile: FreeRDP's hotkeys as set, and the profile's own
   function shortcuts(p, h = getHotkeys()) {
-    const own = MODIFIERS[h.modifier].codes ? Object.keys(ACTIONS).map((a) => [hotkeyText(h, a), named(ACTIONS[a])]) : [];
+    const own = MODIFIERS[h.modifier].codes ? [[GRAB_KEY, named(ACTIONS.grab)],
+      ["Ctrl + Alt", t("kb.releaseTap", "Let the mouse and keyboard go (pressed and released with no other key; Ctrl + Option on a Mac)")],
+      ...Object.keys(ACTIONS).map((a) => [hotkeyText(h, a), named(ACTIONS[a])])] : [];
     return [...(PROFILES[valid(p)].keys || []).map(([keys, what]) => [keys, named(what)]), ...own];
   }
   // The mstsc action for a keydown, or null. Break arrives as code "Pause" (key "Cancel" with Ctrl).
@@ -93,7 +102,7 @@
     return null;
   }
   const api = { KEY, HOTKEYS_KEY, PROFILES, MODIFIERS, ACTIONS, KEYS, DEFAULT_HOTKEYS, get, set,
-    getHotkeys, setHotkeys, cleanHotkeys, sdlPrefs, hotkey, hotkeyText, shortcuts, action };
+    getHotkeys, setHotkeys, cleanHotkeys, sdlPrefs, hotkey, hotkeyText, shortcuts, action, GRAB_KEY, grabKey };
   root.FreeRDPKeyboard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 

@@ -19,17 +19,18 @@ idle).
 
 - Grab, as the SDL client (Boss Cong's decision of 2026-12-04): a session starts with nothing grabbed,
   so Win + D, Alt + Tab and Cmd + Tab stay with this computer and the mouse leaves the window; until now
-  every page full screen took the keyboard by itself (Keyboard Lock). FreeRDP's grab hotkey (Alt +
-  Shift + G with the page's hotkey modifiers, by default Right Alt + Right Shift + G) or the toolbar's
-  Capture grabs the mouse (Pointer Lock) and the keyboard (Keyboard Lock: Chrome and Edge, in full
+  every page full screen took the keyboard by itself (Keyboard Lock). Alt + Shift + G (either Alt,
+  either Shift; Option on a Mac), the SDL client's own grab key, or the toolbar's Capture grabs the mouse (Pointer Lock) and the keyboard (Keyboard Lock: Chrome and Edge, in full
   screen only; it joins when full screen starts). A lone Ctrl + Alt tap (Ctrl + Option on a Mac), the
   hotkey again or Capture again releases both; Ctrl + Alt + another key still reaches the remote side.
   Esc frees the mouse outside the keyboard grab (a browser rule), and the keyboard goes with it. At
   every release, the keys and mouse buttons still held go up on the remote side too (the stuck-key
-  rule), sent once the browser has handed the key that released to the client, so the hotkey's G is
-  never typed there. A hint on grab says how to release, and, in Firefox and Safari (no Keyboard Lock)
+  rule), sent once the browser has handed the key that released to the client. The page takes Alt +
+  Shift + G itself (FreeRDP's hotkey mask cannot say "either side"), so its G never reaches the remote
+  side; FreeRDP's grab hotkey as the Keyboard page sets it grabs as well. Off with the hotkeys. A hint on grab says how to release, and, in Firefox and Safari (no Keyboard Lock)
   or in a window, that the system keys stay on this computer. The Keyboard page and the hotkey names
-  say so, x4.
+  say so, x4. The windows of other screens (A window per screen) take Keyboard Lock in their full screen
+  only while the page is grabbed (until now always).
 - Info, AV1 decoder: names the decoder again ("–" since FreeRDP c967a1870, which logs its choice at
   DEBUG only): from the WebCodecs glue (a configured decoder), as the Live row, else dav1d when AV1
   pictures came with no WebCodecs decoder; a logged fallback to dav1d still wins. The kit's

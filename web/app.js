@@ -553,8 +553,8 @@ window.addEventListener("storage", (e) => {
 function showHotkeys() {
   const h = FreeRDPKeyboard.getHotkeys(), text = (a) => FreeRDPKeyboard.hotkeyText(h, a);
   $("hotkeyHint").textContent = FreeRDPKeyboard.MODIFIERS[h.modifier].codes
-    ? t("hint.hotkeys", `FreeRDP's hotkeys: ${text("fullscreen")} full screen, ${text("disconnect")} disconnect, ${text("grab")} grab the mouse and keyboard.`,
-      { fullscreen: text("fullscreen"), disconnect: text("disconnect"), grab: text("grab") })
+    ? t("hint.hotkeys", `FreeRDP's hotkeys: ${text("fullscreen")} full screen, ${text("disconnect")} disconnect, ${FreeRDPKeyboard.GRAB_KEY} grab the mouse and keyboard.`,
+      { fullscreen: text("fullscreen"), disconnect: text("disconnect"), grab: FreeRDPKeyboard.GRAB_KEY })
     : t("hint.hotkeysOff", "FreeRDP's hotkeys are off; full screen and Disconnect are on the toolbar.");
   $("tbFs").title = FreeRDPKeyboard.MODIFIERS[h.modifier].codes ? text("fullscreen") : "";
   $("tbQuit").title = FreeRDPKeyboard.MODIFIERS[h.modifier].codes ? text("disconnect") : "";
@@ -856,12 +856,22 @@ window.addEventListener("keyup", (e) => { hotkeyHeld.delete(e.code); }, true);
 window.addEventListener("blur", () => { hotkeyHeld.clear(); }, true);
 window.addEventListener("keydown", (e) => {
   hotkeyHeld.add(e.code);
-  if (e.repeat || !document.body.classList.contains("session")) return;
+  if (!document.body.classList.contains("session")) return;
+  // the grab key, Alt + Shift + G with either Alt and either Shift (keyboard.js grabKey), as the
+  // SDL client's own key: the page takes it, so its G (and the G's repeats and release) never
+  // reaches the remote side, also from a window of another screen (screen.js hands its keys to
+  // the canvas). It grabs or lets go in the key event, as the browser wants: Pointer Lock asks for
+  // a key or a click. The modifiers held are let go on the remote side at a release.
+  if (FreeRDPKeyboard.grabKey(sessionHotkeys, e) && (e.target === $("canvas") || e.target === document.body)) {
+    e.preventDefault(); e.stopImmediatePropagation(); takenKeys.add(e.code);
+    if (!e.repeat) { if (grab.on) release("Alt + Shift + G", e.code); else capture(); }
+    return;
+  }
+  if (e.repeat) return;
   const act = FreeRDPKeyboard.hotkey(sessionHotkeys, e, hotkeyHeld);
   if (act === "fullscreen") toggleFullscreen();
-  // FreeRDP's grab hotkey (Alt + Shift + G with the page's modifiers) grabs the mouse and the
-  // keyboard, or lets them go: in the key event, as the browser wants (Pointer Lock asks for a
-  // key or a click). The modifiers held are the ones let go on the remote side at a release.
+  // FreeRDP's grab hotkey as the Keyboard page sets it (its modifiers + its key), for those who
+  // chose another key: the same grab; FreeRDP itself takes the key
   else if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
 }, true);
 // the client's sdl-freerdp.json, in the runtime's in-memory file system (MEMFS), before main()
@@ -1740,7 +1750,8 @@ window.freerdpScreens = {
       const r = c.getBoundingClientRect();
       locked = { x: cap.x * c.width / r.width, y: cap.y * c.height / r.height, src: vc.src, hotX: cap.hotX, hotY: cap.hotY };
     }
-    return { canvas: c, readable: screensReadable, stream: multi.stream, cursor: c.style.cursor, locked, label: s.label, ...FreeRDPScreens.slice(s, multi.box, c.width, c.height) };
+    // grabbed: the user's grab is on (its window takes Keyboard Lock in full screen only then)
+    return { canvas: c, readable: screensReadable, stream: multi.stream, cursor: c.style.cursor, locked, grabbed: grab.on, label: s.label, ...FreeRDPScreens.slice(s, multi.box, c.width, c.height) };
   },
   // a mouse event (at fx, fy: fractions of its screen) or a key event of window n, to SDL
   input(n, type, init) {

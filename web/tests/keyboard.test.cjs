@@ -41,3 +41,12 @@ test("the mstsc profile lists its own shortcuts and FreeRDP's hotkeys as set", (
   store.clear(); const list = K.shortcuts("mstsc").map(([k]) => k);
   assert.ok(list.includes("Ctrl + Alt + End")); assert.ok(list.includes("Right Alt + Right Shift + Enter"));
 });
+test("the grab key: Alt + Shift + G with either Alt and either Shift, not AltGr, Cmd or Ctrl; off with the hotkeys", () => {
+  store.clear(); const h = K.getHotkeys();
+  for (const e of [{code:"KeyG", altKey:true, shiftKey:true}, {code:"KeyG", altKey:true, shiftKey:true, repeat:true}]) assert.equal(K.grabKey(h, e), true);
+  for (const e of [{code:"KeyG", altKey:true}, {code:"KeyG", shiftKey:true}, {code:"KeyG", altKey:true, shiftKey:true, ctrlKey:true},
+    {code:"KeyG", altKey:true, shiftKey:true, metaKey:true}, {code:"KeyH", altKey:true, shiftKey:true}]) assert.equal(K.grabKey(h, e), false);
+  assert.ok(K.shortcuts("freerdp").some(([k]) => k === "Alt + Shift + G"));
+  K.setHotkeys({...h, modifier:"off"});
+  assert.equal(K.grabKey(K.getHotkeys(), {code:"KeyG", altKey:true, shiftKey:true}), false);
+});
