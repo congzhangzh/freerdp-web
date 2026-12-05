@@ -281,6 +281,8 @@ body.captured, body.captured * { cursor:none !important; }
 #screensToast { max-width:min(640px, calc(100vw - 32px)); text-align:center; }
 #screensToast[hidden] { display:none; }
 #captureToast kbd { background:#34404d; color:#fff; border-color:#4a5866; }
+#captureToast { max-width:min(90vw, 640px); text-align:center; }
+#captureNote:not(:empty) { display:block; margin-top:4px; }
 /* All screens: the mode, chosen as the button is clicked (app.js, "All screens") */
 #screensMenu { position:fixed; z-index:13; display:flex; flex-direction:column; gap:3px; padding:4px; border-radius:8px;
   background:rgba(24,33,43,.95); box-shadow:0 4px 14px rgba(0,0,0,.35); }

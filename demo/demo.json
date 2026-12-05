@@ -1,11 +1,34 @@
 {
   "recorded": {
-    "kit": "a1bbfce42708007c0aea15cecbdffd3b114039bb",
-    "web": "web-20261205.1-a1bbfce42708",
-    "xrdp": "xrdp-20261205.1-a1bbfce42708",
+    "kit": "a23beec9ad8b5c78ef4e029a4d29dd1f12b9749e",
+    "web": "web-20261205.2-a23beec9ad8b",
+    "xrdp": "xrdp-20261205.2-a23beec9ad8b",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
+    {
+      "title": "xrdp + GNOME Wayland, AV1",
+      "src": "demo/xrdp-gnome.mp4",
+      "poster": "demo/xrdp-gnome.jpg",
+      "caption": "rdp-release-kit's xrdp with GNOME on Wayland, Fedora 45: sesman starts a GNOME session and xrdp sends it in AV1, decoded by the browser. The same visit, the terminal started from the search, then Firefox on the server with web video and WebGL, with sound. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "i18n": {
+        "zh": {
+          "caption": "rdp-release-kit 的 xrdp，GNOME on Wayland，Fedora 45：sesman 启动一个 GNOME 会话，xrdp 以 AV1 发送画面，由浏览器解码。同样的流程：从搜索中打开终端，然后在服务器上的 Firefox 里播放网页视频和 WebGL，带声音。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+        },
+        "ja": {
+          "caption": "rdp-release-kit の xrdp と Wayland 上の GNOME、Fedora 45 です。sesman が GNOME セッションを開始し、xrdp が AV1 で送り、ブラウザーがデコードします。同じ流れで、検索から端末を開き、サーバー上の Firefox で Web 動画と WebGL を音声付きで再生します。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+        },
+        "fr": {
+          "caption": "Le xrdp de rdp-release-kit avec GNOME sous Wayland, Fedora 45 : sesman ouvre une session GNOME et xrdp l’envoie en AV1, décodé par le navigateur. La même visite : le terminal ouvert depuis la recherche, puis Firefox sur le serveur avec une vidéo web et du WebGL, avec le son. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+        }
+      },
+      "id": "xrdp-gnome",
+      "aliases": [
+        "demo-xrdp-gnome",
+        "xrdp-preview-gnome",
+        "xrdp-gnome"
+      ]
+    },
     {
       "title": "xrdp + GNOME Wayland, AV1, Two monitors",
       "src": "demo/xrdp-gnome-screens.mp4",
@@ -190,14 +213,13 @@
       "poster": "demo/windows-native.jpg",
       "caption": "The kit's native client (sdl-freerdp) on a Windows Server 2025 machine of the CI, to FreeRDP's shadow server on the same machine (loopback, no network in between): the server shares only the first monitor (/monitors:0), where Edge plays web video, and the client's window sits on a second, virtual monitor, so it doesn't show itself. AV1 4:2:0, decoded in software (dav1d: the CI machine has no GPU); the label's rate is the server encoder's own (the CI machine has no sound card, so no sound here). Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
-        "recorded": "2026-12-04T04:28:23Z",
-        "run": "47264105243",
+        "recorded": "2026-12-05T04:38:47Z",
+        "run": "47478046490",
         "run_attempt": "1",
-        "kit": "cfda0afc224af690540928f3a229ca623c35aaa0",
-        "mean_fps": 18.1,
+        "kit": "a23beec9ad8b5c78ef4e029a4d29dd1f12b9749e",
+        "mean_fps": 18.5,
         "written_fps": 25.4,
-        "label": "AV1 4:2:0 · dav1d (software) · 18/s",
-        "reused_from": "20261204.2"
+        "label": "AV1 4:2:0 · dav1d (software) · 18/s"
       },
       "i18n": {
         "zh": {

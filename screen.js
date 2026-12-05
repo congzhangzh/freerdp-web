@@ -18,6 +18,7 @@
     const v = page()?.view(n);
     if (!v) { window.close(); return; }
     document.title = "FreeRDP Web: " + v.label;
+    followGrab(v.grabbed);
     if (v.stream !== stream) {
       stream = video.srcObject = v.stream;
       video.play().catch(() => {});
@@ -47,16 +48,26 @@
   requestAnimationFrame(frame);
 
   // The first click fills the screen (browsers allow full screen only from a click or a key);
-  // it does not reach the remote side. In full screen Keyboard Lock sends Esc and the Windows key
-  // there too; holding Esc leaves.
+  // it does not reach the remote side. The keyboard is grabbed as in the page (app.js, Grab): only
+  // while the user's grab is on there, and then Keyboard Lock in this window's full screen sends
+  // Esc and the Windows key to the remote side too (holding Esc leaves); until 20261205 its full
+  // screen locked the keyboard by itself.
   const hint = document.getElementById("hint");
   const t = (key, text, vars) => globalThis.FreeRDPi18n?.t(key, text, vars) ?? text;   // i18n.js
   async function fill() {
     try { await document.documentElement.requestFullscreen({ navigationUI: "hide" }); }
     catch (e) { hint.textContent = t("screen.refused", "Full screen refused: " + e.message, { why: e.message }); return; }
-    try { await navigator.keyboard?.lock?.(); } catch (e) { /* the keys the browser keeps stay local */ }
   }
-  document.addEventListener("fullscreenchange", () => { hint.hidden = !!document.fullscreenElement; });
+  // Keyboard Lock follows the page's grab (frame, each picture): on in full screen while grabbed
+  let kbLocked = false;
+  function followGrab(grabbed) {
+    const want = !!grabbed && !!document.fullscreenElement && !!navigator.keyboard?.lock;
+    if (want === kbLocked) return;
+    kbLocked = want;
+    if (want) navigator.keyboard.lock().catch(() => {});   // refused: the keys the browser keeps stay local (asked once per grab)
+    else navigator.keyboard?.unlock?.();
+  }
+  document.addEventListener("fullscreenchange", () => { hint.hidden = !!document.fullscreenElement; if (!document.fullscreenElement) kbLocked = false; });
   const mods = (e) => ({ ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey, metaKey: e.metaKey });
   const at = (e) => FreeRDPScreens.fraction(e.clientX, e.clientY, area);
   const swallowed = new Set();   // the buttons whose press went full screen: their release too

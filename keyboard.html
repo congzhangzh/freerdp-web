@@ -38,7 +38,7 @@
   <p class="row"><button id="resetProfile" type="button" class="small" data-i18n="kb.resetProfile">Back to FreeRDP</button>
     <span id="profileStatus" class="muted" role="status" aria-live="polite"></span></p>
   <h2 data-i18n="kb.hotkeys">FreeRDP's hotkeys</h2>
-  <p data-i18n="kb.hotkeysWhy">A modifier set plus one key: full screen, disconnect, keyboard grab. FreeRDP's own default is
+  <p data-i18n="kb.hotkeysWhy">A modifier set plus one key: full screen, disconnect, grab the mouse and keyboard. FreeRDP's own default is
     Right Shift alone, and then typing a capital D with the right hand disconnects; the recommended
     set adds Right Alt (Right Option on a Mac), which typing never holds with Shift.</p>
   <label class="field"><span data-i18n="kb.modifiers">Modifiers</span><select id="hotkeyModifier"></select></label>
@@ -52,8 +52,9 @@
   <p data-i18n="kb.keptWhy">Some combinations never reach a web page: the operating system takes them first. Ctrl + Alt + Delete on
     Windows is one, which is why the mstsc profile sends it as Ctrl + Alt + End. Ctrl + W, Ctrl + T and Alt + Tab
     belong to the browser while the page is in a window.</p>
-  <p><span data-i18n="kb.lock">In full screen the page asks for Keyboard Lock (Chrome and Edge), and then Esc and the Windows key go to
-    the remote desktop too. To leave full screen, </span><b data-i18n="kb.holdEsc">hold Esc</b><span data-i18n="kb.lockEnd">, or use the toolbar at the top of the screen:
+  <p><span data-i18n="kb.lock">A session starts with nothing grabbed. Once the mouse and keyboard are grabbed (Alt + Shift + G, or
+    Capture on the toolbar), in full screen the page asks for Keyboard Lock (Chrome and Edge), and then Esc and the Windows key go to
+    the remote desktop too; a tap of Ctrl + Alt lets them go. To leave full screen, </span><b data-i18n="kb.holdEsc">hold Esc</b><span data-i18n="kb.lockEnd">, or use the toolbar at the top of the screen:
     move the pointer to the top edge to show it, and pin it with 📌 to keep it there.</span></p>
   <p data-i18n="kb.toolbar">Full screen and Disconnect are on the toolbar as well, so neither depends on a key the browser may keep.</p>
 
