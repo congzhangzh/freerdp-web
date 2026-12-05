@@ -20,7 +20,7 @@
   const ACTIONS = {
     fullscreen: { name: "Full screen on or off", i18n: "kb.actFullscreen", pref: "SDL_Fullscreen", key: "Enter" },
     disconnect: { name: "Disconnect", i18n: "tb.quit", pref: "SDL_Disconnect", key: "KeyD" },
-    grab: { name: "Keyboard grab on or off", i18n: "kb.actGrab", pref: "SDL_Grab", key: "KeyG" },
+    grab: { name: "Grab the mouse and keyboard, or let them go", i18n: "kb.actGrab", pref: "SDL_Grab", key: "KeyG" },
   };
   // the keys a hotkey can use: KeyboardEvent.code -> [label, FreeRDP's SDL scancode name]
   const KEYS = {};

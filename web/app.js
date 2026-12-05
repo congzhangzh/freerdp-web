@@ -553,7 +553,7 @@ window.addEventListener("storage", (e) => {
 function showHotkeys() {
   const h = FreeRDPKeyboard.getHotkeys(), text = (a) => FreeRDPKeyboard.hotkeyText(h, a);
   $("hotkeyHint").textContent = FreeRDPKeyboard.MODIFIERS[h.modifier].codes
-    ? t("hint.hotkeys", `FreeRDP's hotkeys: ${text("fullscreen")} full screen, ${text("disconnect")} disconnect, ${text("grab")} keyboard grab.`,
+    ? t("hint.hotkeys", `FreeRDP's hotkeys: ${text("fullscreen")} full screen, ${text("disconnect")} disconnect, ${text("grab")} grab the mouse and keyboard.`,
       { fullscreen: text("fullscreen"), disconnect: text("disconnect"), grab: text("grab") })
     : t("hint.hotkeysOff", "FreeRDP's hotkeys are off; full screen and Disconnect are on the toolbar.");
   $("tbFs").title = FreeRDPKeyboard.MODIFIERS[h.modifier].codes ? text("fullscreen") : "";
@@ -728,15 +728,19 @@ async function enterFullscreen(screen) {   // screen: a ScreenDetailed, for All 
     return false;
   }
   document.body.classList.add("fs");
-  await lockKeyboard();
+  if (grab.on) await lockKeyboard();   // full screen alone grabs nothing: the grab is the user's (below)
   $("canvas").focus();
   return true;
 }
-// Keyboard Lock (full screen only) sends Esc, Alt + Tab and the Windows key to the remote side
+// Keyboard Lock (full screen only) sends Esc, Alt + Tab and the Windows key to the remote side.
+// Only while grabbed (Grab, below): until 20261205 every page full screen locked the keyboard.
 let kbLocked = false;
 async function lockKeyboard() {
   if (!document.fullscreenElement || !navigator.keyboard?.lock) return;
-  try { const was = kbLocked; await navigator.keyboard.lock(); kbLocked = true; syncCaptured(); if (!was) browserNotice(); }
+  try {
+    const was = kbLocked; await navigator.keyboard.lock(); kbLocked = true; syncCaptured();
+    if (!was) { browserNotice(); log("[page] keyboard grabbed (Keyboard Lock): Esc, Alt + Tab and the Windows key go to the remote side"); if (grab.on) grabHint(); }
+  }
   catch (e) { log("[page] keyboard lock unavailable: " + e.message); }
 }
 function unlockKeyboard() { navigator.keyboard?.unlock?.(); kbLocked = false; syncCaptured(); }
@@ -823,18 +827,23 @@ const chordKey = (code) => code === "ControlLeft" || code === "ControlRight" || 
 window.addEventListener("keydown", (e) => {
   if (synthetic || e.repeat) return;
   if (!chordKey(e.code)) cap.chordOther = true;
-  cap.held.add(e.code);
+  cap.held.set(e.code, e.key);
 }, true);
 window.addEventListener("keyup", (e) => {
   if (synthetic) return;
   const ctrl = cap.held.has("ControlLeft") || cap.held.has("ControlRight"), alt = cap.held.has("AltLeft");
   if (chordKey(e.code) && ctrl && alt && !cap.chordOther && !cap.chordFired && keysCaptured()) {
-    cap.chordFired = true; release();
+    cap.chordFired = true; release("Ctrl + Alt", e.code);   // this key's own keyup still goes on to the client
   }
   cap.held.delete(e.code);
   if (!cap.held.size) { cap.chordOther = false; cap.chordFired = false; }
 }, true);
 window.addEventListener("blur", () => { cap.held.clear(); cap.chordOther = cap.chordFired = false; }, true);
+// the mouse buttons down right now (the real ones), for the release (below): every one is let go
+// on the remote side too, or it would keep dragging there
+window.addEventListener("mousedown", (e) => { if (!synthetic) cap.buttons.add(e.button); }, true);
+window.addEventListener("mouseup", (e) => { if (!synthetic) cap.buttons.delete(e.button); }, true);
+window.addEventListener("blur", () => { cap.buttons.clear(); }, true);
 // FreeRDP's own hotkeys stay active (by default Right Alt + Right Shift + Enter full screen,
 // + D disconnect, + G grab; keyboard.js). Browsers only allow full screen *during* a key or click
 // event, but FreeRDP handles the hotkey later in its main loop, so Emscripten would defer SDL's
@@ -847,8 +856,13 @@ window.addEventListener("keyup", (e) => { hotkeyHeld.delete(e.code); }, true);
 window.addEventListener("blur", () => { hotkeyHeld.clear(); }, true);
 window.addEventListener("keydown", (e) => {
   hotkeyHeld.add(e.code);
-  if (!e.repeat && document.body.classList.contains("session") &&
-      FreeRDPKeyboard.hotkey(sessionHotkeys, e, hotkeyHeld) === "fullscreen") toggleFullscreen();
+  if (e.repeat || !document.body.classList.contains("session")) return;
+  const act = FreeRDPKeyboard.hotkey(sessionHotkeys, e, hotkeyHeld);
+  if (act === "fullscreen") toggleFullscreen();
+  // FreeRDP's grab hotkey (Alt + Shift + G with the page's modifiers) grabs the mouse and the
+  // keyboard, or lets them go: in the key event, as the browser wants (Pointer Lock asks for a
+  // key or a click). The modifiers held are the ones let go on the remote side at a release.
+  else if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
 }, true);
 // the client's sdl-freerdp.json, in the runtime's in-memory file system (MEMFS), before main()
 function writeHotkeys() {
@@ -941,11 +955,19 @@ window.addEventListener("blur", resetMeta, true);   // SDL releases what the rem
 window.addEventListener("mousedown", (e) => { if (e.target === $("canvas")) flushMeta(); }, true);   // Cmd + click
 window.addEventListener("wheel", (e) => { if (e.target === $("canvas")) flushMeta(); }, true);
 
-// Capture: the mouse is locked to the remote desktop (Pointer Lock) and, in full screen, the
-// keyboard too (Keyboard Lock, above); Ctrl + Alt, pressed and released with nothing else,
-// releases both, as in VMware. Only the toolbar's Capture button captures, in a window and in full
-// screen alike: a click on the remote desktop is just a click there (until 20261114 one in full
-// screen captured, and the mouse could not reach the toolbar or a download until Ctrl + Alt).
+// Grab, as the SDL client (his decision, 2026-12-04): a session starts with nothing grabbed, so
+// Win + D, Alt + Tab and Cmd + Tab stay with this computer and the mouse leaves the window freely.
+// FreeRDP's grab hotkey (Alt + Shift + G with the page's hotkey modifiers, keyboard.js) or the
+// toolbar's Capture grabs both: the mouse (Pointer Lock) and the keyboard (Keyboard Lock: Chrome
+// and Edge, in full screen only; it joins when full screen starts). The grab stays until the user
+// lets it go: Ctrl + Alt pressed and released with nothing else (Ctrl + Option on a Mac; Ctrl +
+// Alt + Delete or + T still reach the remote side), the hotkey again, or Capture again. Outside the
+// keyboard grab Esc always frees the mouse (a browser rule): the keyboard goes with it, one grab.
+// At every release each key and mouse button still down is let go on the remote side too (the
+// stuck-key rule), and a short hint on grab says how to release and what this browser can't grab.
+// A click on the remote desktop is just a click there (until 20261114 one in full screen
+// captured, and the mouse could not reach the toolbar or a download until Ctrl + Alt); until
+// 20261205 every page full screen grabbed the keyboard by itself.
 // Only the left Alt counts: Windows reports AltGr as Ctrl + right Alt, and French or German
 // keyboards type @ or € with it.
 //
@@ -953,16 +975,17 @@ window.addEventListener("wheel", (e) => { if (e.target === $("canvas")) flushMet
 // wants absolute positions. The page moves its own cursor by the lock's movementX/Y, clamped to
 // the remote desktop, and hands SDL ordinary mouse events at that position; the remote pointer's
 // image (the canvas CSS cursor SDL sets, which the browser hides under the lock) is drawn there.
-const cap = { x: 0, y: 0, hotX: 0, hotY: 0, chordOther: false, chordFired: false, held: new Set(), toast: 0 };
+// held: the keys down right now (code -> key), buttons: the mouse buttons down
+const cap = { x: 0, y: 0, hotX: 0, hotY: 0, chordOther: false, chordFired: false, held: new Map(), buttons: new Set(), toast: 0 };
+const grab = { on: false };
 const ARROW = "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="17" height="25" viewBox="0 0 17 25">' +
   '<path d="M1 1v20l5-5 3.5 8 3-1.3L9 15h7z" fill="#fff" stroke="#000" stroke-width="1.2" stroke-linejoin="round"/></svg>');
 const pointerLocked = () => document.pointerLockElement === $("canvas");
-// "captured": the mouse is (the grip and the toolbar's mouse reveal step aside); Ctrl + Alt also
-// releases a keyboard that is captured alone, as in full screen before Capture
-const keysCaptured = () => pointerLocked() || (kbLocked && !!document.fullscreenElement);
+// grabbed: the user's grab is on (the mouse locked, and the keyboard where the browser can)
+const keysCaptured = () => grab.on;
 function syncCaptured() {
   document.body.classList.toggle("captured", pointerLocked());
-  $("tbCapture").classList.toggle("on", pointerLocked());
+  $("tbCapture").classList.toggle("on", grab.on);
 }
 // SDL locks the pointer by itself too, in its relative mouse mode. SDL turns that on when the
 // app moves a hidden mouse to the window's centre twice within 30 ms ("warp emulation", for games;
@@ -970,38 +993,91 @@ function syncCaptured() {
 // lock request to the next click or key press, so the page seemed to capture by itself; and SDL
 // never sees the lock (the page keeps pointerlockchange from it), so it asks again at every press
 // of a mouse button, also after Ctrl + Alt. The hint in preRun (above) keeps SDL out of that mode;
-// and the page owns capture, as it owns full screen: the canvas ignores any request but Capture's.
+// and the page owns the grab, as it owns full screen: the canvas ignores any request but the page's.
 const nativePointerLock = HTMLCanvasElement.prototype.requestPointerLock;
 let pageLocks = false, clientAskedLock = false;
 if (nativePointerLock)
   HTMLCanvasElement.prototype.requestPointerLock = function (...args) {
     if (pageLocks) return nativePointerLock.apply(this, args);
-    if (!clientAskedLock) { clientAskedLock = true; log("[page] the client asked to capture the mouse: ignored, only the toolbar's Capture captures"); }
+    if (!clientAskedLock) { clientAskedLock = true; log("[page] the client asked to capture the mouse: ignored, only the grab hotkey or Capture grabs"); }
     return Promise.resolve();
   };
+const onMac = /mac/i.test(navigator.userAgentData?.platform || navigator.platform || "");
+// the hint on grab: what is grabbed, how to let it go, and what this browser cannot grab
+function grabHint() {
+  const kb = kbLocked ? ""
+    : !navigator.keyboard?.lock ? t("cap.noKbLock", "This browser cannot grab the keyboard (no Keyboard Lock): Esc, Alt + Tab and the Windows key stay on this computer, and Esc frees the mouse.")
+    : t("cap.kbFullScreen", "The keyboard is grabbed in full screen only: until then Esc, Alt + Tab and the Windows key stay on this computer, and Esc frees the mouse.");
+  $("captureWhat").textContent = kbLocked ? t("cap.toast", "Mouse and keyboard captured · ") : t("cap.toastMouse", "Mouse captured · ");
+  $("captureAlt").textContent = onMac ? "Option" : "Alt";
+  $("captureNote").textContent = kb;
+  clearTimeout(cap.toast); $("captureToast").hidden = false;
+  cap.toast = setTimeout(() => { $("captureToast").hidden = true; }, kb ? 6000 : 3000);
+  log(`[page] hint: ${$("captureWhat").textContent}Ctrl + ${$("captureAlt").textContent}${t("cap.toastEnd", " releases them")}${kb ? " / " + kb : ""}`);
+}
 function capture(x, y) {
-  if (!document.body.classList.contains("session") || pointerLocked()) return;
+  if (!document.body.classList.contains("session") || grab.on) return;
   const r = $("canvas").getBoundingClientRect();
   cap.x = x ?? r.width / 2; cap.y = y ?? r.height / 2;
+  grab.on = true; syncCaptured();
   lockKeyboard();
   pageLocks = true;
   let asked;
-  try { asked = $("canvas").requestPointerLock(); } finally { pageLocks = false; }
-  asked?.catch?.((e) => log("[page] mouse capture refused: " + e.message));
+  try { asked = $("canvas").requestPointerLock(); }
+  catch (e) { grabRefused(e.message); return; }
+  finally { pageLocks = false; }
+  asked?.catch?.((e) => grabRefused(e.message));
+  log("[page] grabbed: the mouse" + (navigator.keyboard?.lock ? (document.fullscreenElement ? " and the keyboard" : ", the keyboard in full screen") : ", not the keyboard (no Keyboard Lock in this browser)"));
+  grabHint();
+}
+// the browser would not lock the mouse: no grab at all, and the hint says so (never silently)
+function grabRefused(why) {
+  if (!grab.on) return;
+  release("mouse capture refused by the browser (" + why + ")");
+  $("captureWhat").textContent = t("cap.refused", "The browser refused to capture the mouse: nothing is grabbed.");
+  $("captureAlt").textContent = ""; $("captureNote").textContent = "";
+  for (const k of $("captureToast").querySelectorAll("kbd, [data-i18n]")) k.hidden = true;
+  clearTimeout(cap.toast); $("captureToast").hidden = false;
+  cap.toast = setTimeout(() => { $("captureToast").hidden = true; for (const k of $("captureToast").querySelectorAll("kbd, [data-i18n]")) k.hidden = false; }, 5000);
 }
 function releasePointer() { if (pointerLocked()) document.exitPointerLock(); }
-function release() {
+// every key and mouse button still down goes up on the remote side as well (the stuck-key rule).
+// keep: the key whose own event is on its way to the client right now. What is down is taken now,
+// and let go in the next task, once the browser has handed that event to SDL: SDL stamps a key
+// event with the modifiers down when it comes (ev.mod, which FreeRDP's hotkeys read), so a release
+// before it made the grab hotkey's G a plain "g" on the remote side (bed proof-v2, 2026-12-05).
+// SDL lets a key or a button go once: the real keyup or mouseup that comes later is dropped there.
+function letGo(keep) {
+  const keys = [...cap.held].filter(([code]) => code !== keep), buttons = [...cap.buttons];
+  if (!keys.length && !buttons.length) return;
+  const r = $("canvas").getBoundingClientRect();
+  const at = pointerLocked() ? { clientX: r.left + cap.x, clientY: r.top + cap.y } : { clientX: r.left + r.width / 2, clientY: r.top + r.height / 2 };
+  setTimeout(() => {
+    for (const [code, key] of keys) synthKey("keyup", { code, key });
+    for (const button of buttons) {
+      const init = { bubbles: true, cancelable: true, ...at, screenX: at.clientX, screenY: at.clientY, button, buttons: 0 };
+      dispatchToSdl(new PointerEvent("pointerup", { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true }));
+      dispatchToSdl(new MouseEvent("mouseup", init));
+    }
+    log(`[page] let go on the remote side: ${[...keys.map(([c]) => c), ...buttons.map((b) => "mouse button " + b)].join(", ")}`);
+  });
+}
+function release(why = "Ctrl + Alt", keep = null, { send = true } = {}) {
+  if (!grab.on) return;
+  grab.on = false;
+  if (send) letGo(keep);
   releasePointer(); unlockKeyboard(); showToolbar();
-  log("[page] Ctrl + Alt: mouse and keyboard released");
+  clearTimeout(cap.toast); $("captureToast").hidden = true;
+  log(`[page] ${why}: mouse and keyboard released`);
 }
 // the session is over (ended on purpose, by the server, or no tries left): the mouse and the keys
 // come back to this computer by themselves. Not while the page is about to reconnect on its own
 function endCapture() {
-  if (!keysCaptured()) return;
+  if (!grab.on) return;
   // the page's cursor goes at once, not when pointerlockchange comes (later, while FreeRDP keeps
-  // the page busy): it would show beside the browser's own
-  releasePointer(); $("vcursor").hidden = true; unlockKeyboard(); showToolbar();
-  log("[page] the session is over: mouse and keyboard released");
+  // the page busy): it would show beside the browser's own. Nothing goes to a client that ended
+  $("vcursor").hidden = true;
+  release("the session is over", null, { send: false });
 }
 function drawCursor() {
   const c = $("vcursor"), r = $("canvas").getBoundingClientRect();
@@ -1030,11 +1106,10 @@ for (const type of ["pointerlockchange", "webkitpointerlockchange"])
       pointer = null;
       if (edgeToolbar()) { clearTimeout(tbTimer); tbTimer = setTimeout(hideToolbar, 600); }
       log("[page] mouse captured; Ctrl + Alt releases it");
-      clearTimeout(cap.toast); $("captureToast").hidden = false;
-      cap.toast = setTimeout(() => { $("captureToast").hidden = true; }, 3000);
-    } else { $("captureToast").hidden = true; showToolbar(); }
+    } else if (grab.on) release("the browser freed the mouse (Esc, or the window lost focus)");   // one grab: the keyboard goes too
+    else { $("captureToast").hidden = true; showToolbar(); }
   }, true);
-window.addEventListener("pointerlockerror", () => log("[page] mouse capture refused by the browser"), true);
+window.addEventListener("pointerlockerror", () => { log("[page] mouse capture refused by the browser"); grabRefused("pointerlockerror"); }, true);
 // under the lock: the page's cursor position, then the event as SDL would have seen it there.
 // SDL 3.2 reads the mouse from mouse events, SDL 3.4 from pointer events (pointerType "mouse");
 // each ignores the other kind, so SDL gets both. The browser's own pointer events stay away from
@@ -1058,7 +1133,7 @@ for (const type of Object.keys(POINTER_TYPE))
     dispatchToSdl(new PointerEvent(POINTER_TYPE[type], { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true }));
     dispatchToSdl(new MouseEvent(type, init));
   }, true);
-$("tbCapture").onclick = () => { if (pointerLocked()) release(); else { capture(); backToCanvas(); } };
+$("tbCapture").onclick = () => { if (grab.on) release("Capture"); else { capture(); backToCanvas(); } };
 
 // Clipboard (text and images). SDL3 has no browser clipboard driver, so the page bridges it:
 //  - remote -> local: FreeRDP hands over text (freerdpClipboardWrite) and CF_DIB images
@@ -1953,10 +2028,21 @@ function updateInfo() {
       const n = multi.wins.size + 1, w = multi.box.width, h = multi.box.height;
       const mode = multi.mode === "separate" ? t("info.monitorEach", "a monitor each") : t("screens.span", "one wide desktop");
       return t("info.screensSpan", `${n}, ${multi.mode === "separate" ? "a monitor each" : "one wide desktop"}; the desktop spans ${w} × ${h} CSS px`, { n, mode, w, h }); })()],
+    // FreeRDP names its AV1 decoder ("AV1 decoder: ...") at DEBUG only since its decoders choose
+    // by the order table (FreeRDP c967a1870), so a usual session's log says nothing: the row reads
+    // the WebCodecs glue (a decoder configured from a sequence header), as the Live row does, and
+    // FreeRDP's picture counter under AV1's codec ID: AV1 pictures (not AV2's: caps FRDP_2) with no
+    // WebCodecs decoder were dav1d's. A fallback to dav1d is still logged (a warning) and wins.
     [t("info.av1", "AV1 decoder"), (() => {
-      if (!/^WebCodecs/.test(info.decoder)) return /dav1d/.test(info.decoder) ? t("info.dav1d", `${info.decoder}: software, in this page`, { decoder: info.decoder }) : info.decoder;
+      const dav1d = (name) => t("info.dav1d", `${name}: software, in this page`, { decoder: name });
+      if (/dav1d/.test(info.decoder)) return dav1d(info.decoder);
       const p = av1Profile();
-      if (p < 0) return info.decoder;
+      if (p < 0) {
+        const caps = stats && (cs.capsVersion(stats) ?? codecReading()?.[1]);
+        const pictures = stats && cs.av1Slot(caps) === "AV1" ? cs.decoder(stats, null, 1, "AV1")?.pictures : 0;
+        if (pictures > 0) return dav1d("dav1d");
+        return /^WebCodecs/.test(info.decoder) ? info.decoder : "–";
+      }
       const hw = hwText(hardware(p === 1 ? "av01.1.13M.08" : "av01.0.13M.08"));
       return t("info.av1WebCodecs", `WebCodecs (browser), ${hw} for AV1 ${AV1_CHROMA[p]}`, { hw, chroma: AV1_CHROMA[p] }); })()],
     [t("info.h264", "H.264 decoder"), (() => {
