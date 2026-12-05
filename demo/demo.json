@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "65ddd8f95c24ea5a9de9c239cff03d295f10c297",
-    "web": "web-20261205.5-65ddd8f95c24",
-    "xrdp": "xrdp-20261205.5-65ddd8f95c24",
+    "kit": "6806cb6fca77224b304d4f4858ec155f1e8b4859",
+    "web": "web-20261205.7-6806cb6fca77",
+    "xrdp": "xrdp-20261205.7-6806cb6fca77",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -187,16 +187,19 @@
       "title": "FreeRDP shadow server + macOS, AV1",
       "src": "demo/mac-host.mp4",
       "poster": "demo/mac-host.jpg",
-      "caption": "The kit's macOS host (FreeRDP-Shadow.app, ScreenCaptureKit) on a GitHub macOS runner, and the kit's macOS client connected to it on the same Mac, so the client shows the screen it is part of; apps open and close; the picture in AV1. The runner has no sound card, so no sound here.",
+      "caption": "FreeRDP Web in a browser on a GitHub macOS runner, through websockify, to the kit's macOS host (FreeRDP-Shadow.app, ScreenCaptureKit) sharing that Mac's screen: Firefox there with web video and WebGL; the picture in AV1. The browser runs headless, so the Mac's screen shows only its own desktop. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "i18n": {
         "zh": {
-          "title": "FreeRDP 影子服务器 + macOS，AV1"
+          "title": "FreeRDP 影子服务器 + macOS，AV1",
+          "caption": "在 GitHub 的一台 macOS runner 上，浏览器里的 FreeRDP Web 经 websockify 连接 kit 的 macOS 主机（FreeRDP-Shadow.app，ScreenCaptureKit），它共享这台 Mac 的屏幕：那里的 Firefox 播放网页视频和 WebGL；画面为 AV1。浏览器以无头模式运行，所以 Mac 的屏幕上只有它自己的桌面。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
-          "title": "FreeRDP シャドウサーバー + macOS、AV1"
+          "title": "FreeRDP シャドウサーバー + macOS、AV1",
+          "caption": "GitHub の macOS ランナー上のブラウザーで動く FreeRDP Web から、websockify を通して kit の macOS ホスト（FreeRDP-Shadow.app、ScreenCaptureKit）に接続し、その Mac の画面を共有します。そこで Firefox の Web 動画と WebGL を再生し、画面は AV1 です。ブラウザーはヘッドレスで動くため、Mac の画面にはそのデスクトップだけが映ります。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
-          "title": "Serveur miroir FreeRDP + macOS, AV1"
+          "title": "Serveur miroir FreeRDP + macOS, AV1",
+          "caption": "FreeRDP Web dans un navigateur, sur un runner macOS de GitHub, via websockify, vers l’hôte macOS du kit (FreeRDP-Shadow.app, ScreenCaptureKit) qui partage l’écran de ce Mac : Firefox y lit une vidéo web et du WebGL ; l’image en AV1. Le navigateur tourne sans fenêtre, si bien que l’écran du Mac ne montre que son propre bureau. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "id": "mac-host",
@@ -210,13 +213,13 @@
       "poster": "demo/windows-native.jpg",
       "caption": "The kit's native client (sdl-freerdp) on a Windows Server 2025 machine of the CI, to FreeRDP's shadow server on the same machine (loopback, no network in between): the server shares only the first monitor (/monitors:0), where Edge plays web video, and the client's window sits on a second, virtual monitor, so it doesn't show itself. AV1 4:2:0, decoded in software (dav1d: the CI machine has no GPU); the label's rate is the server encoder's own (the CI machine has no sound card, so no sound here). Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
-        "recorded": "2026-12-05T14:52:28Z",
-        "run": "47530996958",
+        "recorded": "2026-12-05T18:04:42Z",
+        "run": "47549602080",
         "run_attempt": "1",
-        "kit": "65ddd8f95c24ea5a9de9c239cff03d295f10c297",
-        "mean_fps": 18.6,
-        "written_fps": 25.2,
-        "label": "AV1 4:2:0 · dav1d (software) · 19/s"
+        "kit": "6806cb6fca77224b304d4f4858ec155f1e8b4859",
+        "mean_fps": 18.5,
+        "written_fps": 25.3,
+        "label": "AV1 4:2:0 · dav1d (software) · 18/s"
       },
       "i18n": {
         "zh": {
@@ -239,26 +242,6 @@
     }
   ],
   "clients": [
-    {
-      "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client release",
-      "src": "demo/freerdp-tk-release.mp4",
-      "poster": "demo/freerdp-tk-release.jpg",
-      "caption": "RDP Kit Client, the connection window that comes with the kit's native clients, on a Linux desktop (Debian 13): the Linux client unpacked from the kit's release, RDP Kit Client started from it (it takes the release's own FreeRDP, though Debian's is installed too), a connection filled in and saved, the password kept in the system keyring. The kit's FreeRDP connects in AV1 to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound; then RDP Kit Client is started again and a double-click on the saved connection logs in, the password from the keyring. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
-      "i18n": {
-        "zh": {
-          "title": "xrdp + GNOME Wayland，AV1，RDP Kit Client 发布版",
-          "caption": "RDP Kit Client 是 kit 原生客户端自带的连接窗口，这里在 Linux 桌面（Debian 13）上：从 kit 的发布包解压 Linux 客户端，从中启动 RDP Kit Client（它用发布包自带的 FreeRDP，尽管系统也装了 Debian 的），填写并保存一个连接，密码存入系统钥匙环。kit 的 FreeRDP 以 AV1 连接 rdp-release-kit 的 xrdp，GNOME on Wayland（Fedora 45）：打开终端，然后在那里的 Firefox 里播放网页视频和 WebGL，带声音；之后再次启动 RDP Kit Client，双击保存的连接即可登录，密码来自钥匙环。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
-        },
-        "ja": {
-          "title": "xrdp + GNOME Wayland、AV1、RDP Kit Client リリース版",
-          "caption": "RDP Kit Client は kit のネイティブ クライアントに付属する接続ウィンドウで、ここでは Linux デスクトップ（Debian 13）上で使います。kit のリリースから Linux クライアントを展開し、そこから RDP Kit Client を起動します（Debian の FreeRDP も入っていますが、リリース同梱の FreeRDP を使います）。接続を入力して保存し、パスワードはシステムのキーリングに保存します。kit の FreeRDP が AV1 で rdp-release-kit の xrdp と Wayland 上の GNOME（Fedora 45）に接続し、端末を開いてから、そこで Firefox の Web 動画と WebGL を音声付きで再生します。そのあと RDP Kit Client を再び起動し、保存した接続をダブルクリックすると、キーリングのパスワードでログインします。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
-        },
-        "fr": {
-          "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client (version publiée)",
-          "caption": "RDP Kit Client, la fenêtre de connexion fournie avec les clients natifs du kit, sur un bureau Linux (Debian 13) : le client Linux décompressé depuis la version du kit, RDP Kit Client lancé depuis celui-ci (il prend le FreeRDP de la version, même si celui de Debian est installé aussi), une connexion remplie et enregistrée, le mot de passe gardé dans le trousseau du système. Le FreeRDP du kit se connecte en AV1 au xrdp de rdp-release-kit avec GNOME sous Wayland (Fedora 45) : un terminal, puis Firefox avec une vidéo web et du WebGL, avec le son ; puis RDP Kit Client est relancé et un double-clic sur la connexion enregistrée ouvre la session, avec le mot de passe du trousseau. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
-        }
-      }
-    },
     {
       "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client uvx",
       "src": "demo/freerdp-tk-uvx.mp4",
@@ -344,19 +327,22 @@
   ],
   "mac": [
     {
-      "title": "FreeRDP shadow server + macOS, AV1",
+      "title": "FreeRDP Web on a macOS host, AV1",
       "src": "demo/mac-host.mp4",
       "poster": "demo/mac-host.jpg",
-      "caption": "The kit's macOS host (FreeRDP-Shadow.app, ScreenCaptureKit) on a GitHub macOS runner, and the kit's macOS client connected to it on the same Mac, so the client shows the screen it is part of; apps open and close; the picture in AV1. The runner has no sound card, so no sound here.",
+      "caption": "FreeRDP Web in a browser on a GitHub macOS runner, through websockify, to the kit's macOS host (FreeRDP-Shadow.app, ScreenCaptureKit) sharing that Mac's screen: Firefox there with web video and WebGL; the picture in AV1. The browser runs headless, so the Mac's screen shows only its own desktop. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "i18n": {
         "zh": {
-          "title": "FreeRDP 影子服务器 + macOS，AV1"
+          "title": "FreeRDP Web 连接 macOS 主机，AV1",
+          "caption": "在 GitHub 的一台 macOS runner 上，浏览器里的 FreeRDP Web 经 websockify 连接 kit 的 macOS 主机（FreeRDP-Shadow.app，ScreenCaptureKit），它共享这台 Mac 的屏幕：那里的 Firefox 播放网页视频和 WebGL；画面为 AV1。浏览器以无头模式运行，所以 Mac 的屏幕上只有它自己的桌面。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
-          "title": "FreeRDP シャドウサーバー + macOS、AV1"
+          "title": "macOS ホストへの FreeRDP Web、AV1",
+          "caption": "GitHub の macOS ランナー上のブラウザーで動く FreeRDP Web から、websockify を通して kit の macOS ホスト（FreeRDP-Shadow.app、ScreenCaptureKit）に接続し、その Mac の画面を共有します。そこで Firefox の Web 動画と WebGL を再生し、画面は AV1 です。ブラウザーはヘッドレスで動くため、Mac の画面にはそのデスクトップだけが映ります。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
-          "title": "Serveur miroir FreeRDP + macOS, AV1"
+          "title": "FreeRDP Web sur un hôte macOS, AV1",
+          "caption": "FreeRDP Web dans un navigateur, sur un runner macOS de GitHub, via websockify, vers l’hôte macOS du kit (FreeRDP-Shadow.app, ScreenCaptureKit) qui partage l’écran de ce Mac : Firefox y lit une vidéo web et du WebGL ; l’image en AV1. Le navigateur tourne sans fenêtre, si bien que l’écran du Mac ne montre que son propre bureau. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       }
     }
