@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "6806cb6fca77224b304d4f4858ec155f1e8b4859",
-    "web": "web-20261205.7-6806cb6fca77",
-    "xrdp": "xrdp-20261205.7-6806cb6fca77",
+    "kit": "afc89626eaa2e17e8450243e8c7f693e5f438769",
+    "web": "web-20261205.8-afc89626eaa2",
+    "xrdp": "xrdp-20261205.8-afc89626eaa2",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -219,7 +219,8 @@
         "kit": "6806cb6fca77224b304d4f4858ec155f1e8b4859",
         "mean_fps": 18.5,
         "written_fps": 25.3,
-        "label": "AV1 4:2:0 · dav1d (software) · 18/s"
+        "label": "AV1 4:2:0 · dav1d (software) · 18/s",
+        "reused_from": "20261205.6"
       },
       "i18n": {
         "zh": {
@@ -242,6 +243,26 @@
     }
   ],
   "clients": [
+    {
+      "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client release",
+      "src": "demo/freerdp-tk-release.mp4",
+      "poster": "demo/freerdp-tk-release.jpg",
+      "caption": "RDP Kit Client, the connection window that comes with the kit's native clients, on a Linux desktop (Debian 13): the Linux client unpacked from the kit's release, RDP Kit Client started from it (it takes the release's own FreeRDP, though Debian's is installed too), a connection filled in and saved, the password kept in the system keyring. The kit's FreeRDP connects in AV1 to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound; then RDP Kit Client is started again and a double-click on the saved connection logs in, the password from the keyring. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "i18n": {
+        "zh": {
+          "title": "xrdp + GNOME Wayland，AV1，RDP Kit Client 发布版",
+          "caption": "RDP Kit Client 是 kit 原生客户端自带的连接窗口，这里在 Linux 桌面（Debian 13）上：从 kit 的发布包解压 Linux 客户端，从中启动 RDP Kit Client（它用发布包自带的 FreeRDP，尽管系统也装了 Debian 的），填写并保存一个连接，密码存入系统钥匙环。kit 的 FreeRDP 以 AV1 连接 rdp-release-kit 的 xrdp，GNOME on Wayland（Fedora 45）：打开终端，然后在那里的 Firefox 里播放网页视频和 WebGL，带声音；之后再次启动 RDP Kit Client，双击保存的连接即可登录，密码来自钥匙环。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+        },
+        "ja": {
+          "title": "xrdp + GNOME Wayland、AV1、RDP Kit Client リリース版",
+          "caption": "RDP Kit Client は kit のネイティブ クライアントに付属する接続ウィンドウで、ここでは Linux デスクトップ（Debian 13）上で使います。kit のリリースから Linux クライアントを展開し、そこから RDP Kit Client を起動します（Debian の FreeRDP も入っていますが、リリース同梱の FreeRDP を使います）。接続を入力して保存し、パスワードはシステムのキーリングに保存します。kit の FreeRDP が AV1 で rdp-release-kit の xrdp と Wayland 上の GNOME（Fedora 45）に接続し、端末を開いてから、そこで Firefox の Web 動画と WebGL を音声付きで再生します。そのあと RDP Kit Client を再び起動し、保存した接続をダブルクリックすると、キーリングのパスワードでログインします。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+        },
+        "fr": {
+          "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client (version publiée)",
+          "caption": "RDP Kit Client, la fenêtre de connexion fournie avec les clients natifs du kit, sur un bureau Linux (Debian 13) : le client Linux décompressé depuis la version du kit, RDP Kit Client lancé depuis celui-ci (il prend le FreeRDP de la version, même si celui de Debian est installé aussi), une connexion remplie et enregistrée, le mot de passe gardé dans le trousseau du système. Le FreeRDP du kit se connecte en AV1 au xrdp de rdp-release-kit avec GNOME sous Wayland (Fedora 45) : un terminal, puis Firefox avec une vidéo web et du WebGL, avec le son ; puis RDP Kit Client est relancé et un double-clic sur la connexion enregistrée ouvre la session, avec le mot de passe du trousseau. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+        }
+      }
+    },
     {
       "title": "xrdp + GNOME Wayland, AV1, RDP Kit Client uvx",
       "src": "demo/freerdp-tk-uvx.mp4",
