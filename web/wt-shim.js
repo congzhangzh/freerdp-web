@@ -1,0 +1,204 @@
+// WebTransport for the RDP connection: the browser reaches the RDP server's QUIC port itself (UDP,
+// FreeRDP's shadow server with /quic-web), with no WebSocket gateway in between.
+//
+// FreeRDP's socket layer (Emscripten's SOCKFS) opens `new WebSocket("ws://host:port", ["binary"])`
+// and uses only: binaryType, url, protocol, readyState and the CONNECTING/OPEN/CLOSING/CLOSED
+// constants, onopen/onmessage/onclose/onerror, send() and close(); it queues what it sends until
+// "open". So this class offers that surface, and FreeRDP never knows: the RDP bytes, FreeRDP's own
+// TLS inside them, ride one WebTransport bidirectional stream (the server treats it like TCP).
+//
+// Which transport (the product owner's rules, 2026-12-06):
+//  - automatic (the default): WebTransport when the host has its address and certificate hash,
+//    else the gateway at once. WebTransport that fails falls back to the gateway, never silently:
+//    at once on a definite failure (no WebTransport in this browser, a refused certificate, a
+//    refused request), after 3 s without a session otherwise. The page shows the line
+//    "WebTransport: <reason>; using WebSocket", in its status, its Log and Info.
+//  - WebTransport only: no fallback; a failure ends the connection with its reason on screen.
+//  - WebSocket only: WebTransport is never tried.
+// The fallback happens before "open", so FreeRDP has sent nothing yet: the gateway socket gets the
+// very URL FreeRDP asked for and takes over.
+//
+// Certificates: a browser takes a self-signed certificate for WebTransport only when the page
+// pins its SHA-256 (serverCertificateHashes), ECDSA P-256 and valid for at most 14 days; the
+// server logs the hash ("WebTransport: the browsers' certificate ... SHA-256 <hex>"). A host may
+// list several hashes (the next certificate's too). With no hash, "WebTransport only" uses the
+// browser's own trust (a server with a certificate from a public CA).
+(function (root) {
+  "use strict";
+
+  const TIMEOUT_MS = 3000;
+  const MODES = ["auto", "webtransport", "websocket"];
+
+  // "ab:cd…, 0123…" → [Uint8Array(32)…]; throws on anything that is not a SHA-256
+  function parseHashes(text) {
+    const out = [];
+    for (const part of String(text || "").split(/[\s,;]+/)) {
+      if (!part) continue;
+      const hex = part.replace(/:/g, "");
+      if (!/^[0-9a-fA-F]{64}$/.test(hex)) throw new Error(`not a SHA-256 hash: ${part.slice(0, 20)}…`);
+      out.push(Uint8Array.from(hex.match(/../g), (b) => parseInt(b, 16)));
+    }
+    return out;
+  }
+
+  // "host:port" or "[v6]:port" → "https://host:port/rdp"; throws when it is not that
+  function sessionUrl(address) {
+    const a = String(address || "").trim();
+    const m = /^(\[[0-9a-fA-F:.]+\]|[^\s:/[\]]+):(\d{1,5})$/.exec(a);
+    if (!m || Number(m[2]) < 1 || Number(m[2]) > 65535) throw new Error(`not host:port: ${a}`);
+    return `https://${m[1]}:${m[2]}/rdp`;
+  }
+
+  // What this connection does: null = the gateway as always (nothing to say), or
+  // { url, hashes, fallback } for WebTransport, or { fail } for "WebTransport only" that cannot be.
+  // available: the browser has WebTransport here (a secure context); it decides only the fallback.
+  function plan(host, available) {
+    const mode = MODES.includes(host?.transport) ? host.transport : "auto";
+    if (mode === "websocket" || host?.direct) return null;
+    const explicit = mode === "webtransport";
+    const address = String(host?.wtAddress || "").trim();
+    let hashes = [];
+    try { hashes = parseHashes(host?.wtHashes); }
+    catch (e) { return explicit ? { fail: e.message } : { skip: e.message }; }
+    if (!explicit && (!address || !hashes.length)) return null;   // not set up: the gateway, no wait
+    if (!address) return { fail: "no WebTransport address for this host" };
+    let url;
+    try { url = sessionUrl(address); } catch (e) { return explicit ? { fail: e.message } : { skip: e.message }; }
+    if (!available) {
+      const why = root.isSecureContext === false ? "this page is not https (no WebTransport here)" : "this browser has no WebTransport";
+      return explicit ? { fail: why } : { skip: why };
+    }
+    return { url, hashes, fallback: !explicit };
+  }
+
+  // A WebTransport failure in words people can act on
+  function reason(e) {
+    const m = String(e?.message || e || "failed");
+    if (/certificate|CERT/i.test(m)) return `the server's certificate was refused (is the hash the one in the server's log, and the certificate not older than 14 days?): ${m}`;
+    if (e?.source === "session" && e?.streamErrorCode == null && /handshake/i.test(m)) return `no session (the server refused it, or nothing listens there): ${m}`;
+    return m;
+  }
+
+  // The socket class FreeRDP's SOCKFS constructs. Native: the browser's WebSocket (the gateway, for
+  // the fallback). hooks.transport(text) tells the page what is in use, hooks.fallback(reason) and
+  // hooks.failed(reason) what happened.
+  function socketClass(Native, p, hooks) {
+    return class WebTransportSocket extends EventTarget {
+      static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3;
+      static webTransport = true;
+
+      constructor(url, protocols) {
+        super();
+        Object.assign(this, { CONNECTING: 0, OPEN: 1, CLOSING: 2, CLOSED: 3 });
+        this.url = String(url);
+        this.protocols = protocols;
+        this.readyState = this.CONNECTING;
+        this.binaryType = "arraybuffer";
+        this.protocol = "binary";
+        this.extensions = "";
+        this.bufferedAmount = 0;
+        this._handlers = {};
+        for (const type of ["open", "message", "error", "close"])
+          this.addEventListener(type, (e) => { this._handlers[type]?.call(this, e); });
+        if (p.fail) { setTimeout(() => this._fail(p.fail), 0); return; }
+        this._start();
+      }
+      get onopen() { return this._handlers.open ?? null; } set onopen(f) { this._handlers.open = f; }
+      get onmessage() { return this._handlers.message ?? null; } set onmessage(f) { this._handlers.message = f; }
+      get onerror() { return this._handlers.error ?? null; } set onerror(f) { this._handlers.error = f; }
+      get onclose() { return this._handlers.close ?? null; } set onclose(f) { this._handlers.close = f; }
+
+      async _start() {
+        let timer = 0;
+        try {
+          const options = p.hashes.length ? { serverCertificateHashes: p.hashes.map((value) => ({ algorithm: "sha-256", value })) } : {};
+          this._wt = new WebTransport(p.url, options);
+          const ready = this._wt.ready;
+          const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no session within ${TIMEOUT_MS / 1000} s`)), TIMEOUT_MS); }) : null;
+          await (late ? Promise.race([ready, late]) : ready);
+          clearTimeout(timer);
+          if (this.readyState !== this.CONNECTING) { this._wt.close(); return; }   // closed meanwhile
+          const stream = await this._wt.createBidirectionalStream();
+          this._writer = stream.writable.getWriter();
+          this._reader = stream.readable.getReader();
+        } catch (e) {
+          clearTimeout(timer);
+          try { this._wt?.close(); } catch (x) { /* never opened */ }
+          this._wt = null;
+          if (this.readyState !== this.CONNECTING) return;
+          if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e));
+          return;
+        }
+        this._wt.closed.then(() => this._ended(1000, "the server ended the session"),
+          (e) => this._ended(1006, reason(e)));
+        hooks?.transport?.(`WebTransport (${p.url.replace(/^https:\/\/|\/rdp$/g, "")}, UDP)`);
+        this.readyState = this.OPEN;
+        this.dispatchEvent(new Event("open"));
+        this._pump();
+      }
+
+      async _pump() {
+        try {
+          for (;;) {
+            const { value, done } = await this._reader.read();
+            if (done) break;
+            this.dispatchEvent(new MessageEvent("message", { data: value.slice().buffer }));
+          }
+          this._ended(1000, "the server ended the stream");
+        } catch (e) {
+          this._ended(1006, reason(e));
+        }
+      }
+
+      // the gateway takes over, before anything was sent
+      _fallback(why) {
+        hooks?.fallback?.(why);
+        const ws = this._ws = new Native(this.url, this.protocols);
+        ws.binaryType = this.binaryType;
+        ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
+        ws.onmessage = (e) => this.dispatchEvent(new MessageEvent("message", { data: e.data }));
+        ws.onerror = () => this.dispatchEvent(new Event("error"));
+        ws.onclose = (e) => this._closed(e.code, e.reason, e.wasClean);
+      }
+
+      _fail(why) {
+        hooks?.failed?.(why);
+        this.dispatchEvent(new Event("error"));
+        this._closed(4001, `WebTransport: ${why}`, false);
+      }
+
+      _ended(code, why) {
+        if (this.readyState === this.CLOSED) return;
+        try { this._wt?.close(); } catch (e) { /* already */ }
+        this._closed(code, why, code === 1000);
+      }
+
+      _closed(code, why, clean) {
+        if (this.readyState === this.CLOSED) return;
+        this.readyState = this.CLOSED;
+        this.dispatchEvent(new CloseEvent("close", { code, reason: why || "", wasClean: !!clean }));
+      }
+
+      send(data) {
+        if (this._ws) return this._ws.send(data);
+        if (this.readyState !== this.OPEN) return;
+        const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
+        this._writer.write(bytes.slice()).catch((e) => this._ended(1006, reason(e)));
+      }
+
+      // The page or FreeRDP ends it: the WebTransport session is closed, which the server takes as
+      // the end of the RDP session at once (no idle timeout).
+      close(code, why) {
+        if (this._ws) return this._ws.close(code, why);
+        if (this.readyState >= this.CLOSING) return;
+        this.readyState = this.CLOSING;
+        try { this._wt?.close({ closeCode: 0, reason: "" }); } catch (e) { /* not open */ }
+        this._closed(1000, why || "closed", true);
+      }
+    };
+  }
+
+  const api = { TIMEOUT_MS, MODES, parseHashes, sessionUrl, plan, reason, socketClass };
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.FreeRDPWebTransport = api;
+})(typeof window !== "undefined" ? window : globalThis);

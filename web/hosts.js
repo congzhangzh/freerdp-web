@@ -21,6 +21,7 @@
 
   function blank(name = "My server") {
     return { id: crypto.randomUUID(), name, host: DEFAULT_GATEWAY, directHost: "", direct: false, user: "",
+      transport: "auto", wtAddress: "", wtHashes: "",
       session: { ...Options.DEFAULTS }, extra: "", fullscreen: false, vault: false, vaultSaved: false, vaultNever: false };
   }
   // a host from storage or a file: known fields only, of the right types; no password
@@ -30,6 +31,10 @@
     Vault.validateOptions(extra);   // credential options never live in Extra options
     return { id: str(h.id) || crypto.randomUUID(), name: str(h.name).trim() || str(h.host) || "Host",
       host: str(h.host), directHost: str(h.directHost), direct: h.direct === true, user: str(h.user),
+      // WebTransport (wt-shim.js): auto, webtransport (only) or websocket (only); its address
+      // (the server's QUIC port, host:port) and the certificate hashes the server logs
+      transport: ["auto", "webtransport", "websocket"].includes(h.transport) ? h.transport : "auto",
+      wtAddress: str(h.wtAddress).trim(), wtHashes: str(h.wtHashes).trim(),
       session: Options.normalize(h.session), extra, fullscreen: h.fullscreen === true,
       vault: h.vault === true, vaultSaved: h.vaultSaved === true, vaultNever: h.vaultNever === true,
       // what the server said of itself last time (server-memory.js) and the screens picked of it
