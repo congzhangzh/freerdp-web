@@ -376,7 +376,7 @@
     },
     // WebTransport the server told in a session of host id reached at address (wt-shim.js learn):
     // kept, so the next connect uses it with nothing typed. The change ("new", "changed",
-    // "address", "same"), or null when nothing was kept (the host is gone or its address changed)
+    // "address", "same", "tunnel"), or null when nothing was kept (the host is gone or its address changed)
     learnWebTransport(id, address, text, gatewayName) {
       const h = state.hosts.find((x) => x.id === id), W = globalThis.FreeRDPWebTransport;
       if (!h || !W || String(h.host ?? "").trim() !== String(address ?? "").trim()) return null;

@@ -1872,6 +1872,12 @@ function webTransportTick(strs) {
     status(`WebTransport: ${why}`, "status.wtFailed", { why });
     log(`[page] WebTransport: ${why}`);
   } else if (change === "address") log("[page] WebTransport: the server named another address; saved it");
+  else if (change === "tunnel") {
+    // the gateway by a loopback name (an SSH tunnel?): no WebTransport address kept (wt-shim.js learn)
+    status("WebTransport needs a direct UDP path to the server; the server can name its address", "status.wtTunnel");
+    log("[page] WebTransport: not used for this host: the gateway is reached by a loopback name (an SSH tunnel?) and UDP doesn't cross it; " +
+        "the server can name an address browsers reach over UDP (/quic-web-host), or type one in the host's WebTransport address");
+  }
 }
 setInterval(abilitiesTick, 1000);
 // W2: Server screens ▾ on the toolbar, a tick per server screen (FreeRDP's statistics channel, as

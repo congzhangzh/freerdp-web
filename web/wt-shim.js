@@ -97,24 +97,42 @@
     return { port: Number(m[1]), host, hashes: m[3] };
   }
 
+  const LOOPBACK = /^(localhost\.?|127(?:\.\d{1,3}){3}|\[::1\]|::1)$/i;
+  // a host's saved hashes as hex ([] when none or broken); whether they are the told list, in any order
+  function hexList(saved) {
+    try { return parseHashes(saved).map((h) => Array.from(h, (b) => b.toString(16).padStart(2, "0")).join("")); } catch { return []; }
+  }
+  function sameList(saved, told) {
+    const before = hexList(saved), now = told.split(",");
+    return before.length === now.length && now.every((h) => before.includes(h));
+  }
+
   // What a host keeps from it, so the next connect uses WebTransport with nothing typed (the
   // product owner, 2026-12-06): the hashes always (the server knows its certificates); the address
   // when the host has none or the server names one: the server's name, else the gateway's (the name
   // this page reached the server by) with the server's port. A host set to "WebSocket only" or
   // Direct TCP keeps nothing. Returns null (nothing to keep) or { patch, change }: "new" (it had no
-  // hashes), "changed" (other hashes), "address" (only the address), "same".
+  // hashes), "changed" (other hashes), "address" (only the address), "same", "tunnel" (the gateway by a
+  // loopback name and the server names no address: the hashes only, no address).
   function learn(host, text, gatewayName) {
     const told = parseTold(text);
     if (!told || !host || host.direct || host.transport === "websocket") return null;
-    const name = told.host || String(gatewayName || "").trim();
+    const gateway = String(gatewayName || "").trim();
     const had = String(host.wtAddress || "").trim();
+    if (!told.host && LOOPBACK.test(gateway) && (!had || had === `${gateway}:${told.port}`)) {
+      // the gateway is reached by a loopback name: through a tunnel (ssh -L) or on this computer. UDP
+      // doesn't cross an SSH tunnel, so its name would make every Automatic connect wait for nothing
+      // first (the product owner, 2026-12-06): no address is kept (one kept so before is taken back),
+      // only the hashes; a name the server gives (/quic-web-host) or one typed by hand is used.
+      // "tunnel" once: while the list is the same, "same"
+      const keep = { wtAddress: "", wtHashes: told.hashes };
+      return { patch: keep, change: !had && sameList(host.wtHashes, told.hashes) ? "same" : "tunnel" };
+    }
+    const name = told.host || gateway;
     const address = told.host || !had ? (name ? `${name}:${told.port}` : had) : had;
     if (!address) return null;
-    let before = [];
-    try { before = parseHashes(host.wtHashes).map((h) => Array.from(h, (b) => b.toString(16).padStart(2, "0")).join("")); } catch { before = []; }
-    const now = told.hashes.split(",");
-    const sameHashes = before.length === now.length && now.every((h) => before.includes(h));
-    const change = !before.length ? "new" : !sameHashes ? "changed" : address !== had ? "address" : "same";
+    const before = hexList(host.wtHashes);
+    const change = !before.length ? "new" : !sameList(host.wtHashes, told.hashes) ? "changed" : address !== had ? "address" : "same";
     return { patch: { wtAddress: address, wtHashes: told.hashes }, change };
   }
 

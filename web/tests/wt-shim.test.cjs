@@ -297,3 +297,27 @@ test("Firefox's refusal: the gateway, the line names no session too, and no prom
     process.off("unhandledRejection", seenUnhandled);
   }
 });
+
+// the product owner, 2026-12-06: a gateway reached over a tunnel (ssh -L, the documented way) is a loopback name;
+// UDP doesn't cross the tunnel, so a learned "127.0.0.1:<port>" made every Automatic connect wait for nothing first
+test("learn: through a loopback gateway with no server-named address, no WebTransport address is kept", () => {
+  for (const gw of ["127.0.0.1", "localhost", "[::1]", "127.0.0.2"]) {
+    const h = { host: `${gw}:3390`, transport: "auto", wtAddress: "", wtHashes: "" };
+    const l = W.learn(h, `port=3388 host=- sha256=${A},${B}`, gw);
+    assert.deepStrictEqual(l, { patch: { wtAddress: "", wtHashes: `${A},${B}` }, change: "tunnel" }, gw);
+    assert.strictEqual(W.plan({ ...h, ...l.patch }, true), null, gw);   // the gateway, never a wait
+    // said once: the next session, same list, says nothing
+    assert.strictEqual(W.learn({ ...h, ...l.patch }, `port=3388 host=- sha256=${B},${A}`, gw).change, "same", gw);
+  }
+  // an address learned so before (freerdp-web 20261206.1) is taken back
+  const old = { transport: "auto", wtAddress: "127.0.0.1:3388", wtHashes: `${A},${B}` };
+  const back = W.learn(old, `port=3388 host=- sha256=${A},${B}`, "127.0.0.1");
+  assert.deepStrictEqual(back, { patch: { wtAddress: "", wtHashes: `${A},${B}` }, change: "tunnel" });
+  // an address typed by hand stays; a name the server gives (a mesh or LAN address) is kept and used
+  const typed = { transport: "auto", wtAddress: "192.0.2.5:3388", wtHashes: "" };
+  assert.strictEqual(W.learn(typed, `port=3388 host=- sha256=${A}`, "127.0.0.1").patch.wtAddress, "192.0.2.5:3388");
+  const named = W.learn({ transport: "auto", wtAddress: "", wtHashes: "" }, `port=3388 host=192.0.2.5 sha256=${A}`, "127.0.0.1");
+  assert.deepStrictEqual(named, { patch: { wtAddress: "192.0.2.5:3388", wtHashes: A }, change: "new" });
+  // a gateway that is not loopback is unchanged
+  assert.strictEqual(W.learn({ transport: "auto" }, `port=3388 host=- sha256=${A}`, "127.example").patch.wtAddress, "127.example:3388");
+});
