@@ -81,7 +81,8 @@
     // Behind a session manager, "no answer" is mostly "the server has no session for you yet":
     // the browser does not show the manager's refusal either (the product owner, 2026-12-06).
     if (e?.source === "session" && e?.streamErrorCode == null && /handshake/i.test(m)) return "no answer (the server has no session for you yet?), the server refused this page, or the server's certificate hash doesn't match (the browser doesn't say which)";
-    if (/rejected/i.test(m)) return "the server refused this page, or its certificate hash doesn't match (the browser doesn't say which)";
+    // Firefox says "rejected" for a session manager's refusal too (no session for this user yet; proof v4)
+    if (/rejected/i.test(m)) return "the server has no session for you yet, refused this page, or its certificate hash doesn't match (the browser doesn't say which)";
     return m;
   }
 
@@ -151,6 +152,10 @@
         try {
           const options = p.hashes.length ? { serverCertificateHashes: p.hashes.map((value) => ({ algorithm: "sha-256", value })) } : {};
           this._wt = new WebTransport(p.url, options);
+          // a failed session rejects both: ready (handled below, unless the 3 s timer won) and closed (handled only
+          // once open), so neither is left unhandled (Firefox logged "unhandled rejection" for each refusal, proof v4)
+          this._wt.ready.catch(() => {});
+          this._wt.closed.catch(() => {});
           const ready = this._wt.ready;
           const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer within ${TIMEOUT_MS / 1000} s (the server has no session for you yet?)`)), TIMEOUT_MS); }) : null;
           await (late ? Promise.race([ready, late]) : ready);

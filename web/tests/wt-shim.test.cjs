@@ -84,7 +84,7 @@ class FakeWs {
 }
 FakeWs.made = [];
 
-// a WebTransport whose fate the test chooses: "ok", "refused" or "silent"
+// a WebTransport whose fate the test chooses: "ok", "refused", "rejected" (Firefox) or "silent"
 function fakeWt(fate) {
   const made = [];
   globalThis.WebTransport = class {
@@ -93,7 +93,14 @@ function fakeWt(fate) {
       Object.assign(this, { url, options, closedWith: null, written: [] });
       let endSession;
       this.closed = new Promise((ok) => { endSession = ok; });
+      // Firefox, refused by a session manager with no session for the user (proof v4, 2026-12-06): ready AND closed
+      // reject, both with "WebTransport connection rejected"
+      if (fate === "rejected") {
+        const no = () => Promise.reject(new Error("WebTransport connection rejected"));
+        this.closed = no();
+      }
       this.ready = fate === "ok" ? Promise.resolve()
+        : fate === "rejected" ? Promise.reject(new Error("WebTransport connection rejected"))
         : fate === "refused" ? Promise.reject(Object.assign(new Error("Opening handshake failed."), { source: "session" }))
         : new Promise(() => {});
       const self = this;
@@ -270,4 +277,23 @@ test("learn: nothing for WebSocket only, Direct TCP, a bad line, or no name at a
   assert.strictEqual(W.learn({ transport: "auto", wtAddress: "", wtHashes: "" }, line, ""), null);
   // a host whose saved hashes are broken takes the server's list as new
   assert.strictEqual(W.learn({ transport: "auto", wtHashes: "zz" }, line, "rdp.example").change, "new");
+});
+
+test("Firefox's refusal: the gateway, the line names no session too, and no promise is left unhandled", async () => {
+  const unhandled = [];
+  const seenUnhandled = (e) => unhandled.push(String(e?.message || e));
+  process.on("unhandledRejection", seenUnhandled);
+  try {
+    fakeWt("rejected");
+    FakeWs.made = [];
+    const said = [];
+    open(W.plan(host(), true), { fallback: (why) => said.push(why) });
+    await tick(50);
+    await new Promise((ok) => setImmediate(ok));
+    assert.strictEqual(FakeWs.made.length, 1);
+    assert.match(said[0], /the server has no session for you yet, refused this page, or its certificate hash doesn't match/);
+    assert.deepStrictEqual(unhandled, []);
+  } finally {
+    process.off("unhandledRejection", seenUnhandled);
+  }
 });
