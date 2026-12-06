@@ -400,7 +400,9 @@
     use(password, consume) {
       const h = current(), address = target(h);
       if (!address) throw new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.") : t("status.gatewayFirst", "Enter the gateway first."));
-      const base = { host: address, username: h.user, extra: h.extra, direct: h.direct };
+      // transport, wtAddress, wtHashes: which way the connection goes (wt-shim.js plans it from these)
+      const base = { host: address, username: h.user, extra: h.extra, direct: h.direct,
+        transport: h.transport, wtAddress: h.wtAddress, wtHashes: h.wtHashes };
       if (password !== null) { const host = { ...base, password }; try { return consume(host); } finally { host.password = ""; } }
       if (this.needsVault()) return vault.use(h.id, (e) => consume({ ...base, password: e.password }));
       const host = { ...base, password: $("pass").value };
