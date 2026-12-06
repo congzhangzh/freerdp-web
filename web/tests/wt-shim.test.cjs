@@ -167,7 +167,7 @@ test("automatic, no answer: the gateway after 3 s", { timeout: 10000 }, async ()
   assert.strictEqual(FakeWs.made.length, 0);
   await tick(800);
   assert.strictEqual(FakeWs.made.length, 1);
-  assert.match(said[0], /no session within 3 s/);
+  assert.match(said[0], /no answer within 3 s \(the server has no session for you yet\?\)/);
   assert.ok(Date.now() - began >= W.TIMEOUT_MS);
   await tick();
   assert.deepStrictEqual(seen, ["open"]);
@@ -219,8 +219,55 @@ test("the page's wrappers work on it: a subclass overrides send and the onmessag
 
 test("the reasons the browsers give are not narrowed down: every possible cause is named", () => {
   const chromium = Object.assign(new Error("Opening handshake failed."), { source: "session" });
-  assert.match(W.reason(chromium), /no answer, the server refused this page, or the server's certificate hash doesn't match/);
+  assert.match(W.reason(chromium), /no answer \(the server has no session for you yet\?\), the server refused this page, or the server's certificate hash doesn't match/);
   assert.match(W.reason(new Error("WebTransport connection rejected")), /refused this page, or its certificate hash doesn't match/);
   assert.match(W.reason(new Error("CERTIFICATE_VERIFY_FAILED")), /certificate was refused/);
-  assert.strictEqual(W.reason(new Error("no session within 3 s")), "no session within 3 s");
+  assert.strictEqual(W.reason(new Error("no answer within 3 s")), "no answer within 3 s");
+});
+
+// the server's own word after login (FreeRDP's SERVER_WEBTRANSPORT): the next connect needs nothing typed
+const A = "ab".repeat(32), B = "01".repeat(32), C = "c3".repeat(32);
+test("parseTold reads the server's line and refuses anything else", () => {
+  assert.deepStrictEqual(W.parseTold(`port=3389 host=- sha256=${A},${B}`), { port: 3389, host: "", hashes: `${A},${B}` });
+  assert.deepStrictEqual(W.parseTold(`port=443 host=rdp.example.org sha256=${A}`), { port: 443, host: "rdp.example.org", hashes: A });
+  assert.strictEqual(W.parseTold(`port=443 host=[::1] sha256=${A}`).host, "[::1]");
+  for (const bad of ["", null, `port=0 host=- sha256=${A}`, `port=70000 host=- sha256=${A}`, "port=3389 host=- sha256=",
+    `port=3389 host=- sha256=${A.slice(2)}`, `port=3389 host=a/b sha256=${A}`, `port=3389 host=- sha256=${A} x`,
+    `port=3389 host=- sha256=${Array(41).fill(A).join(",")}`])
+    assert.strictEqual(W.parseTold(bad), null, String(bad));
+  assert.ok(W.parseTold(`port=3389 host=- sha256=${Array(40).fill(A).join(",")}`));
+});
+
+test("learn: a host's first session keeps the gateway's name + the server's port and the hashes", () => {
+  const h = { host: "rdp.example:8443", transport: "auto", wtAddress: "", wtHashes: "" };
+  const l = W.learn(h, `port=3389 host=- sha256=${A},${B}`, "rdp.example");
+  assert.deepStrictEqual(l, { patch: { wtAddress: "rdp.example:3389", wtHashes: `${A},${B}` }, change: "new" });
+  // and so the next connect plans WebTransport, nothing typed
+  const p = W.plan({ ...h, ...l.patch }, true);
+  assert.strictEqual(p.url, "https://rdp.example:3389/rdp");
+  assert.strictEqual(p.hashes.length, 2);
+  assert.ok(p.fallback);
+});
+
+test("learn: the same list is 'same'; a new list is 'changed'; the server's own name wins", () => {
+  const h = { transport: "auto", wtAddress: "rdp.example:3389", wtHashes: `${B},${A}` };
+  assert.strictEqual(W.learn(h, `port=3389 host=- sha256=${A},${B}`, "rdp.example").change, "same");
+  assert.strictEqual(W.learn(h, `port=3389 host=- sha256=${B},${C}`, "rdp.example").change, "changed");
+  const named = W.learn(h, `port=4433 host=wt.example sha256=${A},${B}`, "rdp.example");
+  assert.deepStrictEqual(named, { patch: { wtAddress: "wt.example:4433", wtHashes: `${A},${B}` }, change: "address" });
+});
+
+test("learn: an address typed by hand stays when the server names none", () => {
+  const h = { transport: "webtransport", wtAddress: "fwd.example:5000", wtHashes: "" };
+  assert.deepStrictEqual(W.learn(h, `port=3389 host=- sha256=${A}`, "rdp.example").patch, { wtAddress: "fwd.example:5000", wtHashes: A });
+});
+
+test("learn: nothing for WebSocket only, Direct TCP, a bad line, or no name at all", () => {
+  const line = `port=3389 host=- sha256=${A}`;
+  assert.strictEqual(W.learn({ transport: "websocket" }, line, "rdp.example"), null);
+  assert.strictEqual(W.learn({ transport: "auto", direct: true }, line, "rdp.example"), null);
+  assert.strictEqual(W.learn({ transport: "auto" }, "port=3389", "rdp.example"), null);
+  assert.strictEqual(W.learn({ transport: "auto", wtAddress: "", wtHashes: "" }, line, ""), null);
+  // a host whose saved hashes are broken takes the server's list as new
+  assert.strictEqual(W.learn({ transport: "auto", wtHashes: "zz" }, line, "rdp.example").change, "new");
 });

@@ -28,12 +28,12 @@ function loadPage(state) {
       getElementById: (id) => { if (!els.has(id)) els.set(id, fakeElement()); return els.get(id); },
       createElement: () => fakeElement(), body: fakeElement(),
     },
-    FreeRDPHosts: H, FreeRDPVault: {},
+    FreeRDPHosts: H, FreeRDPVault: {}, FreeRDPWebTransport: require("../wt-shim.js"),
   };
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(__dirname, "..", "hosts-ui.js"), "utf8"), ctx);
-  return { ui: window.FreeRDPHostsUI, pass: ctx.document.getElementById("pass") };
+  return { ui: window.FreeRDPHostsUI, pass: ctx.document.getElementById("pass"), saved: () => H.load({ getItem: (k) => store.get(k) ?? null }) };
 }
 
 test("use() gives the connection the host's transport, WebTransport address and hashes", () => {
@@ -56,4 +56,23 @@ test("use() gives the connection the host's transport, WebTransport address and 
   ui.use("again", (h) => { seen = { ...h }; });
   assert.equal(seen.wtAddress, "rdp.example:3389");
   assert.equal(seen.password, "again");
+});
+
+test("learnWebTransport() keeps what the server told, so the next use() goes over WebTransport", () => {
+  const A = "ab".repeat(32), B = "01".repeat(32);
+  const host = { ...H.blank("wt"), host: "rdp.example:8443", user: "me" };
+  const { ui, pass, saved } = loadPage({ selected: host.id, hosts: [host] });
+  assert.strictEqual(ui.learnWebTransport(host.id, "rdp.example:8443", `port=3389 host=- sha256=${A},${B}`, "rdp.example"), "new");
+  const kept = saved().hosts.find((h) => h.id === host.id);
+  assert.strictEqual(kept.wtAddress, "rdp.example:3389");
+  assert.strictEqual(kept.wtHashes, `${A},${B}`);
+  // said once: the same list again changes nothing
+  assert.strictEqual(ui.learnWebTransport(host.id, "rdp.example:8443", `port=3389 host=- sha256=${A},${B}`, "rdp.example"), "same");
+  // another host's address (the form was changed meanwhile): nothing kept
+  assert.strictEqual(ui.learnWebTransport(host.id, "other:8443", `port=3389 host=- sha256=${B}`, "other"), null);
+  pass.value = "secret";
+  let seen = null;
+  ui.use(null, (h) => { seen = { ...h }; });
+  const W = require("../wt-shim.js");
+  assert.strictEqual(W.plan(seen, true).url, "https://rdp.example:3389/rdp");
 });

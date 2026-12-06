@@ -1839,7 +1839,7 @@ function abilitiesTick() {
   if (!document.body.classList.contains("session") || !window.FreeRDPAbilities || !info.started) return;
   const now = clientStats();
   if (now?.SERVER_ABILITIES_UPDATES === undefined) return;
-  if (abilitySession !== info.started) { abilitySession = info.started; abilityLog = FreeRDPAbilities.logger(); serverSeen = ""; }
+  if (abilitySession !== info.started) { abilitySession = info.started; abilityLog = FreeRDPAbilities.logger(); serverSeen = ""; wtSeen = ""; }
   const strs = window.freerdpClientStats.strings(Module);
   for (const line of abilityLog(now, strs, { browser: browserCan(), decoderOf, seconds: (Date.now() - info.started) / 1000 })) log("[page] " + line);
   const key = [now.SERVER_ABILITIES_UPDATES, now.SERVER_SCREENS_UPDATES, now.SERVER_PICK_ANSWERS, strs.SERVER_ENCODER_CODEC, strs.SERVER_ENCODER].join("/");
@@ -1851,6 +1851,27 @@ function abilitiesTick() {
   if (told?.screens) kept = HostsUI.remember(info.hostId, info.server, "screens", strs.SERVER_SCREENS ?? "") || kept;
   if (kept && HostsUI.selected === info.hostId) renderServerMemory();
   serverScreensTick(now, strs);
+  webTransportTick(strs);
+}
+// The server's WebTransport place (FreeRDP's SERVER_WEBTRANSPORT, told after login by a server with
+// /quic-web): kept in the host (wt-shim.js learn), so the next connect goes over WebTransport by
+// itself; said once (the product owner, 2026-12-06)
+let wtSeen = "";
+function webTransportTick(strs) {
+  const text = strs.SERVER_WEBTRANSPORT;
+  if (!text || text === wtSeen) return;
+  wtSeen = text;
+  const gateway = gatewayRoute(info.server).host.replace(/:\d+$/, "");
+  const change = HostsUI.learnWebTransport(info.hostId, info.server, text, gateway);
+  if (change === "new") {
+    status("WebTransport ready for next connect", "status.wtReady");
+    log("[page] WebTransport ready for next connect (the server told its UDP port and certificates)");
+  } else if (change === "changed") {
+    const why = t("wt.changed", "the server's WebTransport certificate changed; saved the new one");
+    if (conn.wtFell) info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
+    status(`WebTransport: ${why}`, "status.wtFailed", { why });
+    log(`[page] WebTransport: ${why}`);
+  } else if (change === "address") log("[page] WebTransport: the server named another address; saved it");
 }
 setInterval(abilitiesTick, 1000);
 // W2: Server screens ▾ on the toolbar, a tick per server screen (FreeRDP's statistics channel, as
@@ -2300,7 +2321,7 @@ async function connect(againPassword = null, retrying = false) {
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
     const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
-    conn.wtFailed = null;
+    conn.wtFailed = null; conn.wtFell = false;
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
     } else {
@@ -2371,6 +2392,7 @@ const NativeWebSocket = window.WebSocket;
 const wtHooks = {
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
+    conn.wtFell = true;
     info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
     status(`WebTransport: ${why}; using WebSocket`, "status.wtFallback", { why });
     log(`[page] WebTransport: ${why}; using WebSocket`);
@@ -2441,7 +2463,7 @@ const retry = { count: 0, timer: 0, max: 8 };
 // (RDPGFX) only, so a session without them is judged by nothing but the clock: after this long
 // it was a session, and the normal end applies.
 const HUNG_UP = /ERRINFO_RPC_INITIATED_DISCONNECT/, HUNG_UP_MS = 60000;
-const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null };
+const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false };
 // An https page may not open a plain ws:// socket (mixed content). Chrome, Edge and Firefox make
 // an exception for the loopback (127.0.0.1, localhost, [::1]), where the SSH tunnel puts the
 // gateway; Safari makes none, and every browser on iPhone and iPad is Safari underneath (WebKit).
@@ -2508,7 +2530,7 @@ function sessionEnded(unexpected, why = "") {
   }
   if (conn.wtFailed && !conn.opened) {   // WebTransport only, and it could not: the same next time
     again.forget(); retry.count = 0; endCapture();
-    showEnd(t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried.`, { why: conn.wtFailed }), false);
+    showEnd(t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
     return;
   }
   // FreeRDP refused its command line (an Extra option it doesn't take, or two that exclude each

@@ -78,9 +78,43 @@
     // The browsers do not tell a page why (proof v3, 2026-12-06): Chromium says "Opening handshake
     // failed" for a wrong hash, a refused page and no server alike; Firefox "connection rejected"
     // for a wrong hash and a refused page. So the line names every cause it may be.
-    if (e?.source === "session" && e?.streamErrorCode == null && /handshake/i.test(m)) return "no answer, the server refused this page, or the server's certificate hash doesn't match (the browser doesn't say which)";
+    // Behind a session manager, "no answer" is mostly "the server has no session for you yet":
+    // the browser does not show the manager's refusal either (the product owner, 2026-12-06).
+    if (e?.source === "session" && e?.streamErrorCode == null && /handshake/i.test(m)) return "no answer (the server has no session for you yet?), the server refused this page, or the server's certificate hash doesn't match (the browser doesn't say which)";
     if (/rejected/i.test(m)) return "the server refused this page, or its certificate hash doesn't match (the browser doesn't say which)";
     return m;
+  }
+
+  // The server's own word (FreeRDP's SERVER_WEBTRANSPORT, sent after login by a server with
+  // /quic-web): "port=3389 host=- sha256=<hex>,<hex>" → { port, host, hashes } (host "" when the
+  // server named none), or null for anything else
+  function parseTold(text) {
+    const m = /^port=(\d{1,5}) host=(\S+) sha256=([0-9a-f]{64}(?:,[0-9a-f]{64}){0,39})$/.exec(String(text || ""));
+    if (!m || Number(m[1]) < 1 || Number(m[1]) > 65535) return null;
+    const host = m[2] === "-" ? "" : m[2];
+    if (host && !/^(\[[0-9a-fA-F:.]+\]|[A-Za-z0-9.-]+)$/.test(host)) return null;
+    return { port: Number(m[1]), host, hashes: m[3] };
+  }
+
+  // What a host keeps from it, so the next connect uses WebTransport with nothing typed (the
+  // product owner, 2026-12-06): the hashes always (the server knows its certificates); the address
+  // when the host has none or the server names one: the server's name, else the gateway's (the name
+  // this page reached the server by) with the server's port. A host set to "WebSocket only" or
+  // Direct TCP keeps nothing. Returns null (nothing to keep) or { patch, change }: "new" (it had no
+  // hashes), "changed" (other hashes), "address" (only the address), "same".
+  function learn(host, text, gatewayName) {
+    const told = parseTold(text);
+    if (!told || !host || host.direct || host.transport === "websocket") return null;
+    const name = told.host || String(gatewayName || "").trim();
+    const had = String(host.wtAddress || "").trim();
+    const address = told.host || !had ? (name ? `${name}:${told.port}` : had) : had;
+    if (!address) return null;
+    let before = [];
+    try { before = parseHashes(host.wtHashes).map((h) => Array.from(h, (b) => b.toString(16).padStart(2, "0")).join("")); } catch { before = []; }
+    const now = told.hashes.split(",");
+    const sameHashes = before.length === now.length && now.every((h) => before.includes(h));
+    const change = !before.length ? "new" : !sameHashes ? "changed" : address !== had ? "address" : "same";
+    return { patch: { wtAddress: address, wtHashes: told.hashes }, change };
   }
 
   // The socket class FreeRDP's SOCKFS constructs. Native: the browser's WebSocket (the gateway, for
@@ -118,7 +152,7 @@
           const options = p.hashes.length ? { serverCertificateHashes: p.hashes.map((value) => ({ algorithm: "sha-256", value })) } : {};
           this._wt = new WebTransport(p.url, options);
           const ready = this._wt.ready;
-          const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no session within ${TIMEOUT_MS / 1000} s`)), TIMEOUT_MS); }) : null;
+          const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer within ${TIMEOUT_MS / 1000} s (the server has no session for you yet?)`)), TIMEOUT_MS); }) : null;
           await (late ? Promise.race([ready, late]) : ready);
           clearTimeout(timer);
           if (this.readyState !== this.CONNECTING) { this._wt.close(); return; }   // closed meanwhile
@@ -202,7 +236,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, MODES, parseHashes, sessionUrl, plan, reason, socketClass };
+  const api = { TIMEOUT_MS, MODES, parseHashes, sessionUrl, plan, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);
