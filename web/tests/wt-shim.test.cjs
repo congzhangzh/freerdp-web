@@ -151,7 +151,7 @@ test("automatic, refused: the gateway at once, with the same URL, and the reason
   assert.strictEqual(FakeWs.made.length, 1);
   assert.strictEqual(FakeWs.made[0].url, "ws://127.0.0.1:3390");
   assert.deepStrictEqual(FakeWs.made[0].protocols, ["binary"]);
-  assert.match(said[0], /handshake/);
+  assert.match(said[0], /doesn't say which/);
   assert.deepStrictEqual(seen, ["open"]);
   s.send(new Uint8Array([7]));
   assert.strictEqual(FakeWs.made[0].sent.length, 1);
@@ -180,7 +180,7 @@ test("WebTransport only, refused: no gateway, the reason, and the socket closes"
   const { s, seen } = open(W.plan(host({ transport: "webtransport" }), true), { failed: (why) => said.push(why) });
   await tick(5);
   assert.strictEqual(FakeWs.made.length, 0);
-  assert.match(said[0], /handshake/);
+  assert.match(said[0], /doesn't say which/);
   assert.deepStrictEqual(seen, ["error", "close 4001"]);
   assert.strictEqual(s.readyState, s.CLOSED);
 });
@@ -215,4 +215,12 @@ test("the page's wrappers work on it: a subclass overrides send and the onmessag
   assert.strictEqual(tx, 5);
   assert.strictEqual(rx, 4);
   assert.strictEqual(got, 1);
+});
+
+test("the reasons the browsers give are not narrowed down: every possible cause is named", () => {
+  const chromium = Object.assign(new Error("Opening handshake failed."), { source: "session" });
+  assert.match(W.reason(chromium), /no answer, the server refused this page, or the server's certificate hash doesn't match/);
+  assert.match(W.reason(new Error("WebTransport connection rejected")), /refused this page, or its certificate hash doesn't match/);
+  assert.match(W.reason(new Error("CERTIFICATE_VERIFY_FAILED")), /certificate was refused/);
+  assert.strictEqual(W.reason(new Error("no session within 3 s")), "no session within 3 s");
 });

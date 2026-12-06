@@ -75,7 +75,11 @@
   function reason(e) {
     const m = String(e?.message || e || "failed");
     if (/certificate|CERT/i.test(m)) return `the server's certificate was refused (is the hash the one in the server's log, and the certificate not older than 14 days?): ${m}`;
-    if (e?.source === "session" && e?.streamErrorCode == null && /handshake/i.test(m)) return `no session (the server refused it, or nothing listens there): ${m}`;
+    // The browsers do not tell a page why (proof v3, 2026-12-06): Chromium says "Opening handshake
+    // failed" for a wrong hash, a refused page and no server alike; Firefox "connection rejected"
+    // for a wrong hash and a refused page. So the line names every cause it may be.
+    if (e?.source === "session" && e?.streamErrorCode == null && /handshake/i.test(m)) return "no answer, the server refused this page, or the server's certificate hash doesn't match (the browser doesn't say which)";
+    if (/rejected/i.test(m)) return "the server refused this page, or its certificate hash doesn't match (the browser doesn't say which)";
     return m;
   }
 
