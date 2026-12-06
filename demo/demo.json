@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "2a8e3474f0f8e290ce52eb23bfcc63d71a9d0f6f",
-    "web": "web-20261206.3-2a8e3474f0f8",
-    "xrdp": "xrdp-20261206.4-2a8e3474f0f8",
+    "kit": "0578b1f36cf6eff024761402263589ed588016f1",
+    "web": "web-20261206.4-0578b1f36cf6",
+    "xrdp": "xrdp-20261206.5-0578b1f36cf6",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
