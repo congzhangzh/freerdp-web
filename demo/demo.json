@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "7c6f936cca18b2409a6440273d1e050b9cab25a6",
-    "web": "web-20261206.5-7c6f936cca18",
-    "xrdp": "xrdp-20261206.6-7c6f936cca18",
+    "kit": "a3052e138e9695f64852e094bd9b36c5cc09874f",
+    "web": "web-20261206.6-a3052e138e96",
+    "xrdp": "xrdp-20261206.7-a3052e138e96",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -213,13 +213,13 @@
       "poster": "demo/windows-native.jpg",
       "caption": "The kit's native client (sdl-freerdp) on a Windows Server 2025 machine of the CI, to FreeRDP's shadow server on the same machine (loopback, no network in between): the server shares only the first monitor (/monitors:0), where Edge plays web video, and the client's window sits on a second, virtual monitor, so it doesn't show itself. AV1 4:2:0, decoded in software (dav1d: the CI machine has no GPU); the label's rate is the server encoder's own (the CI machine has no sound card, so no sound here). Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
-        "recorded": "2026-12-06T15:29:31Z",
-        "run": "47665326461",
+        "recorded": "2026-12-06T18:00:38Z",
+        "run": "47680053681",
         "run_attempt": "1",
-        "kit": "7c6f936cca18b2409a6440273d1e050b9cab25a6",
-        "mean_fps": 17.7,
-        "written_fps": 25.4,
-        "label": "AV1 4:2:0 · dav1d (software) · 18/s"
+        "kit": "a3052e138e9695f64852e094bd9b36c5cc09874f",
+        "mean_fps": 17.0,
+        "written_fps": 25.0,
+        "label": "AV1 4:2:0 · dav1d (software) · 17/s"
       },
       "i18n": {
         "zh": {

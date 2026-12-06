@@ -374,6 +374,19 @@
       h.memory = memory; store();
       return true;
     },
+    // WebTransport the server told in a session of host id reached at address (wt-shim.js learn):
+    // kept, so the next connect uses it with nothing typed. The change ("new", "changed",
+    // "address", "same"), or null when nothing was kept (the host is gone or its address changed)
+    learnWebTransport(id, address, text, gatewayName) {
+      const h = state.hosts.find((x) => x.id === id), W = globalThis.FreeRDPWebTransport;
+      if (!h || !W || String(h.host ?? "").trim() !== String(address ?? "").trim()) return null;
+      const l = W.learn(h, text, gatewayName);
+      if (!l || l.change === "same") return l?.change ?? null;
+      try { H.clean({ ...h, ...l.patch }); } catch { return null; }
+      Object.assign(h, l.patch); store();
+      if (state.selected === id) render();
+      return l.change;
+    },
     onSelect(fn) { selectListener = fn; },
     openLink,
     // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options
@@ -400,7 +413,9 @@
     use(password, consume) {
       const h = current(), address = target(h);
       if (!address) throw new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.") : t("status.gatewayFirst", "Enter the gateway first."));
-      const base = { host: address, username: h.user, extra: h.extra, direct: h.direct };
+      // transport, wtAddress, wtHashes: which way the connection goes (wt-shim.js plans it from these)
+      const base = { host: address, username: h.user, extra: h.extra, direct: h.direct,
+        transport: h.transport, wtAddress: h.wtAddress, wtHashes: h.wtHashes };
       if (password !== null) { const host = { ...base, password }; try { return consume(host); } finally { host.password = ""; } }
       if (this.needsVault()) return vault.use(h.id, (e) => consume({ ...base, password: e.password }));
       const host = { ...base, password: $("pass").value };

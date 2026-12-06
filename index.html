@@ -223,6 +223,17 @@
       <legend data-i18n="adv.connection">Connection</legend>
       <label id="directLabel" class="check"><input id="direct" type="checkbox"> <span data-i18n="adv.direct">Direct TCP to the RDP server, no gateway</span></label>
       <p class="hint" id="directHint"></p>
+      <label><span data-i18n="adv.transport">Transport</span>
+        <select id="transport">
+          <option value="auto" data-i18n="adv.transportAuto">Automatic: WebTransport when set up below, else the gateway</option>
+          <option value="webtransport" data-i18n="adv.transportWt">WebTransport only</option>
+          <option value="websocket" data-i18n="adv.transportWs">WebSocket gateway only</option>
+        </select></label>
+      <label><span data-i18n="adv.wtAddress">WebTransport address (the server's QUIC port)</span>
+        <input id="wtAddress" placeholder="rdp-server:3389" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="adv.wtHashes">Certificate SHA-256 (from the server's log; several: comma separated)</span>
+        <input id="wtHashes" placeholder="3f1a…" spellcheck="false" autocomplete="off"></label>
+      <p class="hint" data-i18n="adv.wtHint">WebTransport reaches the RDP server's UDP port straight from this browser, no gateway (FreeRDP's shadow server with /quic and /quic-web naming this page). Automatic falls back to the gateway when it fails, and says why.</p>
     </fieldset>
     <fieldset>
       <legend data-i18n="adv.password">Password</legend>
@@ -339,6 +350,7 @@
 </div>
 <script src="tt-policy.js"></script>
 <script src="tcp-shim.js"></script>
+<script src="wt-shim.js"></script>
 <script src="vault.js"></script>
 <script src="options.js"></script>
 <script src="keyboard.js"></script>
