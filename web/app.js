@@ -246,6 +246,12 @@ function loadSettings() {
   // a host's link (?v=<host:port>, its Copy link): that saved host, or a new one for the address
   if (q.has("v") && !HostsUI.openLink(q.get("v"))) log("[page] ignored the link's address");
   q.delete("v");
+  // a server's ready link (#wt=…&hashes=…&pin=…, hosts.js readyLink): the fragment, taken off the URL
+  // once read, so a reload or a bookmark does not set the host up again
+  if (location.hash.length > 1) {
+    try { const link = FreeRDPHosts.readyLink(location.hash); if (link) { HostsUI.openReadyLink(link); log("[page] a host from the server's link: " + (link.wt || link.gateway)); } }
+    catch (e) { log("[page] ignored the link: " + e.message); HostsUI.say(`The link was not used: ${e.message}.`, "hosts.badLink", { why: e.message }); }
+  }
   showHost(HostsUI.current());
   // URL overrides, for testing: the form only
   if (q.get("u")) $("user").value = q.get("u");
@@ -260,6 +266,8 @@ function loadSettings() {
   q.delete("p");
   if (q.toString() !== new URLSearchParams(location.search).toString())
     history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash);
+  if (/[#&](wt|gateway)=/.test(location.hash))
+    history.replaceState(null, "", location.pathname + location.search);
   return q.get("autoconnect") === "1";
 }
 

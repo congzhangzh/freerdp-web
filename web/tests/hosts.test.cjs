@@ -64,3 +64,17 @@ test("a host still on the old default gateway moves to 3390, once; others keep t
   const old = H.load(memory({"freerdp-web-settings": JSON.stringify({host: "127.0.0.1:6080"})}));
   assert.equal(old.hosts[0].host, "127.0.0.1:3390");
 });
+
+test("the server's ready link: WebTransport address, hashes and pin from the fragment; anything malformed refused", () => {
+  const H = require("../hosts.js");
+  const a = "3f".repeat(32), b = "a0".repeat(32), pin = "07".repeat(32);
+  const colons = (x) => x.match(/../g).join(":");
+  assert.equal(H.readyLink(""), null); assert.equal(H.readyLink("#section-2"), null);
+  assert.deepEqual(H.readyLink(`#wt=rdp.example:3388&hashes=${a},${colons(b).toUpperCase()}&pin=sha256:${colons(pin)}&user=ann`),
+    { wt: "rdp.example:3388", gateway: "", hashes: [a, b], pin, user: "ann" });
+  assert.deepEqual(H.readyLink(`#gateway=127.0.0.1:3390`), { wt: "", gateway: "127.0.0.1:3390", hashes: [], pin: "", user: "" });
+  assert.equal(H.readyLink(`#wt=[fd00::2]:3388&hashes=${a}`).wt, "[fd00::2]:3388");
+  for (const bad of [`#wt=rdp.example&hashes=${a}`, `#wt=rdp.example:99999&hashes=${a}`, "#wt=rdp.example:3388",
+    `#wt=rdp.example:3388&hashes=12ab`, `#wt=rdp.example:3388&hashes=${a}&pin=xyz`, `#gateway=a/b:1`, `#wt=a:1&hashes=${a}&user=x%0Ay`])
+    assert.throws(() => H.readyLink(bad), Error, bad);
+});
