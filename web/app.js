@@ -577,7 +577,18 @@ showHotkeys();
 // ---- the one-line SSH command of the safety notice: the local end follows the gateway's
 // port; on the server, websockify stays on 3390, next to RDP on 3389. user@server is fixed
 // text, never the User field: the notice is what a screen share or a recording shows first
+// An RDP server's own port typed as the gateway (his first try with the kit's server, 2026-12-07:
+// host:3388): the page reaches RDP only through a WebSocket gateway or by WebTransport, so it says
+// so as he types; Connect still tries (a gateway may be set up on any port)
+const RDP_PORTS = new Set(["3389", "3388"]);
+function portHint() {
+  const port = /:(\d{1,5})$/.exec($("host").value.trim())?.[1];
+  const show = !$("direct").checked && RDP_PORTS.has(port);
+  $("portHint").hidden = !show;
+  if (show) $("portHint").textContent = t("form.rdpPort", `${port} is usually an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter the gateway (websockify, usually port 3390), or, for FreeRDP's shadow server with WebTransport, put this address in Advanced as the WebTransport address.`, { port });
+}
 function updateRoute() {
+  portHint();
   const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec($("host").value.trim());
   const port = m ? m[1] : "3390";
   $("hopGateway").textContent = $("direct").checked ? t("hop.none", "none (direct TCP)") : $("host").value.trim() || "127.0.0.1:3390";
@@ -2904,7 +2915,7 @@ function showMicTitle() {
 }
 function showFsButton() { $("tbFs").textContent = document.fullscreenElement || filling ? t("tb.window", "Window") : t("tb.fullscreen", "Full screen"); }
 globalThis.FreeRDPi18n?.onChange(() => {
-  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); showLogView();
+  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); portHint(); showLogView();
   updateSessionText(); showHotkeys(); updateRoute(); status(...statusLine);
 });
 
