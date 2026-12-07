@@ -27,6 +27,9 @@
   "use strict";
 
   const TIMEOUT_MS = 3000;
+  // how long WebTransport waits for the visitor's answer to Chrome's Local Network Access prompt
+  // (localAccess, below) before the gateway takes over
+  const PROMPT_WAIT_MS = 60000;
   const MODES = ["auto", "webtransport", "websocket"];
 
   // "ab:cd…, 0123…" → [Uint8Array(32)…]; throws on anything that is not a SHA-256
@@ -69,6 +72,36 @@
       return explicit ? { fail: why } : { skip: why };
     }
     return { url, hashes, fallback: !explicit };
+  }
+
+  // Chrome's Local Network Access (2025-): a page from a more public address than the one it connects
+  // to asks the visitor first ("… wants to look for and connect to any device on your local
+  // network"), and WebTransport waits until Allow; within the 3 s fallback that looked like a dead
+  // server (his first WebTransport to his host from the public page, 2026-12-07). Address spaces,
+  // as Chrome ranks them: loopback (127/8, ::1, localhost) > local (10/8, 172.16/12, 192.168/16,
+  // 169.254/16, fc00::/7, fe80::/10, *.local) > public.
+  function addressSpace(host) {
+    const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
+    if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || /^127\./.test(h)) return "loopback";
+    if (/^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h) ||
+        /^fe[89ab][0-9a-f]:/.test(h) || h.endsWith(".local")) return "local";
+    return "public";
+  }
+  // Before a WebTransport connection: null (no prompt here: same address space, no WebTransport, or a
+  // browser without the permission), or { space, address, state, waitMs } with Chrome's permission
+  // state for it: "prompt" (it will ask: wait for the answer), "denied" (blocked in the site's
+  // settings) or "granted"
+  async function localAccess(host, pageHost, available, perms = root.navigator?.permissions) {
+    const p = plan(host, available);
+    if (!p || p.skip || p.fail || !perms?.query) return null;
+    const address = new URL(p.url).hostname.replace(/^\[|\]$/g, "");
+    const rank = { public: 0, local: 1, loopback: 2 }, space = addressSpace(address);
+    if (rank[space] <= rank[addressSpace(pageHost)]) return null;
+    let state = null;
+    for (const name of space === "loopback" ? ["loopback-network", "local-network-access"] : ["local-network", "local-network-access"]) {
+      try { state = (await perms.query({ name })).state; break; } catch (e) { /* not this name */ }
+    }
+    return state ? { space, address, state, waitMs: state === "prompt" ? PROMPT_WAIT_MS : null } : null;
   }
 
   // A WebTransport failure in words people can act on
@@ -175,7 +208,10 @@
           this._wt.ready.catch(() => {});
           this._wt.closed.catch(() => {});
           const ready = this._wt.ready;
-          const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(`no answer within ${TIMEOUT_MS / 1000} s (the server has no session for you yet?)`)), TIMEOUT_MS); }) : null;
+          const wait = p.waitMs || TIMEOUT_MS;   // longer while Chrome asks for the local network (localAccess)
+          const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(p.waitMs
+            ? `no answer within ${wait / 1000} s (Chrome's "local network" question still open, or the server has no session for you yet?)`
+            : `no answer within ${wait / 1000} s (the server has no session for you yet?)`)), wait); }) : null;
           await (late ? Promise.race([ready, late]) : ready);
           clearTimeout(timer);
           if (this.readyState !== this.CONNECTING) { this._wt.close(); return; }   // closed meanwhile
@@ -259,7 +295,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, MODES, parseHashes, sessionUrl, plan, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, parseHashes, sessionUrl, plan, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

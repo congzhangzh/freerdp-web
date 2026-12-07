@@ -66,6 +66,32 @@
     say(`“${h.name}”: a new host from the link. Check the address before you connect.`, "hosts.newFromLink", { name: h.name });
     return true;
   }
+  // a ready link (H.readyLink): the saved host with that WebTransport address (or gateway), or a new
+  // one. Its WebTransport hashes are taken (the server's are the newest); its pin is taken where the
+  // host has none, and a different pin is kept and said, never replaced by a link.
+  function openReadyLink(link) {
+    const colons = (hex) => hex.match(/../g).join(":");
+    let h = state.hosts.find((x) => (link.wt && x.wtAddress === link.wt) || (link.gateway && x.host === link.gateway));
+    const isNew = !h;
+    if (isNew) { h = H.blank(H.uniqueName(state, link.wt || link.gateway)); state.hosts.push(h); }
+    if (link.gateway) h.host = link.gateway;
+    if (link.wt) {
+      h.wtAddress = link.wt; h.wtHashes = link.hashes.map(colons).join(", ");
+      // no gateway in the link: WebTransport only, so a failure says why instead of trying a gateway that is not there
+      if (isNew) h.transport = link.gateway ? "auto" : "webtransport";
+    }
+    if (link.user && (isNew || !h.user)) h.user = link.user;
+    let pinNote = "";
+    if (link.pin) {
+      const had = (h.certPin || "").replace(/:/g, "").toLowerCase();
+      if (!had) h.certPin = colons(link.pin);
+      else if (had !== link.pin) pinNote = t("hosts.linkPinDiffers", " The link's certificate pin differs from this host's; this host's is kept (Advanced).");
+    }
+    store(); select(h.id);
+    say((isNew ? t("hosts.newFromReadyLink", `“${h.name}”: a new host from the server's link. Check the address before you connect.`, { name: h.name })
+      : t("hosts.fromReadyLink", `“${h.name}”: updated from the server's link.`, { name: h.name })) + pinNote);
+    return h;
+  }
   $("hostLink").onclick = () => {
     const address = target(current());
     if (!address) { say("Enter the address first; the link carries it.", "hosts.linkFirst"); return; }
@@ -388,7 +414,7 @@
       return l.change;
     },
     onSelect(fn) { selectListener = fn; },
-    openLink,
+    openLink, openReadyLink, say,
     // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options
     update(patch) {
       const h = current();
@@ -415,7 +441,7 @@
       if (!address) throw new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.") : t("status.gatewayFirst", "Enter the gateway first."));
       // transport, wtAddress, wtHashes: which way the connection goes (wt-shim.js plans it from these)
       const base = { host: address, username: h.user, extra: h.extra, direct: h.direct,
-        transport: h.transport, wtAddress: h.wtAddress, wtHashes: h.wtHashes };
+        transport: h.transport, wtAddress: h.wtAddress, wtHashes: h.wtHashes, certPin: h.certPin || "" };
       if (password !== null) { const host = { ...base, password }; try { return consume(host); } finally { host.password = ""; } }
       if (this.needsVault()) return vault.use(h.id, (e) => consume({ ...base, password: e.password }));
       const host = { ...base, password: $("pass").value };

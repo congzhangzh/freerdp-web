@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="notes.pageTitle">Release notes · FreeRDP Web</title>
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css">
-<script src="theme.js"></script>
-<script src="i18n.js"></script>
+<link rel="stylesheet" href="ui.css?v=20261207.2">
+<script src="theme.js?v=20261207.2"></script>
+<script src="i18n.js?v=20261207.2"></script>
 </head>
 <body>
 <main class="help">
@@ -32,6 +32,15 @@
     that is already open keeps going.</span></p>
   <!-- shown only in Chinese (i18n.js): the entries below stay in English -->
   <p class="note" data-i18n="notes.english" data-i18n-only="zh ja fr" hidden></p>
+
+  <h2>20261207.1 <span class="muted">· 7 December 2026</span></h2>
+  <ul>
+    <li><b>The server's certificate is checked</b>: until now the page accepted any certificate, so behind a gateway someone in between could read your session and your password. Now your browser remembers a server's certificate the first time you connect, and if it ever changes the page stops before logging in, shows both fingerprints and lets you choose. You can also pin a certificate in Advanced.</li>
+    <li><b>One link from your server</b>: a link from the server's install or doctor sets up the host, its WebTransport and its certificate in one click.</li>
+    <li>When Chrome asks whether this page may reach a computer on your local network, the page says so and waits for your answer.</li>
+    <li>A hint when you type an RDP port (3389 or 3388) where the gateway goes.</li>
+    <li>Full screen works with Alt + Shift + Enter again, the picture fits the screen, and the clipboard no longer throws errors after a connection ends.</li>
+  </ul>
 
   <h2>20261205.1 <span class="muted">· 5 December 2026</span></h2>
   <ul>

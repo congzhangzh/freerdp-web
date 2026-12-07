@@ -13,9 +13,9 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/congzhangzh/freerdp-web/main/docs/media/windows-host.jpg">
 <link rel="manifest" href=".well-known/manifest.webmanifest">
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css">
-<script src="theme.js"></script>
-<script src="i18n.js"></script>
+<link rel="stylesheet" href="ui.css?v=20261207.2">
+<script src="theme.js?v=20261207.2"></script>
+<script src="i18n.js?v=20261207.2"></script>
 </head>
 <body>
 <!-- the first visit's demo videos (splash.js); only where the site has them -->
@@ -119,7 +119,8 @@
   <label class="field"><span data-i18n="form.name">Name</span>
     <input id="hostName" autocomplete="off" spellcheck="false" maxlength="60"></label>
   <label class="field"><span id="hostLabel">Gateway</span>
-    <input id="host" name="gateway" placeholder="127.0.0.1:3390" autocomplete="off" spellcheck="false"></label>
+    <input id="host" name="gateway" placeholder="127.0.0.1:3390" autocomplete="off" spellcheck="false">
+    <small id="portHint" hidden></small></label>
   <label class="field"><span data-i18n="form.user">User</span>
     <input id="user" name="username" autocomplete="username" spellcheck="false" autocapitalize="off"></label>
   <label class="field"><span data-i18n="form.password">Password</span>
@@ -233,6 +234,9 @@
         <input id="wtAddress" placeholder="rdp-server:3389" spellcheck="false" autocomplete="off"></label>
       <label><span data-i18n="adv.wtHashes">Certificate SHA-256 (from the server's log; several: comma separated)</span>
         <input id="wtHashes" placeholder="3f1a…" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="adv.certPin">RDP server certificate SHA-256 (optional: then only this certificate is accepted)</span>
+        <input id="certPin" placeholder="07:39:f4…" spellcheck="false" autocomplete="off"></label>
+      <p class="hint" data-i18n="adv.certHint">Without it, this browser trusts the server's certificate the first time it connects, and refuses to log in if it changes later.</p>
       <p class="hint" data-i18n="adv.wtHint">WebTransport reaches the RDP server's UDP port straight from this browser, no gateway (FreeRDP's shadow server with /quic and /quic-web naming this page). Automatic falls back to the gateway when it fails, and says why.</p>
     </fieldset>
     <fieldset>
@@ -330,7 +334,7 @@
 </div>
 <div id="endBar" role="alert" hidden>
   <span id="endText"></span>
-  <span class="row"><a id="endLocal" class="button small primary" hidden data-i18n="end.openLocal">Open it from the gateway</a><button id="endReconnect" class="small primary">Reconnect</button><button id="endClose" class="small" data-i18n="end.close">Close</button></span>
+  <span class="row"><a id="endLocal" class="button small primary" hidden data-i18n="end.openLocal">Open it from the gateway</a><button id="endTrust" class="small" hidden data-i18n="end.certTrust">Trust the new certificate</button><button id="endReconnect" class="small primary">Reconnect</button><button id="endClose" class="small" data-i18n="end.close">Close</button></span>
 </div>
 <input id="filesPick" type="file" multiple hidden>
 <div id="filesDrop" hidden><span data-i18n="files.drop">Drop to copy to the session</span></div>
@@ -348,25 +352,26 @@
   <pre id="log" tabindex="0" aria-label="Log" data-i18n-attr="aria-label:tb.log"></pre>
   <pre id="logLast" tabindex="0" aria-label="Last session" data-i18n-attr="aria-label:log.last" hidden></pre></details>
 </div>
-<script src="tt-policy.js"></script>
-<script src="tcp-shim.js"></script>
-<script src="wt-shim.js"></script>
-<script src="vault.js"></script>
-<script src="options.js"></script>
-<script src="keyboard.js"></script>
-<script src="screens.js"></script>
-<script src="clip-files.js"></script>
-<script src="abilities.js"></script>
-<script src="server-memory.js"></script>
-<script src="hosts.js"></script>
-<script src="hosts-ui.js"></script>
-<script src="about.js"></script>
-<script src="decode-stats.js"></script>
-<script src="codec-stats.js"></script>
-<script src="client-stats.js"></script>
-<script src="dead-watch.js"></script>
-<script src="app.js"></script>
-<script src="splash.js"></script>
-<script src="engine.js"></script>
+<script src="tt-policy.js?v=20261207.2"></script>
+<script src="tcp-shim.js?v=20261207.2"></script>
+<script src="wt-shim.js?v=20261207.2"></script>
+<script src="vault.js?v=20261207.2"></script>
+<script src="certs.js?v=20261207.2"></script>
+<script src="options.js?v=20261207.2"></script>
+<script src="keyboard.js?v=20261207.2"></script>
+<script src="screens.js?v=20261207.2"></script>
+<script src="clip-files.js?v=20261207.2"></script>
+<script src="abilities.js?v=20261207.2"></script>
+<script src="server-memory.js?v=20261207.2"></script>
+<script src="hosts.js?v=20261207.2"></script>
+<script src="hosts-ui.js?v=20261207.2"></script>
+<script src="about.js?v=20261207.2"></script>
+<script src="decode-stats.js?v=20261207.2"></script>
+<script src="codec-stats.js?v=20261207.2"></script>
+<script src="client-stats.js?v=20261207.2"></script>
+<script src="dead-watch.js?v=20261207.2"></script>
+<script src="app.js?v=20261207.2"></script>
+<script src="splash.js?v=20261207.2"></script>
+<script src="engine.js?v=20261207.2"></script>
 </body>
 </html>

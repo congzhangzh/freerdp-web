@@ -21,7 +21,7 @@
 
   function blank(name = "My server") {
     return { id: crypto.randomUUID(), name, host: DEFAULT_GATEWAY, directHost: "", direct: false, user: "",
-      transport: "auto", wtAddress: "", wtHashes: "",
+      transport: "auto", wtAddress: "", wtHashes: "", certPin: "",
       session: { ...Options.DEFAULTS }, extra: "", fullscreen: false, vault: false, vaultSaved: false, vaultNever: false };
   }
   // a host from storage or a file: known fields only, of the right types; no password
@@ -35,6 +35,8 @@
       // (the server's QUIC port, host:port) and the certificate hashes the server logs
       transport: ["auto", "webtransport", "websocket"].includes(h.transport) ? h.transport : "auto",
       wtAddress: str(h.wtAddress).trim(), wtHashes: str(h.wtHashes).trim(),
+      // the RDP server's certificate SHA-256 the user pinned (certs.js): then only that one is accepted
+      certPin: str(h.certPin).trim(),
       session: Options.normalize(h.session), extra, fullscreen: h.fullscreen === true,
       vault: h.vault === true, vaultSaved: h.vaultSaved === true, vaultNever: h.vaultNever === true,
       // what the server said of itself last time (server-memory.js) and the screens picked of it
@@ -128,7 +130,36 @@
     });
   }
 
-  const api = { KEY, OLD_KEY, FORMAT, blank, clean, migrate, load, save, uniqueName, exportText, importText, NeedPassphrase };
+  // The ready link a server's install or doctor prints (the product owner's row 3, 2026-12-07): one
+  // link that sets a host up, in the URL's fragment, which the browser never sends to any server:
+  //   index.html#wt=<host:port>&hashes=<sha256>[,<sha256>…]&pin=<sha256>[&gateway=<host:port>][&user=<name>]
+  // wt: the server's WebTransport address; hashes: its WebTransport certificate's SHA-256 (the
+  // browser's serverCertificateHashes); pin: the RDP certificate's SHA-256 (certs.js: only that one
+  // is accepted, from the first connection); gateway: a WebSocket gateway as the fallback. Not a ready
+  // link (no wt and no gateway): null. A value that is not what it should be: an Error naming it.
+  const ADDRESS = /^(\[[0-9a-fA-F:.]+\]|[^\s:/[\]#&?]+):(\d{1,5})$/;
+  function readyLink(fragment) {
+    const q = new URLSearchParams(String(fragment || "").replace(/^#/, ""));
+    if (!q.has("wt") && !q.has("gateway")) return null;
+    const address = (k) => {
+      const v = (q.get(k) || "").trim();
+      if (!v) return "";
+      const m = ADDRESS.exec(v);
+      if (!m || +m[2] < 1 || +m[2] > 65535 || v.length > 255) throw new Error(`the link's ${k} is not host:port`);
+      return v;
+    };
+    const hex = (v) => v.replace(/^sha-?256[:=]/i, "").replace(/:/g, "").toLowerCase();
+    const hashes = (q.get("hashes") || "").split(/[\s,;]+/).filter(Boolean).map(hex);
+    if (hashes.some((h) => !/^[0-9a-f]{64}$/.test(h))) throw new Error("the link's hashes are not SHA-256");
+    const pin = q.get("pin") ? hex(q.get("pin").trim()) : "";
+    if (pin && !/^[0-9a-f]{64}$/.test(pin)) throw new Error("the link's pin is not a SHA-256");
+    const user = (q.get("user") || "").trim();
+    if (user.length > 256 || /[\u0000-\u001f]/.test(user)) throw new Error("the link's user is not a user name");
+    const link = { wt: address("wt"), gateway: address("gateway"), hashes, pin, user };
+    if (link.wt && !hashes.length) throw new Error("the link has a WebTransport address but no hashes");
+    return link;
+  }
+  const api = { KEY, OLD_KEY, FORMAT, blank, clean, migrate, load, save, uniqueName, exportText, importText, NeedPassphrase, readyLink };
   root.FreeRDPHosts = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);

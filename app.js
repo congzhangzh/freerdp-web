@@ -222,6 +222,7 @@ function showHost(h) {
   $("transport").value = h.transport || "auto";
   $("wtAddress").value = h.wtAddress || "";
   $("wtHashes").value = h.wtHashes || "";
+  $("certPin").value = h.certPin || "";
   $("fs").checked = h.fullscreen;
   showSession(h.session);
   updateRoute();
@@ -231,9 +232,10 @@ function storeFields() {
   const direct = $("direct").checked;
   return HostsUI.update({ name: $("hostName").value.trim() || "Host", [direct ? "directHost" : "host"]: $("host").value.trim(),
     direct, user: $("user").value, extra: $("extra").value, fullscreen: $("fs").checked, session: readSession(),
-    transport: $("transport").value, wtAddress: $("wtAddress").value.trim(), wtHashes: $("wtHashes").value.trim() });
+    transport: $("transport").value, wtAddress: $("wtAddress").value.trim(), wtHashes: $("wtHashes").value.trim(),
+    certPin: $("certPin").value.trim() });
 }
-for (const id of ["hostName", "host", "user", "extra", "wtAddress", "wtHashes"]) $(id).addEventListener("input", storeFields);
+for (const id of ["hostName", "host", "user", "extra", "wtAddress", "wtHashes", "certPin"]) $(id).addEventListener("input", storeFields);
 for (const id of ["transport", "wtAddress", "wtHashes"]) $(id).addEventListener("change", () => { storeFields(); updateSummary(); });
 $("fs").addEventListener("change", storeFields);
 HostsUI.onSelect((h, vaultOnly) => { if (vaultOnly) updateSummary(); else { again.forget(); showHost(h); } });
@@ -244,6 +246,12 @@ function loadSettings() {
   // a host's link (?v=<host:port>, its Copy link): that saved host, or a new one for the address
   if (q.has("v") && !HostsUI.openLink(q.get("v"))) log("[page] ignored the link's address");
   q.delete("v");
+  // a server's ready link (#wt=…&hashes=…&pin=…, hosts.js readyLink): the fragment, taken off the URL
+  // once read, so a reload or a bookmark does not set the host up again
+  if (location.hash.length > 1) {
+    try { const link = FreeRDPHosts.readyLink(location.hash); if (link) { HostsUI.openReadyLink(link); log("[page] a host from the server's link: " + (link.wt || link.gateway)); } }
+    catch (e) { log("[page] ignored the link: " + e.message); HostsUI.say(`The link was not used: ${e.message}.`, "hosts.badLink", { why: e.message }); }
+  }
   showHost(HostsUI.current());
   // URL overrides, for testing: the form only
   if (q.get("u")) $("user").value = q.get("u");
@@ -258,6 +266,8 @@ function loadSettings() {
   q.delete("p");
   if (q.toString() !== new URLSearchParams(location.search).toString())
     history.replaceState(null, "", location.pathname + (q.size ? "?" + q : "") + location.hash);
+  if (/[#&](wt|gateway)=/.test(location.hash))
+    history.replaceState(null, "", location.pathname + location.search);
   return q.get("autoconnect") === "1";
 }
 
@@ -575,7 +585,18 @@ showHotkeys();
 // ---- the one-line SSH command of the safety notice: the local end follows the gateway's
 // port; on the server, websockify stays on 3390, next to RDP on 3389. user@server is fixed
 // text, never the User field: the notice is what a screen share or a recording shows first
+// An RDP server's own port typed as the gateway (his first try with the kit's server, 2026-12-07:
+// host:3388): the page reaches RDP only through a WebSocket gateway or by WebTransport, so it says
+// so as he types; Connect still tries (a gateway may be set up on any port)
+const RDP_PORTS = new Set(["3389", "3388"]);
+function portHint() {
+  const port = /:(\d{1,5})$/.exec($("host").value.trim())?.[1];
+  const show = !$("direct").checked && RDP_PORTS.has(port);
+  $("portHint").hidden = !show;
+  if (show) $("portHint").textContent = t("form.rdpPort", `${port} is usually an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter the gateway (websockify, usually port 3390), or, for FreeRDP's shadow server with WebTransport, put this address in Advanced as the WebTransport address.`, { port });
+}
 function updateRoute() {
+  portHint();
   const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec($("host").value.trim());
   const port = m ? m[1] : "3390";
   $("hopGateway").textContent = $("direct").checked ? t("hop.none", "none (direct TCP)") : $("host").value.trim() || "127.0.0.1:3390";
@@ -736,6 +757,15 @@ async function enterFullscreen(screen) {   // screen: a ScreenDetailed, for All 
     await document.documentElement.requestFullscreen({ navigationUI: "hide", ...(screen && { screen }) });
   } catch (e) {
     log("[page] full screen refused: " + e.message);
+    // Not for All screens (its own way, below). Chrome on a Mac refused every request with "not
+    // granted" in some sessions (the Air, 2026-12-07: a visible, focused tab; cause unknown) and
+    // the button did nothing: fill the window instead, which the browser's own full screen makes
+    // the whole screen, and say so.
+    if (!screen) {
+      setFill(true);
+      screensSay(`The browser did not allow full screen (${e.message}). The remote desktop fills the window instead; the browser's own full screen makes it the whole screen.`,
+        "fs.refused", { why: e.message });
+    }
     return false;
   }
   document.body.classList.add("fs");
@@ -831,6 +861,21 @@ function onFullscreenChange() {
   // The browser fires "resize" before or after "fullscreenchange" (macOS: after), so measure
   // again once the new layout is in place; SDL's handler reads the current sizes, not the event.
   requestAnimationFrame(() => { placeToolbar(); window.dispatchEvent(new Event("resize")); });
+  if (document.body.classList.contains("session")) fullscreenWatch(!!document.fullscreenElement);
+}
+// His Air (Chrome, 2026-12-07): the page turned white in full screen, not reproduced here. So the
+// log says, 5 s after each full-screen change of a session, what the page shows: the window, the
+// canvas's pixels and where it is drawn, and the pictures decoded since; Log and the debug info
+// then hold the evidence of the next one.
+function fullscreenWatch(on) {
+  const pictures = () => { try { return clientStats()?.RDPGFX_FRAMES_DECODED ?? null; } catch (e) { return null; } };
+  const before = pictures();
+  setTimeout(() => {
+    const c = $("canvas"), r = c.getBoundingClientRect(), now = pictures();
+    log(`[page] 5 s after ${on ? "entering" : "leaving"} full screen: window ${innerWidth}x${innerHeight} at ${devicePixelRatio}x, canvas ${c.width}x${c.height} ` +
+      `drawn ${Math.round(r.width)}x${Math.round(r.height)} at ${Math.round(r.x)},${Math.round(r.y)}` +
+      (now === null || before === null ? "" : `, ${now - before} pictures since`) + (scrollY ? `, page scrolled ${Math.round(scrollY)} px` : ""));
+  }, 5000);
 }
 // Ctrl + Alt releases a capture (below): both down, nothing else pressed meanwhile. Registered
 // before the other key listeners, which stop some keys (Ctrl + Alt + End), so it sees every key.
@@ -857,10 +902,15 @@ window.addEventListener("mouseup", (e) => { if (!synthetic) cap.buttons.delete(e
 window.addEventListener("blur", () => { cap.buttons.clear(); }, true);
 // FreeRDP's own hotkeys stay active (by default Right Alt + Right Shift + Enter full screen,
 // + D disconnect, + G grab; keyboard.js). Browsers only allow full screen *during* a key or click
-// event, but FreeRDP handles the hotkey later in its main loop, so Emscripten would defer SDL's
-// request to the user's next input. The page therefore performs the browser part of FreeRDP's
-// full screen hotkey in the key event itself, without swallowing the key (SDL still sees it);
-// SDL's late request is then ignored. The session keeps the hotkeys it started with.
+// event, but FreeRDP handles the hotkey later in its main loop. The page therefore does full
+// screen itself, in the key event, and takes the key: SDL never sees it. Until 20261207 SDL saw it
+// too, and its own full screen in the browser went through the runtime (Emscripten's
+// JSEvents_requestFullscreen), which restyles the canvas for the whole screen (CSS size, padding,
+// a backing store of the screen's pixels) BEFORE the page's canvas request (which does nothing,
+// above), and undoes it only on a "fullscreenchange" the page keeps from it; SDL then took its
+// window for full screen and ignored resizes. On a Mac (Chrome 158, the Air) the picture then
+// covered part of the canvas until the page was reloaded. The session keeps the hotkeys it
+// started with.
 let sessionHotkeys = FreeRDPKeyboard.getHotkeys();
 const hotkeyHeld = new Set();
 window.addEventListener("keyup", (e) => { hotkeyHeld.delete(e.code); }, true);
@@ -878,13 +928,42 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) { if (grab.on) release("Alt + Shift + G", e.code); else capture(); }
     return;
   }
-  if (e.repeat) return;
+  // the full-screen key, Alt + Shift + Enter with either Alt and either Shift (keyboard.js
+  // fullscreenKey), and FreeRDP's full-screen hotkey as the Keyboard page sets it: full screen on
+  // or off, nothing else (his rule, 2026-12-04); the page takes the key (above), its keyup too
   const act = FreeRDPKeyboard.hotkey(sessionHotkeys, e, hotkeyHeld);
-  if (act === "fullscreen") toggleFullscreen();
+  if (FreeRDPKeyboard.fullscreenKey(sessionHotkeys, e) || act === "fullscreen") {
+    e.preventDefault(); e.stopImmediatePropagation(); takenKeys.add(e.code);
+    if (!e.repeat) toggleFullscreen();
+    return;
+  }
+  if (e.repeat) return;
   // FreeRDP's grab hotkey as the Keyboard page sets it (its modifiers + its key), for those who
   // chose another key: the same grab; FreeRDP itself takes the key
-  else if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
+  if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
 }, true);
+// The servers' certificates this browser trusts (certs.js): put into the client's store before
+// main(), and what FreeRDP trusts during the session (a first use) kept, every 2 s while this
+// client runs and once more when the session ends.
+let certTimer = 0, certKeep = null;
+function certsKept(args) {
+  const fs = Module.FS;
+  // a pinned server (/cert:deny,fingerprint:…) gets no kept certificate: only its pin counts
+  const pinned = args.some((a) => /^\/cert:deny,fingerprint:/.test(a));
+  const server = args.find((a) => a.startsWith("/v:"))?.slice(3) ?? "";
+  const n = FreeRDPCerts.put(fs, localStorage, pinned ? FreeRDPCerts.fileFor(server) : null);
+  if (n) log(`[page] trusted server certificates: ${n}`);
+  clearInterval(certTimer);
+  certKeep = () => {
+    for (const [name, pem] of FreeRDPCerts.take(fs, localStorage))
+      FreeRDPCerts.fingerprint(pem).then((fp) => log(`[page] the certificate of ${FreeRDPCerts.address(name)} is trusted from now on in this browser: SHA-256 ${fp}`),
+        () => log(`[page] the certificate of ${FreeRDPCerts.address(name)} is trusted from now on in this browser`));
+  };
+  certTimer = setInterval(() => {
+    if (Module.FS !== fs) { clearInterval(certTimer); return; }   // another client since
+    certKeep();
+  }, 2000);
+}
 // the client's sdl-freerdp.json, in the runtime's in-memory file system (MEMFS), before main()
 function writeHotkeys() {
   sessionHotkeys = FreeRDPKeyboard.getHotkeys();
@@ -1242,25 +1321,46 @@ async function clipboardMode() {
   log(`[page] clipboard: ${clip.poll ? "read on focus and every 1.5 s" : "read on paste (Ctrl or Cmd + V)"}`);
 }
 clipboardMode();
+// Into the runtime only while a session is up in it. The page starts the next client as soon as a
+// session ends or a connect fails (newClient), while the end bar still shows: that runtime's
+// JavaScript is there before its WebAssembly, and a ccall then threw "_emscripten_stack_get_current
+// is not a function" (his console, 2026-12-07, offerLocal <- syncClipboard). A runtime from another
+// build than this page (a stale cached sdl-freerdp.js or app.js) may lack the export: said once,
+// then the local clipboard stays here; Copy from the session still works.
+const clipSessionUp = (m) => m === Module && runtimeReady && !runtimeFailed && crash.running && !crash.userEnded;
+function clipBridge(m) {
+  if (typeof m._freerdp_web_clipboard_offer === "function" && typeof m.ccall === "function") return true;
+  if (!clip.noBridge) { clip.noBridge = true; log("[page] clipboard: this client has no clipboard bridge (its sdl-freerdp.js is from another build than this page; reload the page); the local clipboard is not offered to the session"); }
+  return false;
+}
 // the local clipboard's text and image to the session, unless it is what was last offered (or
-// written out by the session itself)
+// written out by the session itself). Not offered (no session up yet, or the clipboard channel not
+// open yet): the next poll offers it again, while a session is up.
 async function offerLocal(text, png) {
   if (!text && !png) return;
+  const m = Module;
+  if (!clipSessionUp(m) || !clipBridge(m)) return;
   const sig = await signature(text, png);
   if (sig === clip.lastSig) return;
-  let ptr = 0, len = 0;
+  let dib = null;
   if (png) {
-    try { const dib = await blobToDib(png); len = dib.length; ptr = Module._malloc(len); (Module.HEAPU8 ?? globalThis.HEAPU8).set(dib, ptr); }
+    try { dib = await blobToDib(png); }
     catch (e) { log("[page] clipboard image not decodable: " + e.message); }
   }
-  const ok = Module.ccall("freerdp_web_clipboard_offer", "number", ["string", "number", "number"], [text || null, ptr, len]);
-  if (ptr) Module._free(ptr);
+  if (!clipSessionUp(m)) return;   // it ended while the image was converted
+  let ptr = 0, ok = 0;
+  try {
+    if (dib) { ptr = m._malloc(dib.length); (m.HEAPU8 ?? globalThis.HEAPU8).set(dib, ptr); }
+    ok = m.ccall("freerdp_web_clipboard_offer", "number", ["string", "number", "number"], [text || null, ptr, dib ? dib.length : 0]);
+  } catch (e) {
+    if (!clip.offerFailed) { clip.offerFailed = true; log("[page] clipboard: the offer to the session failed: " + e.message); }
+  } finally { if (ptr) try { m._free(ptr); } catch (e) { /* the runtime is gone */ } }
   if (ok) clip.lastSig = sig;
 }
 async function syncClipboard() {
   if (!clipboardOn || !document.body.classList.contains("session") || !document.hasFocus()) return;
   if (clip.pending) { clip.out = clip.pending; clip.pending = null; await writeOut(); return; }
-  if (clip.poll !== true) return;
+  if (clip.poll !== true || !clipSessionUp(Module)) return;   // no session up: the poll reads nothing
   let text = "", png = null;
   try {
     for (const item of await navigator.clipboard.read()) {
@@ -2304,6 +2404,19 @@ async function connect(againPassword = null, retrying = false) {
   const even = (v) => Math.max(2, Math.round(v * dpr / 2) * 2);
   const size = `${even(r.width)}x${even(r.height)}`, scale = Math.round(dpr * 100);
   checkSelection();
+  // Chrome's Local Network Access, before WebTransport to a private or loopback address (wt-shim.js):
+  // said now, so the visitor knows the browser's question is part of connecting
+  conn.lna = null;
+  try { conn.lna = await FreeRDPWebTransport.localAccess(HostsUI.current(), location.hostname, typeof WebTransport === "function" && window.isSecureContext !== false); }
+  catch (e) { log("[page] local network permission not readable: " + e.message); }
+  checkSelection();
+  if (conn.lna?.state === "prompt") {
+    const a = conn.lna.address, s = FreeRDPWebTransport.PROMPT_WAIT_MS / 1000;
+    status(`Chrome will ask to let this page reach ${a} on your local network: choose Allow. WebTransport waits for your answer (${s} s at most).`, "status.lnaPrompt", { address: a, s });
+    log(`[page] WebTransport to ${a} (${conn.lna.space} address): Chrome asks for "local network access" first; waiting up to ${s} s for the answer`);
+  } else if (conn.lna?.state === "denied") {
+    log(`[page] WebTransport to ${conn.lna.address}: Chrome's "local network access" is blocked for this page (the site's settings)`);
+  }
   HostsUI.use(againPassword, host => {
     if (host.direct && !window.directSocketsAvailable) throw new Error(t("status.needsDirect", "This saved host needs Direct TCP. Install and open the isolated app."));
     // No password: FreeRDP sends an empty one, a server that wants one hangs up after the TLS
@@ -2327,6 +2440,7 @@ async function connect(againPassword = null, retrying = false) {
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
     const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
+    if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
     conn.wtFailed = null; conn.wtFell = false;
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
@@ -2368,6 +2482,7 @@ async function connect(againPassword = null, retrying = false) {
     // callMain is one-shot. FreeRDP copies argv into its runtime settings; JS drops its copies.
     handedToWasm = true;
     try { writeHotkeys(); } catch (e) { log("[page] hotkeys not written, FreeRDP's defaults apply: " + e); }
+    try { certsKept(args); } catch (e) { log("[page] the trusted certificates not written: " + e); }
     try { Module.callMain(args); }
     catch (e) { if (e !== "unwind") log("[page] " + e); }
     finally { args.fill(""); sessionPassword = ""; HostsUI.lock(); }
@@ -2395,15 +2510,20 @@ const sockets = new Set();
 // the browser's own WebSocket, before any class of the page's: each connection builds on it
 const NativeWebSocket = window.WebSocket;
 // what wt-shim.js tells the page: never silent (the product owner's rule)
+// a WebTransport failure while Chrome blocks this page from the local network: that first
+const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
+  : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
 const wtHooks = {
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
+    why = lnaWhy(why);
     conn.wtFell = true;
     info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
     status(`WebTransport: ${why}; using WebSocket`, "status.wtFallback", { why });
     log(`[page] WebTransport: ${why}; using WebSocket`);
   },
   failed(why) {
+    why = lnaWhy(why);
     conn.wtFailed = why;
     info.transport = t("info.wtFailed", `WebTransport failed: ${why}`, { why });
     status(`WebTransport: ${why}`, "status.wtFailed", { why });
@@ -2469,7 +2589,7 @@ const retry = { count: 0, timer: 0, max: 8 };
 // (RDPGFX) only, so a session without them is judged by nothing but the clock: after this long
 // it was a session, and the normal end applies.
 const HUNG_UP = /ERRINFO_RPC_INITIATED_DISCONNECT/, HUNG_UP_MS = 60000;
-const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false };
+const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false, lna: null };
 // An https page may not open a plain ws:// socket (mixed content). Chrome, Edge and Firefox make
 // an exception for the loopback (127.0.0.1, localhost, [::1]), where the SSH tunnel puts the
 // gateway; Safari makes none, and every browser on iPhone and iPad is Safari underneath (WebKit).
@@ -2517,11 +2637,14 @@ function showEnd(text, canReconnect, local = null) {
   $("endText").textContent = text;
   $("endLocal").hidden = !local; if (local) $("endLocal").href = local;
   $("endReconnect").hidden = !canReconnect;
+  $("endTrust").hidden = true; certOffer = null;
   $("endReconnect").textContent = modularClient() && again.has(HostsUI.selected) ? t("tb.reconnect", "Reconnect") : t("end.reload", "Reload and connect");
   $("endBar").hidden = false;
 }
 function sessionEnded(unexpected, why = "") {
   dropOver();
+  try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
+  clearInterval(certTimer); certKeep = null;
   if (modularClient()) connectStarted = false;   // an older client runs once
   if (crash.userEnded) { endCapture(); return; }
   if (modularClient()) newClient();   // ready for Reconnect, while the bar says what happened
@@ -2554,6 +2677,15 @@ function sessionEnded(unexpected, why = "") {
       { option, reason: why }), false);
     return;
   }
+  // FreeRDP refused the server's certificate (certs.js), before any login: a changed one, or not the
+  // host's pinned one. The same certificate is refused the same way, so no retry; the bar says both
+  // fingerprints and offers the explicit choice (the product owner's design, 2026-12-07)
+  const cert = FreeRDPCerts.refusal(connLog);
+  if (cert) {
+    retry.count = 0; endCapture();
+    certRefused(cert);
+    return;
+  }
   const passwordRefused = connLog.some((l) => LOGON_FAILED.test(l));
   if (passwordRefused || conn.refused) {
     again.forget(); retry.count = 0; endCapture();
@@ -2572,6 +2704,32 @@ function sessionEnded(unexpected, why = "") {
   showEnd(unexpected ? t("end.lost", "Connection lost.") : why ? t("end.endedWhy", `The session ended: ${why.text}.`, { why: said(why) })
     : t("end.ended", "The session ended."), true);
 }
+// the certificate FreeRDP refused: trusted and presented fingerprints on the bar; "Trust the new
+// certificate" pins the presented one to this host (Advanced shows it) and connects again
+let certOffer = null;
+async function certRefused(cert) {
+  const h = HostsUI.current(), where = cert.name ? FreeRDPCerts.address(cert.name) : h.host;
+  const pin = FreeRDPCerts.pinHex(h.certPin);
+  let trusted = pin ? FreeRDPCerts.colons(pin) : "";
+  if (!trusted && cert.name) {
+    const pem = FreeRDPCerts.load(localStorage)[cert.name];
+    if (pem) try { trusted = await FreeRDPCerts.fingerprint(pem); } catch (e) { /* unreadable: "?" */ }
+  }
+  const presented = cert.presented ? FreeRDPCerts.colons(cert.presented) : "?";
+  log(`[page] the certificate of ${where} was refused: trusted SHA-256 ${trusted || "?"}, presented ${presented}`);
+  showEnd(t("end.certChanged", `Not logged in: the certificate of ${where} is not the one this browser trusts for it. Trusted: ${trusted || "?"}. Presented now: ${presented}. A machine between you and the server may be reading the connection, or the server has a new certificate: ask its administrator which one is right before you trust the new one.`,
+    { where, trusted: trusted || "?", presented }), false);
+  if (cert.presented) { certOffer = { hostId: HostsUI.selected, name: cert.name, pin: presented }; $("endTrust").hidden = false; }
+}
+$("endTrust").onclick = () => {
+  const o = certOffer;
+  if (!o || o.hostId !== HostsUI.selected) return;
+  if (!HostsUI.update({ certPin: o.pin })) return;
+  $("certPin").value = o.pin;
+  if (o.name) FreeRDPCerts.forget(localStorage, o.name);
+  log(`[page] trusted from now on for this host (pinned in Advanced): SHA-256 ${o.pin}`);
+  reconnect();
+};
 async function reconnect(automatic = false) {
   clearTimeout(retry.timer);
   if (!automatic) retry.count = 0;
@@ -2784,7 +2942,7 @@ function showMicTitle() {
 }
 function showFsButton() { $("tbFs").textContent = document.fullscreenElement || filling ? t("tb.window", "Window") : t("tb.fullscreen", "Full screen"); }
 globalThis.FreeRDPi18n?.onChange(() => {
-  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); showLogView();
+  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); portHint(); showLogView();
   updateSessionText(); showHotkeys(); updateRoute(); status(...statusLine);
 });
 
