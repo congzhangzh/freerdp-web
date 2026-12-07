@@ -50,3 +50,13 @@ test("the grab key: Alt + Shift + G with either Alt and either Shift, not AltGr,
   K.setHotkeys({...h, modifier:"off"});
   assert.equal(K.grabKey(K.getHotkeys(), {code:"KeyG", altKey:true, shiftKey:true}), false);
 });
+
+test("the full-screen key: Alt + Shift + Enter with either Alt and either Shift, off with the hotkeys", () => {
+  store.clear(); const h = K.getHotkeys();
+  for (const e of [{code:"Enter", altKey:true, shiftKey:true}, {code:"NumpadEnter", altKey:true, shiftKey:true}]) assert.equal(K.fullscreenKey(h, e), true);
+  for (const e of [{code:"Enter", altKey:true}, {code:"Enter", shiftKey:true}, {code:"Enter", altKey:true, shiftKey:true, ctrlKey:true},
+    {code:"Enter", altKey:true, shiftKey:true, metaKey:true}, {code:"KeyG", altKey:true, shiftKey:true}]) assert.equal(K.fullscreenKey(h, e), false);
+  assert.ok(K.shortcuts("freerdp").some(([k]) => k === "Alt + Shift + Enter"));
+  K.setHotkeys({...h, modifier:"off"});
+  assert.equal(K.fullscreenKey(K.getHotkeys(), {code:"Enter", altKey:true, shiftKey:true}), false);
+});

@@ -205,9 +205,16 @@ canvas { display:none; width:100%; height:calc(100vh - var(--hdr, 0px) - 24px); 
 body.session { background:#000; }
 body.session .shell { max-width:none; padding:8px 12px 0; }
 body.session .top, body.session .route, body.session form.connect, body.session #lastlog { display:none; }
+/* the tagline (since 20261022.4) and the saved hosts (since 2026-10-18) too: they stayed above the
+   remote desktop, so the canvas (the viewport's height) began ~200 px down and ran off the window's
+   bottom, with a scroll bar; leaving full screen showed them (2026-12-07) */
+body.session .tagline, body.session .hosts { display:none; }
 /* SDL (or the runtime) writes an inline 800 x 600 CSS size on the canvas; the page owns its size,
    in a window as in full screen, so the remote desktop fills the window (hence !important) */
-body.session canvas { display:block; width:100% !important; height:calc(100vh - var(--hdr, 0px) - 24px) !important; }
+body.session canvas { display:block; width:100% !important; height:calc(100vh - var(--hdr, 0px) - 24px) !important;
+  padding:0 !important; margin:0 !important; }
+/* (padding, margin: the runtime's own full screen letterboxes the canvas with inline padding, which
+   it never takes back in this page; app.js, the full-screen key) */
 body.fs .shell, body.session.fill .shell { padding:0; }
 /* Fill the window (app.js setFill): the page's own full screen, the remote desktop takes exactly the
    browser's visible area, inside an iPhone's safe areas (notch, home bar; viewport-fit=cover in
@@ -219,6 +226,9 @@ body.session.fill canvas { position:fixed; left:env(safe-area-inset-left, 0px); 
 body.session.fill { overflow:hidden; }
 /* full screen session: SDL sets inline sizes, hence !important */
 body.fs canvas { position:fixed; inset:0; width:100vw !important; height:100vh !important; }
+/* nothing scrolls in full screen: the form below the session (hidden or not) made the page ~100 px
+   taller than the screen, with a scroll bar over the remote desktop (freerdp-rel-g15's rig, 2026-12-07) */
+body.fs { overflow:hidden; }
 /* All screens (app.js, screens.js): the canvas spans every screen in use, from this window's
    screen; the windows on the other screens show the rest */
 body.session.multi canvas { position:fixed; inset:auto; left:var(--mleft); top:var(--mtop);

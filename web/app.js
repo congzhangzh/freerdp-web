@@ -736,6 +736,15 @@ async function enterFullscreen(screen) {   // screen: a ScreenDetailed, for All 
     await document.documentElement.requestFullscreen({ navigationUI: "hide", ...(screen && { screen }) });
   } catch (e) {
     log("[page] full screen refused: " + e.message);
+    // Not for All screens (its own way, below). Chrome on a Mac refused every request with "not
+    // granted" in some sessions (the Air, 2026-12-07: a visible, focused tab; cause unknown) and
+    // the button did nothing: fill the window instead, which the browser's own full screen makes
+    // the whole screen, and say so.
+    if (!screen) {
+      setFill(true);
+      screensSay(`The browser did not allow full screen (${e.message}). The remote desktop fills the window instead; the browser's own full screen makes it the whole screen.`,
+        "fs.refused", { why: e.message });
+    }
     return false;
   }
   document.body.classList.add("fs");
@@ -831,6 +840,21 @@ function onFullscreenChange() {
   // The browser fires "resize" before or after "fullscreenchange" (macOS: after), so measure
   // again once the new layout is in place; SDL's handler reads the current sizes, not the event.
   requestAnimationFrame(() => { placeToolbar(); window.dispatchEvent(new Event("resize")); });
+  if (document.body.classList.contains("session")) fullscreenWatch(!!document.fullscreenElement);
+}
+// His Air (Chrome, 2026-12-07): the page turned white in full screen, not reproduced here. So the
+// log says, 5 s after each full-screen change of a session, what the page shows: the window, the
+// canvas's pixels and where it is drawn, and the pictures decoded since; Log and the debug info
+// then hold the evidence of the next one.
+function fullscreenWatch(on) {
+  const pictures = () => { try { return clientStats()?.RDPGFX_FRAMES_DECODED ?? null; } catch (e) { return null; } };
+  const before = pictures();
+  setTimeout(() => {
+    const c = $("canvas"), r = c.getBoundingClientRect(), now = pictures();
+    log(`[page] 5 s after ${on ? "entering" : "leaving"} full screen: window ${innerWidth}x${innerHeight} at ${devicePixelRatio}x, canvas ${c.width}x${c.height} ` +
+      `drawn ${Math.round(r.width)}x${Math.round(r.height)} at ${Math.round(r.x)},${Math.round(r.y)}` +
+      (now === null || before === null ? "" : `, ${now - before} pictures since`) + (scrollY ? `, page scrolled ${Math.round(scrollY)} px` : ""));
+  }, 5000);
 }
 // Ctrl + Alt releases a capture (below): both down, nothing else pressed meanwhile. Registered
 // before the other key listeners, which stop some keys (Ctrl + Alt + End), so it sees every key.
@@ -857,10 +881,15 @@ window.addEventListener("mouseup", (e) => { if (!synthetic) cap.buttons.delete(e
 window.addEventListener("blur", () => { cap.buttons.clear(); }, true);
 // FreeRDP's own hotkeys stay active (by default Right Alt + Right Shift + Enter full screen,
 // + D disconnect, + G grab; keyboard.js). Browsers only allow full screen *during* a key or click
-// event, but FreeRDP handles the hotkey later in its main loop, so Emscripten would defer SDL's
-// request to the user's next input. The page therefore performs the browser part of FreeRDP's
-// full screen hotkey in the key event itself, without swallowing the key (SDL still sees it);
-// SDL's late request is then ignored. The session keeps the hotkeys it started with.
+// event, but FreeRDP handles the hotkey later in its main loop. The page therefore does full
+// screen itself, in the key event, and takes the key: SDL never sees it. Until 20261207 SDL saw it
+// too, and its own full screen in the browser went through the runtime (Emscripten's
+// JSEvents_requestFullscreen), which restyles the canvas for the whole screen (CSS size, padding,
+// a backing store of the screen's pixels) BEFORE the page's canvas request (which does nothing,
+// above), and undoes it only on a "fullscreenchange" the page keeps from it; SDL then took its
+// window for full screen and ignored resizes. On a Mac (Chrome 158, the Air) the picture then
+// covered part of the canvas until the page was reloaded. The session keeps the hotkeys it
+// started with.
 let sessionHotkeys = FreeRDPKeyboard.getHotkeys();
 const hotkeyHeld = new Set();
 window.addEventListener("keyup", (e) => { hotkeyHeld.delete(e.code); }, true);
@@ -878,12 +907,19 @@ window.addEventListener("keydown", (e) => {
     if (!e.repeat) { if (grab.on) release("Alt + Shift + G", e.code); else capture(); }
     return;
   }
-  if (e.repeat) return;
+  // the full-screen key, Alt + Shift + Enter with either Alt and either Shift (keyboard.js
+  // fullscreenKey), and FreeRDP's full-screen hotkey as the Keyboard page sets it: full screen on
+  // or off, nothing else (his rule, 2026-12-04); the page takes the key (above), its keyup too
   const act = FreeRDPKeyboard.hotkey(sessionHotkeys, e, hotkeyHeld);
-  if (act === "fullscreen") toggleFullscreen();
+  if (FreeRDPKeyboard.fullscreenKey(sessionHotkeys, e) || act === "fullscreen") {
+    e.preventDefault(); e.stopImmediatePropagation(); takenKeys.add(e.code);
+    if (!e.repeat) toggleFullscreen();
+    return;
+  }
+  if (e.repeat) return;
   // FreeRDP's grab hotkey as the Keyboard page sets it (its modifiers + its key), for those who
   // chose another key: the same grab; FreeRDP itself takes the key
-  else if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
+  if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
 }, true);
 // the client's sdl-freerdp.json, in the runtime's in-memory file system (MEMFS), before main()
 function writeHotkeys() {

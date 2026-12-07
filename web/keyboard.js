@@ -72,6 +72,13 @@
   // sees its G. AltGr (Ctrl + right Alt on Windows) is not Alt here.
   const GRAB_KEY = "Alt + Shift + G";
   const grabKey = (h, e) => !!MODIFIERS[h.modifier].codes && e.code === "KeyG" && !!e.altKey && !!e.shiftKey && !e.ctrlKey && !e.metaKey;
+  // The full-screen key, the same way: Alt + Shift + Enter with either Alt and either Shift (Option
+  // on a Mac), full screen on or off and nothing else (his rule, 2026-12-04). The page takes it,
+  // so SDL never sees it: SDL's own full screen in the browser restyled the canvas for the whole
+  // screen and could not undo it (app.js, the full-screen key).
+  const FULLSCREEN_KEY = "Alt + Shift + Enter";
+  const fullscreenKey = (h, e) => !!MODIFIERS[h.modifier].codes && (e.code === "Enter" || e.code === "NumpadEnter") &&
+    !!e.altKey && !!e.shiftKey && !e.ctrlKey && !e.metaKey;
   const named = (v) => t(v.i18n, v.name);
   const hotkeyText = (h, a) => MODIFIERS[h.modifier].codes
     ? named(MODIFIERS[h.modifier]).replace(/ \(.*\)$|（.*）$/, "") + " + " + KEYS[h.keys[a]][0] : t("kb.off", "off");
@@ -88,7 +95,7 @@
   };
   // the shortcuts of a profile: FreeRDP's hotkeys as set, and the profile's own
   function shortcuts(p, h = getHotkeys()) {
-    const own = MODIFIERS[h.modifier].codes ? [[GRAB_KEY, named(ACTIONS.grab)],
+    const own = MODIFIERS[h.modifier].codes ? [[FULLSCREEN_KEY, named(ACTIONS.fullscreen)], [GRAB_KEY, named(ACTIONS.grab)],
       ["Ctrl + Alt", t("kb.releaseTap", "Let the mouse and keyboard go (pressed and released with no other key; Ctrl + Option on a Mac)")],
       ...Object.keys(ACTIONS).map((a) => [hotkeyText(h, a), named(ACTIONS[a])])] : [];
     return [...(PROFILES[valid(p)].keys || []).map(([keys, what]) => [keys, named(what)]), ...own];
@@ -102,7 +109,7 @@
     return null;
   }
   const api = { KEY, HOTKEYS_KEY, PROFILES, MODIFIERS, ACTIONS, KEYS, DEFAULT_HOTKEYS, get, set,
-    getHotkeys, setHotkeys, cleanHotkeys, sdlPrefs, hotkey, hotkeyText, shortcuts, action, GRAB_KEY, grabKey };
+    getHotkeys, setHotkeys, cleanHotkeys, sdlPrefs, hotkey, hotkeyText, shortcuts, action, GRAB_KEY, grabKey, FULLSCREEN_KEY, fullscreenKey };
   root.FreeRDPKeyboard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 
