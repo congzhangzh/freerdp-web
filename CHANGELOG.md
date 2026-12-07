@@ -15,6 +15,39 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261207.1
+
+- Security: the page checks the RDP server's certificate. Until now it accepted any certificate
+  (`/cert:ignore`), so behind a WebSocket gateway a machine between the gateway and the server could
+  read the session and the login. A server's certificate is now trusted the first time this browser
+  connects to that address, and a later change is refused before any login (`/cert:tofu,deny`). The
+  bar then shows the trusted and the presented SHA-256 and offers "Trust the new certificate", which
+  pins the presented certificate to the host. Advanced takes a pin (the RDP certificate's SHA-256), and
+  then only that certificate is accepted. No exception for 127.0.0.1. The page keeps FreeRDP's
+  certificate store in this browser (certs.js). Proof: a TLS-intercepting proxy read the test
+  password through the old page and got nothing through the new one.
+- The server's ready link: `index.html#wt=<host:port>&hashes=<sha256,…>&pin=<sha256>[&gateway=…][&user=…]`
+  sets a host up in one click: its WebTransport address and hashes, and its certificate pin. It is in
+  the fragment, which never reaches a server, and the page takes it off the URL once read. A link
+  never replaces a host's pin.
+- WebTransport to a private or loopback address from a more public page: the status says Chrome will
+  ask about the local network (Local Network Access) and to choose Allow, and WebTransport waits up
+  to 60 s for the answer instead of falling back after 3 s. If it is blocked, the reason says where to
+  allow it.
+- Gateway field: typing an RDP server's own port (3389 or 3388) shows a hint: that is not a gateway;
+  use websockify's port, or the WebTransport address in Advanced.
+- Clipboard: the page offers the local clipboard to FreeRDP only while a session is up in that
+  client. After a failed connect or a drop, the next client's code is loaded before its WebAssembly,
+  and the offer threw "_emscripten_stack_get_current is not a function". A client of another build
+  without the clipboard export is said once. `stamp-version.sh` gives every page script, ui.css and
+  (through engine.js) the client one `?v=<version>`, so one release loads as one set.
+- Full screen: Alt + Shift + Enter (either Alt or Shift; Option on a Mac) and FreeRDP's full-screen
+  hotkey are the page's. Before, SDL took them and styled the canvas as the whole screen inside the
+  window, for good: a picture larger than the window, part of it off-screen. In a session the tagline
+  and the hosts list are hidden (they pushed the canvas about 200 px down), the canvas has no
+  letterbox padding, and nothing scrolls in full screen. When the browser refuses full screen, the
+  remote desktop fills the window and the page says so.
+
 ## 20261205.1
 
 - Grab, as the SDL client (Boss Cong's decision of 2026-12-04): a session starts with nothing grabbed,

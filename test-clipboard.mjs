@@ -9,12 +9,14 @@
 //
 // Needs Playwright (PLAYWRIGHT=<its package dir> when it is not installed here) with its Firefox,
 // and Chrome (CHROME=<binary>; else /usr/bin/google-chrome, else Playwright's own Chromium). No
-// server: the page is put in its session state by hand (the body's "session" class, focus), which
-// is all the clipboard code looks at; the client is not started.
+// server: the page is put in its session state by hand (the body's "session" class, focus, and since
+// 20261207.1 a session running in a ready runtime: runtimeReady, crash.running, the client's
+// clipboard export), which is all the clipboard code looks at; no session is started.
 // Checks, in each browser:
 //  - Firefox: no read at all in 5 s, and a paste (Ctrl + V pressed on the canvas, the text put on
 //    the clipboard first) offers its text to the client before the client sees the V.
-//  - Chrome with clipboard-read granted: it still reads on its own (today's behaviour).
+//  - Chrome with clipboard-read granted: it still reads on its own (today's behaviour), and stops
+//    once the session ends (20261207.1: no read, no ccall, without a session up).
 //  - Firefox: full screen in and out (not the clipboard's, but this test has the Firefox).
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -45,6 +47,8 @@ const fakeSession = () => {
   document.body.classList.add("session");
   window.Module ??= {};
   Module.ccall = (fn, ret, types, args) => { if (fn === "freerdp_web_clipboard_offer") window.__clip.events.push("offer:" + args[0]); return 1; };
+  Module._freerdp_web_clipboard_offer = () => 1;   // the export the page checks for before it offers
+  runtimeReady = true; runtimeFailed = false; crash.running = true; crash.userEnded = false;   // a session up (app.js clipSessionUp)
   for (const t of ["keydown", "keyup"]) document.getElementById("canvas").addEventListener(t, (e) => window.__clip.events.push(`${t}:${e.code}`));
   const c = document.getElementById("canvas"); c.tabIndex = 0; c.focus();
   return document.hasFocus();
@@ -103,6 +107,8 @@ await run("Chrome", chromium, { executablePath: process.env.CHROME || (existsSyn
   await sleep(5000);
   const reads = await page.evaluate(() => window.__clip.reads);
   check("Chrome with the permission: it still reads on its own", reads.length >= 2, `${reads.length} reads in 5 s`);
+  const after = await page.evaluate(async () => { crash.running = false; const n = window.__clip.reads.length; await new Promise((r) => setTimeout(r, 4000)); return window.__clip.reads.length - n; });
+  check("Chrome with the permission: no read once the session has ended", after === 0, `${after} reads in 4 s`);
 });
 
 server.kill();
