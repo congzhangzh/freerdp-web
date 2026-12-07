@@ -343,8 +343,17 @@
     // /smart-sizing ("mutually exclusive"), the one way to fit a server that keeps its size (a shadow
     // server) into a smaller window, and a user's own [/+-]dynamic-resolution says what they want
     const ownResize = !extra.some(a => /^[/+-](smart-sizing|dynamic-resolution)(?::|$)/i.test(a));
+    // The server's certificate (certs.js): trusted on first use per server address, a changed one
+    // refused by FreeRDP (/cert:tofu,deny; the page keeps FreeRDP's store and says what changed), or
+    // only the host's pinned SHA-256 (/cert:deny,fingerprint:sha256:…). No exception for 127.0.0.1.
+    // Until 20261207: /cert:ignore on every path. A /cert: option in Extra is the user's own choice
+    // and replaces the page's.
+    const Certs = root.FreeRDPCerts || require("./certs.js");
+    const pin = Certs.pinHex(host.certPin);
+    if (pin === null) throw new Error("The server certificate's SHA-256 (Advanced) must be 64 hexadecimal digits.");
+    const cert = extra.some(a => /^\/cert:/i.test(a)) ? [] : [Certs.certArg(pin)];
     const args = ["/v:" + value.host, "/u:" + value.username, "/p:" + value.password,
-      "/cert:ignore", "/size:" + size, ...(ownResize ? ["/dynamic-resolution"] : []), ...extra];
+      ...cert, "/size:" + size, ...(ownResize ? ["/dynamic-resolution"] : []), ...extra];
     if (!args.some(a => /^[/+-](sound|audio-mode)/.test(a))) args.push("/sound");
     // a dropped network: FreeRDP reconnects by itself with the session's own credentials (every
     // 5 s, 20 times by default), and the server gives back the same desktop; -auto-reconnect: off

@@ -103,6 +103,16 @@ test("selected host builds exact WASM argv including its password; extra options
     assert.throws(()=>connectionArgs({...host(),extra},"800x600"));
   assert.throws(()=>vault.use(a,async()=>{}),/synchronous/);
 });
+test("the server's certificate: trusted on first use and a change refused (/cert:tofu,deny), or the pin only; never /cert:ignore by the page", () => {
+  const cert=(extra="",more={})=>connectionArgs({...host(),extra,...more},"800x600").filter(a=>/^\/cert:/.test(a));
+  assert.deepEqual(cert(), ["/cert:tofu,deny"]);
+  assert.deepEqual(cert("/cert:ignore"), ["/cert:ignore"]);   // the user's own choice in Extra
+  assert.deepEqual(cert("/cert:fingerprint:sha256:aa:bb"), ["/cert:fingerprint:sha256:aa:bb"]);
+  assert.deepEqual(cert("",{host:"127.0.0.1:3390"}), ["/cert:tofu,deny"]);   // no 127.0.0.1 exception
+  const pin="07:39:F4:88:c9:2d:74:2c:b0:a0:36:0b:5d:32:e7:b2:ea:24:c4:20:41:4a:da:fc:de:8d:79:e9:96:f9:c4:c9";
+  assert.deepEqual(cert("",{certPin:pin}), ["/cert:deny,fingerprint:sha256:0739f488c92d742cb0a0360b5d32e7b2ea24c420414adafcde8d79e996f9c4c9"]);
+  assert.throws(()=>cert("",{certPin:"07:39:f4"}), /64 hexadecimal/);
+});
 test("Extra options win over the page's /dynamic-resolution: /smart-sizing (FreeRDP refuses both) or the user's own", () => {
   const resize=(extra="")=>connectionArgs({...host(),extra},"800x600").filter(a=>/^[/+-](dynamic-resolution|smart-sizing)/.test(a));
   assert.deepEqual(resize(),["/dynamic-resolution"]);

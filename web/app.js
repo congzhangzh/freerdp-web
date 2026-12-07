@@ -222,6 +222,7 @@ function showHost(h) {
   $("transport").value = h.transport || "auto";
   $("wtAddress").value = h.wtAddress || "";
   $("wtHashes").value = h.wtHashes || "";
+  $("certPin").value = h.certPin || "";
   $("fs").checked = h.fullscreen;
   showSession(h.session);
   updateRoute();
@@ -231,9 +232,10 @@ function storeFields() {
   const direct = $("direct").checked;
   return HostsUI.update({ name: $("hostName").value.trim() || "Host", [direct ? "directHost" : "host"]: $("host").value.trim(),
     direct, user: $("user").value, extra: $("extra").value, fullscreen: $("fs").checked, session: readSession(),
-    transport: $("transport").value, wtAddress: $("wtAddress").value.trim(), wtHashes: $("wtHashes").value.trim() });
+    transport: $("transport").value, wtAddress: $("wtAddress").value.trim(), wtHashes: $("wtHashes").value.trim(),
+    certPin: $("certPin").value.trim() });
 }
-for (const id of ["hostName", "host", "user", "extra", "wtAddress", "wtHashes"]) $(id).addEventListener("input", storeFields);
+for (const id of ["hostName", "host", "user", "extra", "wtAddress", "wtHashes", "certPin"]) $(id).addEventListener("input", storeFields);
 for (const id of ["transport", "wtAddress", "wtHashes"]) $(id).addEventListener("change", () => { storeFields(); updateSummary(); });
 $("fs").addEventListener("change", storeFields);
 HostsUI.onSelect((h, vaultOnly) => { if (vaultOnly) updateSummary(); else { again.forget(); showHost(h); } });
@@ -921,6 +923,28 @@ window.addEventListener("keydown", (e) => {
   // chose another key: the same grab; FreeRDP itself takes the key
   if (act === "grab") { if (grab.on) release("the grab hotkey", e.code); else capture(); }
 }, true);
+// The servers' certificates this browser trusts (certs.js): put into the client's store before
+// main(), and what FreeRDP trusts during the session (a first use) kept, every 2 s while this
+// client runs and once more when the session ends.
+let certTimer = 0, certKeep = null;
+function certsKept(args) {
+  const fs = Module.FS;
+  // a pinned server (/cert:deny,fingerprint:…) gets no kept certificate: only its pin counts
+  const pinned = args.some((a) => /^\/cert:deny,fingerprint:/.test(a));
+  const server = args.find((a) => a.startsWith("/v:"))?.slice(3) ?? "";
+  const n = FreeRDPCerts.put(fs, localStorage, pinned ? FreeRDPCerts.fileFor(server) : null);
+  if (n) log(`[page] trusted server certificates: ${n}`);
+  clearInterval(certTimer);
+  certKeep = () => {
+    for (const [name, pem] of FreeRDPCerts.take(fs, localStorage))
+      FreeRDPCerts.fingerprint(pem).then((fp) => log(`[page] the certificate of ${FreeRDPCerts.address(name)} is trusted from now on in this browser: SHA-256 ${fp}`),
+        () => log(`[page] the certificate of ${FreeRDPCerts.address(name)} is trusted from now on in this browser`));
+  };
+  certTimer = setInterval(() => {
+    if (Module.FS !== fs) { clearInterval(certTimer); return; }   // another client since
+    certKeep();
+  }, 2000);
+}
 // the client's sdl-freerdp.json, in the runtime's in-memory file system (MEMFS), before main()
 function writeHotkeys() {
   sessionHotkeys = FreeRDPKeyboard.getHotkeys();
@@ -2404,6 +2428,7 @@ async function connect(againPassword = null, retrying = false) {
     // callMain is one-shot. FreeRDP copies argv into its runtime settings; JS drops its copies.
     handedToWasm = true;
     try { writeHotkeys(); } catch (e) { log("[page] hotkeys not written, FreeRDP's defaults apply: " + e); }
+    try { certsKept(args); } catch (e) { log("[page] the trusted certificates not written: " + e); }
     try { Module.callMain(args); }
     catch (e) { if (e !== "unwind") log("[page] " + e); }
     finally { args.fill(""); sessionPassword = ""; HostsUI.lock(); }
@@ -2553,11 +2578,14 @@ function showEnd(text, canReconnect, local = null) {
   $("endText").textContent = text;
   $("endLocal").hidden = !local; if (local) $("endLocal").href = local;
   $("endReconnect").hidden = !canReconnect;
+  $("endTrust").hidden = true; certOffer = null;
   $("endReconnect").textContent = modularClient() && again.has(HostsUI.selected) ? t("tb.reconnect", "Reconnect") : t("end.reload", "Reload and connect");
   $("endBar").hidden = false;
 }
 function sessionEnded(unexpected, why = "") {
   dropOver();
+  try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
+  clearInterval(certTimer); certKeep = null;
   if (modularClient()) connectStarted = false;   // an older client runs once
   if (crash.userEnded) { endCapture(); return; }
   if (modularClient()) newClient();   // ready for Reconnect, while the bar says what happened
@@ -2590,6 +2618,15 @@ function sessionEnded(unexpected, why = "") {
       { option, reason: why }), false);
     return;
   }
+  // FreeRDP refused the server's certificate (certs.js), before any login: a changed one, or not the
+  // host's pinned one. The same certificate is refused the same way, so no retry; the bar says both
+  // fingerprints and offers the explicit choice (the product owner's design, 2026-12-07)
+  const cert = FreeRDPCerts.refusal(connLog);
+  if (cert) {
+    retry.count = 0; endCapture();
+    certRefused(cert);
+    return;
+  }
   const passwordRefused = connLog.some((l) => LOGON_FAILED.test(l));
   if (passwordRefused || conn.refused) {
     again.forget(); retry.count = 0; endCapture();
@@ -2608,6 +2645,32 @@ function sessionEnded(unexpected, why = "") {
   showEnd(unexpected ? t("end.lost", "Connection lost.") : why ? t("end.endedWhy", `The session ended: ${why.text}.`, { why: said(why) })
     : t("end.ended", "The session ended."), true);
 }
+// the certificate FreeRDP refused: trusted and presented fingerprints on the bar; "Trust the new
+// certificate" pins the presented one to this host (Advanced shows it) and connects again
+let certOffer = null;
+async function certRefused(cert) {
+  const h = HostsUI.current(), where = cert.name ? FreeRDPCerts.address(cert.name) : h.host;
+  const pin = FreeRDPCerts.pinHex(h.certPin);
+  let trusted = pin ? FreeRDPCerts.colons(pin) : "";
+  if (!trusted && cert.name) {
+    const pem = FreeRDPCerts.load(localStorage)[cert.name];
+    if (pem) try { trusted = await FreeRDPCerts.fingerprint(pem); } catch (e) { /* unreadable: "?" */ }
+  }
+  const presented = cert.presented ? FreeRDPCerts.colons(cert.presented) : "?";
+  log(`[page] the certificate of ${where} was refused: trusted SHA-256 ${trusted || "?"}, presented ${presented}`);
+  showEnd(t("end.certChanged", `Not logged in: the certificate of ${where} is not the one this browser trusts for it. Trusted: ${trusted || "?"}. Presented now: ${presented}. A machine between you and the server may be reading the connection, or the server has a new certificate: ask its administrator which one is right before you trust the new one.`,
+    { where, trusted: trusted || "?", presented }), false);
+  if (cert.presented) { certOffer = { hostId: HostsUI.selected, name: cert.name, pin: presented }; $("endTrust").hidden = false; }
+}
+$("endTrust").onclick = () => {
+  const o = certOffer;
+  if (!o || o.hostId !== HostsUI.selected) return;
+  if (!HostsUI.update({ certPin: o.pin })) return;
+  $("certPin").value = o.pin;
+  if (o.name) FreeRDPCerts.forget(localStorage, o.name);
+  log(`[page] trusted from now on for this host (pinned in Advanced): SHA-256 ${o.pin}`);
+  reconnect();
+};
 async function reconnect(automatic = false) {
   clearTimeout(retry.timer);
   if (!automatic) retry.count = 0;

@@ -344,5 +344,9 @@ Not verified yet:
 - The mstsc Ctrl + Alt + End → Ctrl + Alt + Delete path against a real server.
 - Browser password saving across browsers and password-manager extensions.
 
-The client still connects with `/cert:ignore`; the Safety page explains what SSH does and
-does not cover. Checking the RDP server's certificate is future work.
+Until 20261207 the client connected with `/cert:ignore`. Since then the page passes `/cert:tofu,deny`:
+FreeRDP trusts a server's certificate the first time it meets that address and refuses a changed one
+before any login; the page keeps FreeRDP's certificate store in localStorage (`web/certs.js`) and, on a
+refusal, shows the trusted and the presented SHA-256 with an explicit "Trust the new certificate",
+which pins the presented one to the host (Advanced). A pinned host connects with
+`/cert:deny,fingerprint:sha256:<pin>` and gets no kept certificate. No exception for 127.0.0.1.

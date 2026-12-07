@@ -233,6 +233,9 @@
         <input id="wtAddress" placeholder="rdp-server:3389" spellcheck="false" autocomplete="off"></label>
       <label><span data-i18n="adv.wtHashes">Certificate SHA-256 (from the server's log; several: comma separated)</span>
         <input id="wtHashes" placeholder="3f1a…" spellcheck="false" autocomplete="off"></label>
+      <label><span data-i18n="adv.certPin">RDP server certificate SHA-256 (optional: then only this certificate is accepted)</span>
+        <input id="certPin" placeholder="07:39:f4…" spellcheck="false" autocomplete="off"></label>
+      <p class="hint" data-i18n="adv.certHint">Without it, this browser trusts the server's certificate the first time it connects, and refuses to log in if it changes later.</p>
       <p class="hint" data-i18n="adv.wtHint">WebTransport reaches the RDP server's UDP port straight from this browser, no gateway (FreeRDP's shadow server with /quic and /quic-web naming this page). Automatic falls back to the gateway when it fails, and says why.</p>
     </fieldset>
     <fieldset>
@@ -330,7 +333,7 @@
 </div>
 <div id="endBar" role="alert" hidden>
   <span id="endText"></span>
-  <span class="row"><a id="endLocal" class="button small primary" hidden data-i18n="end.openLocal">Open it from the gateway</a><button id="endReconnect" class="small primary">Reconnect</button><button id="endClose" class="small" data-i18n="end.close">Close</button></span>
+  <span class="row"><a id="endLocal" class="button small primary" hidden data-i18n="end.openLocal">Open it from the gateway</a><button id="endTrust" class="small" hidden data-i18n="end.certTrust">Trust the new certificate</button><button id="endReconnect" class="small primary">Reconnect</button><button id="endClose" class="small" data-i18n="end.close">Close</button></span>
 </div>
 <input id="filesPick" type="file" multiple hidden>
 <div id="filesDrop" hidden><span data-i18n="files.drop">Drop to copy to the session</span></div>
@@ -352,6 +355,7 @@
 <script src="tcp-shim.js"></script>
 <script src="wt-shim.js"></script>
 <script src="vault.js"></script>
+<script src="certs.js"></script>
 <script src="options.js"></script>
 <script src="keyboard.js"></script>
 <script src="screens.js"></script>
