@@ -1302,25 +1302,46 @@ async function clipboardMode() {
   log(`[page] clipboard: ${clip.poll ? "read on focus and every 1.5 s" : "read on paste (Ctrl or Cmd + V)"}`);
 }
 clipboardMode();
+// Into the runtime only while a session is up in it. The page starts the next client as soon as a
+// session ends or a connect fails (newClient), while the end bar still shows: that runtime's
+// JavaScript is there before its WebAssembly, and a ccall then threw "_emscripten_stack_get_current
+// is not a function" (his console, 2026-12-07, offerLocal <- syncClipboard). A runtime from another
+// build than this page (a stale cached sdl-freerdp.js or app.js) may lack the export: said once,
+// then the local clipboard stays here; Copy from the session still works.
+const clipSessionUp = (m) => m === Module && runtimeReady && !runtimeFailed && crash.running && !crash.userEnded;
+function clipBridge(m) {
+  if (typeof m._freerdp_web_clipboard_offer === "function" && typeof m.ccall === "function") return true;
+  if (!clip.noBridge) { clip.noBridge = true; log("[page] clipboard: this client has no clipboard bridge (its sdl-freerdp.js is from another build than this page; reload the page); the local clipboard is not offered to the session"); }
+  return false;
+}
 // the local clipboard's text and image to the session, unless it is what was last offered (or
-// written out by the session itself)
+// written out by the session itself). Not offered (no session up yet, or the clipboard channel not
+// open yet): the next poll offers it again, while a session is up.
 async function offerLocal(text, png) {
   if (!text && !png) return;
+  const m = Module;
+  if (!clipSessionUp(m) || !clipBridge(m)) return;
   const sig = await signature(text, png);
   if (sig === clip.lastSig) return;
-  let ptr = 0, len = 0;
+  let dib = null;
   if (png) {
-    try { const dib = await blobToDib(png); len = dib.length; ptr = Module._malloc(len); (Module.HEAPU8 ?? globalThis.HEAPU8).set(dib, ptr); }
+    try { dib = await blobToDib(png); }
     catch (e) { log("[page] clipboard image not decodable: " + e.message); }
   }
-  const ok = Module.ccall("freerdp_web_clipboard_offer", "number", ["string", "number", "number"], [text || null, ptr, len]);
-  if (ptr) Module._free(ptr);
+  if (!clipSessionUp(m)) return;   // it ended while the image was converted
+  let ptr = 0, ok = 0;
+  try {
+    if (dib) { ptr = m._malloc(dib.length); (m.HEAPU8 ?? globalThis.HEAPU8).set(dib, ptr); }
+    ok = m.ccall("freerdp_web_clipboard_offer", "number", ["string", "number", "number"], [text || null, ptr, dib ? dib.length : 0]);
+  } catch (e) {
+    if (!clip.offerFailed) { clip.offerFailed = true; log("[page] clipboard: the offer to the session failed: " + e.message); }
+  } finally { if (ptr) try { m._free(ptr); } catch (e) { /* the runtime is gone */ } }
   if (ok) clip.lastSig = sig;
 }
 async function syncClipboard() {
   if (!clipboardOn || !document.body.classList.contains("session") || !document.hasFocus()) return;
   if (clip.pending) { clip.out = clip.pending; clip.pending = null; await writeOut(); return; }
-  if (clip.poll !== true) return;
+  if (clip.poll !== true || !clipSessionUp(Module)) return;   // no session up: the poll reads nothing
   let text = "", png = null;
   try {
     for (const item of await navigator.clipboard.read()) {
