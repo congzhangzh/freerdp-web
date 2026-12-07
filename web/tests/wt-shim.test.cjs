@@ -321,3 +321,24 @@ test("learn: through a loopback gateway with no server-named address, no WebTran
   // a gateway that is not loopback is unchanged
   assert.strictEqual(W.learn({ transport: "auto" }, `port=3388 host=- sha256=${A}`, "127.example").patch.wtAddress, "127.example:3388");
 });
+
+test("address spaces as Chrome ranks them for Local Network Access", () => {
+  for (const h of ["127.0.0.1", "localhost", "[::1]", "a.localhost"]) assert.strictEqual(W.addressSpace(h), "loopback", h);
+  for (const h of ["10.1.2.3", "192.168.1.20", "172.16.0.1", "172.31.9.9", "169.254.1.1", "[fd00::2]", "fe80::1", "nas.local"])
+    assert.strictEqual(W.addressSpace(h), "local", h);
+  for (const h of ["172.32.0.1", "8.8.8.8", "example.github.io", "100.64.0.1", "[2001:db8::1]"]) assert.strictEqual(W.addressSpace(h), "public", h);
+});
+test("localAccess: asked only from a more public page; its state read; a long wait while Chrome asks", async () => {
+  const perms = (states) => ({ query: async ({ name }) => { if (!(name in states)) throw new TypeError("no such permission"); return { state: states[name] }; } });
+  const local = host({ wtAddress: "10.0.0.5:3388" });
+  const p = await W.localAccess(local, "example.github.io", true, perms({ "local-network": "prompt" }));
+  assert.deepStrictEqual(p, { space: "local", address: "10.0.0.5", state: "prompt", waitMs: W.PROMPT_WAIT_MS });
+  assert.strictEqual((await W.localAccess(local, "example.github.io", true, perms({ "local-network-access": "denied" }))).state, "denied");   // the older name
+  assert.strictEqual((await W.localAccess(local, "example.github.io", true, perms({ "local-network": "granted" }))).waitMs, null);
+  assert.strictEqual(await W.localAccess(local, "10.0.0.9", true, perms({ "local-network": "prompt" })), null);   // a local page: same space
+  assert.strictEqual(await W.localAccess(local, "example.github.io", true, perms({})), null);   // a browser without it
+  assert.strictEqual(await W.localAccess(host(), "example.github.io", true, perms({ "local-network": "prompt" })), null);   // a public server
+  assert.strictEqual(await W.localAccess(host({ transport: "websocket" }), "example.github.io", true, perms({ "local-network": "prompt" })), null);
+  const loop = await W.localAccess(host({ wtAddress: "127.0.0.1:3388" }), "10.0.0.9", true, perms({ "loopback-network": "prompt" }));
+  assert.strictEqual(loop.space, "loopback");   // a local page to this machine asks too
+});

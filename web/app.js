@@ -2396,6 +2396,19 @@ async function connect(againPassword = null, retrying = false) {
   const even = (v) => Math.max(2, Math.round(v * dpr / 2) * 2);
   const size = `${even(r.width)}x${even(r.height)}`, scale = Math.round(dpr * 100);
   checkSelection();
+  // Chrome's Local Network Access, before WebTransport to a private or loopback address (wt-shim.js):
+  // said now, so the visitor knows the browser's question is part of connecting
+  conn.lna = null;
+  try { conn.lna = await FreeRDPWebTransport.localAccess(HostsUI.current(), location.hostname, typeof WebTransport === "function" && window.isSecureContext !== false); }
+  catch (e) { log("[page] local network permission not readable: " + e.message); }
+  checkSelection();
+  if (conn.lna?.state === "prompt") {
+    const a = conn.lna.address, s = FreeRDPWebTransport.PROMPT_WAIT_MS / 1000;
+    status(`Chrome will ask to let this page reach ${a} on your local network: choose Allow. WebTransport waits for your answer (${s} s at most).`, "status.lnaPrompt", { address: a, s });
+    log(`[page] WebTransport to ${a} (${conn.lna.space} address): Chrome asks for "local network access" first; waiting up to ${s} s for the answer`);
+  } else if (conn.lna?.state === "denied") {
+    log(`[page] WebTransport to ${conn.lna.address}: Chrome's "local network access" is blocked for this page (the site's settings)`);
+  }
   HostsUI.use(againPassword, host => {
     if (host.direct && !window.directSocketsAvailable) throw new Error(t("status.needsDirect", "This saved host needs Direct TCP. Install and open the isolated app."));
     // No password: FreeRDP sends an empty one, a server that wants one hangs up after the TLS
@@ -2419,6 +2432,7 @@ async function connect(againPassword = null, retrying = false) {
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
     const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
+    if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
     conn.wtFailed = null; conn.wtFell = false;
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
@@ -2488,15 +2502,20 @@ const sockets = new Set();
 // the browser's own WebSocket, before any class of the page's: each connection builds on it
 const NativeWebSocket = window.WebSocket;
 // what wt-shim.js tells the page: never silent (the product owner's rule)
+// a WebTransport failure while Chrome blocks this page from the local network: that first
+const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
+  : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
 const wtHooks = {
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
+    why = lnaWhy(why);
     conn.wtFell = true;
     info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
     status(`WebTransport: ${why}; using WebSocket`, "status.wtFallback", { why });
     log(`[page] WebTransport: ${why}; using WebSocket`);
   },
   failed(why) {
+    why = lnaWhy(why);
     conn.wtFailed = why;
     info.transport = t("info.wtFailed", `WebTransport failed: ${why}`, { why });
     status(`WebTransport: ${why}`, "status.wtFailed", { why });
@@ -2562,7 +2581,7 @@ const retry = { count: 0, timer: 0, max: 8 };
 // (RDPGFX) only, so a session without them is judged by nothing but the clock: after this long
 // it was a session, and the normal end applies.
 const HUNG_UP = /ERRINFO_RPC_INITIATED_DISCONNECT/, HUNG_UP_MS = 60000;
-const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false };
+const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false, lna: null };
 // An https page may not open a plain ws:// socket (mixed content). Chrome, Edge and Firefox make
 // an exception for the loopback (127.0.0.1, localhost, [::1]), where the SSH tunnel puts the
 // gateway; Safari makes none, and every browser on iPhone and iPad is Safari underneath (WebKit).
