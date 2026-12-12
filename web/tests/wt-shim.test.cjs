@@ -477,3 +477,10 @@ test("the name FreeRDP gives the connection: WebTransport (QUIC), or the fallbac
   await tick(5);
   assert.strictEqual(d.freerdpTransport, "TCP");
 });
+
+test("RDP-UDP: the real client's lines (wasm-g1's relay proof out-20261212-141143-udp2) read as up", () => {
+  assert.deepStrictEqual(W.rdpUdpLine("[INFO][com.freerdp.core.multitransport] - [process_syn_ack]: RDP-UDP connected, protocol version 0x0101, MTU 1232"), { state: "up" });
+  assert.deepStrictEqual(W.rdpUdpLine("[INFO][com.freerdp.core.multitransport] - [emt_process_pdus]: UDP multitransport tunnel ready (RDP-UDP version 0x0101)"), { state: "up" });
+  // the stats name comes from FreeRDP's metric (core.transport), not from this classifier
+  assert.strictEqual(W.rdpUdpLine("[INFO][com.freerdp.core.transport] - [transport_set_tunnel_name]: the connection runs over WebSocket + RDP-UDP (UDP 127.0.0.1:23388)"), null);
+});
