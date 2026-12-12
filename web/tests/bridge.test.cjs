@@ -110,3 +110,20 @@ test("session settings are generated for a saved host, its extra options win ove
   assert.ok(args.includes("/audio-mode:2"));assert.ok(!args.includes("/sound"));
   assert.ok(args.includes("-clipboard"));assert.ok(args.includes("/network:broadband-low"));assert.ok(args.includes("/bpp:16"));
 });
+test("the installed app offers RDP-UDP only with a client that has it, UDPSocket, and no multitransport chosen (item 1 B.1)",async()=>{
+  const run=async({udp=true,client=true,extra=""}={})=>{
+    const f=fixture({extra});f.context.directUdpAvailable=udp;
+    const pending=f.context.connect();await Promise.resolve();
+    if(client)f.context.Module.freerdpTransports={rdpeudp:true,quic:false};
+    f.context.Module.onRuntimeInitialized();await pending;
+    return {args:f.calls[0]??[],opted:f.context.Module.websocket.udp};
+  };
+  let r=await run();
+  assert.ok(r.args.includes("/multitransport:udp"));assert.equal(r.opted,true);
+  r=await run({client:false});   // today's client: /multitransport takes no value there, never passed
+  assert.ok(!r.args.some(a=>/multitransport/.test(a)));assert.equal(r.opted,false);
+  r=await run({udp:false});
+  assert.ok(!r.args.some(a=>/multitransport/.test(a)));assert.equal(r.opted,false);
+  r=await run({extra:"/gfx:AV1:i444 /multitransport:tcp-only"});   // the visitor's own choice wins
+  assert.equal(r.args.filter(a=>/multitransport/.test(a)).length,1);assert.equal(r.opted,false);
+});

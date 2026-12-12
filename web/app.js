@@ -2508,6 +2508,14 @@ async function connect(againPassword = null, retrying = false) {
     clipboardOn = !args.some((a) => /^-clipboard$|^[/+]clipboard:(?:off|false)$/i.test(a));
     // the USB devices picked on this page: already granted, so libusb lists them
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
+    // FreeRDP's own UDP (RDP-UDP beside TCP) in the installed app, by Direct Sockets UDP (tcp-shim.js;
+    // agreed with the FreeRDP/kit side 2026-12-12): only with a client that has it (its SOCKFS hook says
+    // so in Module.freerdpTransports), where UDPSocket exists, for a host not set to TCP only, and not
+    // when Extra options already choose a multitransport. Module.websocket.udp is the hook's opt-in:
+    // without it a datagram socket is refused and FreeRDP stays on TCP.
+    const udp = directUdp(host, args);
+    Module.websocket.udp = udp;
+    if (udp) { args.push("/multitransport:udp"); log("[page] RDP-UDP offered (Direct Sockets UDP, installed app)"); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
     // the installed app: WebTransport (UDP) first for FreeRDP's server, Direct TCP as its fallback (item 1)
     const wtHere = typeof WebTransport === "function" && window.isSecureContext !== false;
@@ -2522,9 +2530,13 @@ async function connect(againPassword = null, retrying = false) {
       // WebTransport first; its fallback is Direct TCP to the same address FreeRDP asked for (/v:)
       window.useDirectTcp();
       wt.gatewayUrl = null;
-      const Base = FreeRDPWebTransport.socketClass(window.WebSocket, wt, wtHooks);
+      const Direct = window.WebSocket, Base = FreeRDPWebTransport.socketClass(Direct, wt, wtHooks);
       window.WebSocket = class extends Base {
-        constructor(url, protocols) { super(url, protocols); this.addEventListener("open", () => { conn.opened = true; }); }
+        constructor(url, protocols) {
+          // FreeRDP's own UDP (RDP-UDP, QUIC: a client that marks it, tcp-shim.js) goes by Direct UDP, not WebTransport
+          if (globalThis.freerdpSockfsPeer?.type === "dgram") return new Direct(url, protocols);
+          super(url, protocols); this.addEventListener("open", () => { conn.opened = true; });
+        }
         // the byte counters: WebTransport's here; after a fallback (this._ws) Direct TCP counts its own
         send(d) { if (!this._ws) window.freerdpNet.tx += d.byteLength ?? d.length ?? 0; super.send(d); }
         set onmessage(fn) { super.onmessage = (e) => { if (!this._ws) window.freerdpNet.rx += e.data.byteLength ?? 0; fn(e); }; }
@@ -2541,6 +2553,9 @@ async function connect(againPassword = null, retrying = false) {
       window.WebSocket = class extends Base {
         static counted = true;
         constructor(url, protocols) {
+          // a browser tab has no UDP: a client's datagram socket (tcp-shim.js) fails at once (EHOSTUNREACH
+          // in FreeRDP), never a WebSocket to the gateway or a WebTransport session
+          if (globalThis.freerdpSockfsPeer?.type === "dgram") throw new Error("no UDP in a browser tab");
           // straight to the gateway: its own address (FreeRDP asks for /v:, which is the gateway's for an
           // xrdp host, the same URL, and the server's for a WebTransport host this browser can't reach so)
           if (gatewayUrl) url = gatewayUrl;
@@ -2605,6 +2620,11 @@ const NativeWebSocket = window.WebSocket;
 // a WebTransport failure while Chrome blocks this page from the local network: that first
 const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
   : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
+// whether this connection offers FreeRDP's own UDP (RDP-UDP), see connect()
+function directUdp(host, args) {
+  return !!(host.direct && window.directUdpAvailable && globalThis.Module?.freerdpTransports?.rdpeudp === true
+    && host.transport !== "websocket" && !args.some((a) => /^[/+-]multitransport\b/i.test(a)));
+}
 // what carries the session after WebTransport failed: the gateway, or Direct TCP in the installed app
 const afterWt = (why) => conn.directWt ? t("info.tcpAfterWt", `direct TCP (IWA) (WebTransport: ${why})`, { why })
   : t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
