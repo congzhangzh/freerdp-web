@@ -143,6 +143,8 @@ const again = (() => {
     forget() { kept = null; },
   };
 })();
+// RDP-UDP of this connection (udpWatch, below): declared before log(), which runs from the start
+let rdpUdp = { offered: false, state: null, timer: 0 };
 const log = (s) => {
   s = String(s);
   if (sessionPassword) s = s.split(sessionPassword).join("***");
@@ -157,6 +159,7 @@ const log = (s) => {
   if (m) info.decoder = m[1].trim();
   if (/WebCodecs AV1 decode failed|using dav1d/.test(s)) info.decoder = "dav1d (fallback)";
   if (/The connection failed|ERRCONNECT_|tcp-shim\]/.test(s)) { $("logPanel").open = true; saveOffer.failed = true; }
+  if (rdpUdp.offered) udpWatch(s);
   // the client is past the connection sequence (and, with NLA, the password was accepted)
   if (!saveOffer.due && /\[gdi_init_ex\]: Remote framebuffer format/.test(s)) { saveOffer.due = true; setTimeout(offerSave, 2000); }
   // this connection's own log, for how it ended (crash.lines spans reconnections)
@@ -551,7 +554,13 @@ function updateSessionText() {
 // the advanced choices in effect, shown under Connect even while Advanced is closed
 function updateSummary() {
   const parts = [];
-  if ($("direct").checked) parts.push(t("summary.direct", "Direct TCP (installed app), no gateway"));
+  if ($("direct").checked) {
+    // the installed app with FreeRDP's server set up for WebTransport: UDP first (item 1)
+    const p = globalThis.FreeRDPWebTransport?.planDirect({ ...HostsUI.current(), direct: true }, typeof WebTransport === "function");
+    parts.push(p && !p.skip && !p.fail ? (p.fallback ? t("summary.directWt", "WebTransport (UDP) first, Direct TCP if it fails (installed app), no gateway")
+      : t("summary.directWtOnly", "WebTransport (UDP) only (installed app), no gateway"))
+      : t("summary.direct", "Direct TCP (installed app), no gateway"));
+  }
   const h = HostsUI.current();
   if (!$("direct").checked) {
     const tr = $("transport").value, address = $("server").value.trim(), set = address && $("wtHashes").value.trim();
@@ -635,7 +644,8 @@ function updateRoute() {
   const h = formHost(), gw = byGateway(h);
   $("hopGatewayItem").hidden = !gw;
   $("routeSsh").hidden = !gw; $("routeWt").hidden = gw || h.direct;
-  $("hopVia").textContent = gw ? "SSH" : h.direct ? "TCP" : "WebTransport";
+  const directWt = h.direct && (() => { const p = globalThis.FreeRDPWebTransport?.planDirect({ ...HostsUI.current(), direct: true }, typeof WebTransport === "function"); return p && !p.skip && !p.fail; })();
+  $("hopVia").textContent = gw ? "SSH" : directWt ? "WebTransport / TCP" : h.direct ? "TCP" : "WebTransport";
   $("hopEndName").textContent = gw || h.direct ? t("hop.rdp", "RDP server") : t("hop.server", "FreeRDP's server");
   $("hopEnd").textContent = gw ? "127.0.0.1:3389" : $("server").value.trim() || "rdp-server:3388";
   if (!gw) return;
@@ -652,7 +662,8 @@ $("copyCmd").onclick = () => navigator.clipboard.writeText($("sshCmd").textConte
 
 // ---- Advanced: direct TCP and the passkey vault
 function showDirectHint() {
-  if (window.directSocketsAvailable) $("directHint").textContent = t("adv.directHint2", "This installed app can open TCP itself: enter the RDP server in Server, host:3388 for FreeRDP's server (3389 for xrdp or Windows).");
+  if (window.directSocketsAvailable) $("directHint").textContent = t("adv.directHint2", "This installed app can open TCP itself: enter the RDP server in Server, host:3388 for FreeRDP's server (3389 for xrdp or Windows).")
+    + t("adv.directWt", " With FreeRDP's server it tries WebTransport (UDP) first once it has the server's certificate hashes (its ready link, or after a first connection), and Direct TCP if that fails.");
   else {
     // DOM calls, not innerHTML: the installed app enforces Trusted Types and would refuse a string
     const how = Object.assign(document.createElement("a"), { href: "install.html", textContent: t("adv.directHow", "How to install it") });
@@ -662,9 +673,10 @@ function showDirectHint() {
 if (!window.directSocketsAvailable) $("direct").disabled = true;
 showDirectHint();
 $("direct").addEventListener("change", () => {
-  // only the choice: the Server field still shows the other way's address (storeFields would put it
-  // into this way's, the server's 3388 into Direct TCP's or back)
-  HostsUI.update({ direct: $("direct").checked }); showTarget(HostsUI.current());
+  // the Server field keeps what was typed and becomes this way's address (rough edge a): never
+  // replaced by the other way's address; an empty field shows the one this way already has
+  const way = window.FreeRDPHosts.switchWay(HostsUI.current(), $("server").value, $("direct").checked);
+  HostsUI.update(way.patch); showTargetLabel(); $("server").value = way.value;
   updateRoute(); updateSummary();
 });
 
@@ -692,7 +704,9 @@ function moduleConfig() {
   // copies ENV into environ before main(), so this has to be set here (the file comes at connect)
   // SDL_MOUSE_EMULATE_WARP_WITH_RELATIVE=0: SDL must not turn a move of a hidden mouse into its
   // relative mode, which locks the pointer (Capture, below, says why)
-  preRun: [() => { m.ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = "#canvas"; m.ENV.XDG_CONFIG_HOME = HOTKEY_DIR; m.ENV.SDL_MOUSE_EMULATE_WARP_WITH_RELATIVE = "0"; }],
+  preRun: [() => { m.ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = "#canvas"; m.ENV.XDG_CONFIG_HOME = HOTKEY_DIR; m.ENV.SDL_MOUSE_EMULATE_WARP_WITH_RELATIVE = "0";
+    // RDP-UDP says at INFO whether its tunnel came up (the page tells the visitor when it did not)
+    m.ENV.WLOG_FILTER = "com.freerdp.core.multitransport:INFO"; }],
   print: (t) => log(t),
   printErr: (t) => log(t),
   // the server's clipboard, from the client's clipboard bridge (below)
@@ -1549,8 +1563,11 @@ function filesFromSession(bytes) {
   if (!list) { log("[page] files: the server's list was refused"); return; }
   filesState.session = list; filesState.offered = null;
   log(`[page] files: the session offers ${list.files} files, ${list.size} bytes`);
-  filesShow(`${filesCount(list.files)}, ${CF.sizeText(list.size)}`, "files.offer",
-    { all: `${filesCount(list.files)}, ${CF.sizeText(list.size)}` }, true);
+  const all = `${filesCount(list.files)}, ${CF.sizeText(list.size)}`, top = CF.topNames(list);
+  // the names, quoted in the visitor's language: “a.txt”, “photos” and 2 more: 9 files, 4 MB
+  let names = top.names.map((name) => t("files.quoted", `“${name}”`, { name })).join(t("files.sep", ", "));
+  if (top.more) names = t("files.andMore", `${names} and ${top.more} more`, { names, n: top.more });
+  filesShow(`${names}: ${all}`, "files.offerNamed", { names, all }, true);
 }
 function filesData(stream, ok, bytes) {
   const wait = filesState.waits.get(stream);
@@ -2013,7 +2030,7 @@ function webTransportTick(strs) {
     log("[page] WebTransport ready for next connect (the server told its UDP port and certificates)");
   } else if (change === "changed") {
     const why = t("wt.changed", "the server's WebTransport certificate changed; saved the new one");
-    if (conn.wtFell) info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
+    if (conn.wtFell) info.transport = afterWt(why);
     status(`WebTransport: ${why}`, "status.wtFailed", { why });
     log(`[page] WebTransport: ${why}`);
   } else if (change === "address") log("[page] WebTransport: the server named another address; saved it");
@@ -2496,13 +2513,42 @@ async function connect(againPassword = null, retrying = false) {
     clipboardOn = !args.some((a) => /^-clipboard$|^[/+]clipboard:(?:off|false)$/i.test(a));
     // the USB devices picked on this page: already granted, so libusb lists them
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
+    // FreeRDP's own UDP (RDP-UDP beside TCP) in the installed app, by Direct Sockets UDP (tcp-shim.js;
+    // agreed with the FreeRDP/kit side 2026-12-12): only with a client that has it (its SOCKFS hook says
+    // so in Module.freerdpTransports: the page's Module is the instance createFreeRDP resolved to), where UDPSocket exists, for a host not set to TCP only, and not
+    // when Extra options already choose a multitransport. Module.websocket.udp is the hook's opt-in:
+    // without it a datagram socket is refused and FreeRDP stays on TCP.
+    const udp = directUdp(host, args);
+    Module.websocket.udp = udp;
+    clearTimeout(rdpUdp.timer); rdpUdp = { offered: udp, state: null, timer: 0 };
+    if (udp) { args.push("/multitransport:udp"); log("[page] RDP-UDP offered (Direct Sockets UDP, installed app)"); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
-    const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
+    // the installed app: WebTransport (UDP) first for FreeRDP's server, Direct TCP as its fallback (item 1)
+    const wtHere = typeof WebTransport === "function" && window.isSecureContext !== false;
+    const wt = host.direct ? globalThis.FreeRDPWebTransport?.planDirect(host, wtHere) ?? null : FreeRDPWebTransport.plan(host, wtHere);
     if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
     if (wt) wt.gatewayUrl = conn.gatewayUrl;   // a fallback goes to the gateway, not to /v: (the server)
-    conn.wtFailed = null; conn.wtFell = false;
-    if (host.direct) {
+    conn.wtFailed = null; conn.wtFell = false; conn.otherUser = false; conn.directWt = !!(host.direct && wt);
+    if (host.direct && (!wt || wt.skip)) {
+      if (wt?.skip) wtHooks.fallback(wt.skip);
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
+    } else if (host.direct) {
+      // WebTransport first; its fallback is Direct TCP to the same address FreeRDP asked for (/v:)
+      window.useDirectTcp();
+      wt.gatewayUrl = null;
+      const Direct = window.WebSocket, Base = FreeRDPWebTransport.socketClass(Direct, wt, wtHooks);
+      window.WebSocket = class extends Base {
+        constructor(url, protocols) {
+          // FreeRDP's own UDP (RDP-UDP, QUIC: a client that marks it, tcp-shim.js) goes by Direct UDP, not WebTransport
+          if (globalThis.freerdpSockfsPeer?.type === "dgram") return new Direct(url, protocols);
+          super(url, protocols); this.addEventListener("open", () => { conn.opened = true; });
+        }
+        // the byte counters: WebTransport's here; after a fallback (this._ws) Direct TCP counts its own
+        send(d) { if (!this._ws) window.freerdpNet.tx += d.byteLength ?? d.length ?? 0; super.send(d); }
+        set onmessage(fn) { super.onmessage = (e) => { if (!this._ws) window.freerdpNet.rx += e.data.byteLength ?? 0; fn(e); }; }
+        get onmessage() { return super.onmessage; }
+      };
+      log(wt.fail ? `[page] WebTransport only, but ${wt.fail}` : `[page] WebTransport to ${wt.url} (installed app)${wt.fallback ? `, Direct TCP if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: WebTransport only)"}`);
     } else {
       // built again for each connection, from the browser's own WebSocket: a class from the
       // connection before (WebTransport, or Direct TCP in the installed app) never stays under it
@@ -2513,6 +2559,9 @@ async function connect(againPassword = null, retrying = false) {
       window.WebSocket = class extends Base {
         static counted = true;
         constructor(url, protocols) {
+          // a browser tab has no UDP: a client's datagram socket (tcp-shim.js) fails at once (EHOSTUNREACH
+          // in FreeRDP), never a WebSocket to the gateway or a WebTransport session
+          if (globalThis.freerdpSockfsPeer?.type === "dgram") throw new Error("no UDP in a browser tab");
           // straight to the gateway: its own address (FreeRDP asks for /v:, which is the gateway's for an
           // xrdp host, the same URL, and the server's for a WebTransport host this browser can't reach so)
           if (gatewayUrl) url = gatewayUrl;
@@ -2531,7 +2580,8 @@ async function connect(againPassword = null, retrying = false) {
     if (modularClient()) again.keep(selectedId, host.password);
     info.started = Date.now(); info.server = server; info.gateway = host.direct ? "" : host.host; info.hostId = selectedId;
     { const n = window.freerdpNet || { rx: 0, tx: 0 }; info.netBase = { rx: n.rx, tx: n.tx }; }
-    info.transport = host.direct ? t("info.direct", "direct TCP (IWA)")
+    info.transport = host.direct && wt && !wt.skip ? t("info.wtTrying", "WebTransport (connecting…)")
+      : host.direct ? (wt?.skip ? info.transport : t("info.direct", "direct TCP (IWA)"))
       : wt?.skip ? info.transport   // wtHooks.fallback() said it
       : wt ? t("info.wtTrying", "WebTransport (connecting…)") : t("info.gateway", "WebSocket gateway");
     $("go").disabled = true; status("connecting…", "status.connecting");
@@ -2576,14 +2626,61 @@ const NativeWebSocket = window.WebSocket;
 // a WebTransport failure while Chrome blocks this page from the local network: that first
 const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
   : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
+// RDP-UDP offered (the installed app): when it does not come up the session stays on TCP, and the page
+// says so in plain words, never silently (the product owner's acceptance check, 2026-12-12): FreeRDP's
+// own lines decide (wt-shim rdpUdpLine); a server that never offers UDP is said 15 s after the picture
+const UDP_OFFER_WAIT_MS = 15000;
+function udpWatch(s) {
+  if (/\[gdi_init_ex\]: Remote framebuffer format/.test(s) && !rdpUdp.timer && !rdpUdp.state)
+    rdpUdp.timer = setTimeout(() => { if (!rdpUdp.state) udpTcpOnly("notOffered"); }, UDP_OFFER_WAIT_MS);
+  const u = globalThis.FreeRDPWebTransport?.rdpUdpLine(s);
+  if (!u || rdpUdp.state === "up" && u.state !== "failed") return;
+  if (u.state === "trying") { rdpUdp.state = "trying"; return; }
+  if (u.state === "up") {
+    rdpUdp.state = "up"; clearTimeout(rdpUdp.timer);
+    info.transport = t("info.tcpUdp", "TCP + RDP-UDP (installed app, Direct Sockets)");
+    log("[page] RDP-UDP is up beside TCP");
+    return;
+  }
+  udpTcpOnly(u.state, u.why);
+}
+function udpTcpOnly(kind, why = "") {
+  if (rdpUdp.state === "tcp") return;
+  rdpUdp.state = "tcp"; clearTimeout(rdpUdp.timer);
+  const [key, english] = kind === "notOffered" ? ["udp.notOffered", "UDP not offered by the server, using TCP only"]
+    : kind === "declined" ? ["udp.declined", `UDP not used (${why}), using TCP only`]
+    : why ? ["udp.blockedWhy", `UDP blocked (${why}), using TCP only`] : ["udp.blocked", "UDP blocked, using TCP only"];
+  const text = t(key, english, { why });
+  info.transport = t("info.tcpOnly", `direct TCP (IWA): ${text}`, { why: text });
+  status(english, key, { why });
+  log(`[page] ${english}`);
+}
+// whether this connection offers FreeRDP's own UDP (RDP-UDP), see connect()
+function directUdp(host, args) {
+  return !!(host.direct && window.directUdpAvailable && Module?.freerdpTransports?.rdpeudp === true
+    && host.transport !== "websocket" && !args.some((a) => /^[/+-]multitransport\b/i.test(a)));
+}
+// what carries the session after WebTransport failed: the gateway, or Direct TCP in the installed app
+const afterWt = (why) => conn.directWt ? t("info.tcpAfterWt", `direct TCP (IWA) (WebTransport: ${why})`, { why })
+  : t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
 const wtHooks = {
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
     why = lnaWhy(why);
     conn.wtFell = true;
-    info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
+    info.transport = afterWt(why);
+    if (conn.directWt) {   // the installed app: Direct TCP takes over, never silently (item 1)
+      status(`WebTransport: ${why}; using Direct TCP`, "status.wtFallbackTcp", { why });
+      log(`[page] WebTransport: ${why}; using Direct TCP`);
+      return;
+    }
     status(`WebTransport: ${why}; using WebSocket`, "status.wtFallback", { why });
     log(`[page] WebTransport: ${why}; using WebSocket`);
+  },
+  // FreeRDP's server ended the session: its QUIC serves another user's desktop (item 4, 2026-12-12)
+  otherUser(why) {
+    conn.otherUser = true;
+    log(`[page] WebTransport: the server ended the session: its QUIC serves another user's desktop${why ? ` (${why})` : ""}`);
   },
   failed(why) {
     why = lnaWhy(why);
@@ -2652,7 +2749,7 @@ const retry = { count: 0, timer: 0, max: 8 };
 // (RDPGFX) only, so a session without them is judged by nothing but the clock: after this long
 // it was a session, and the normal end applies.
 const HUNG_UP = /ERRINFO_RPC_INITIATED_DISCONNECT/, HUNG_UP_MS = 60000;
-const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false, lna: null };
+const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false, otherUser: false, lna: null };
 // An https page may not open a plain ws:// socket (mixed content). Chrome, Edge and Firefox make
 // an exception for the loopback (127.0.0.1, localhost, [::1]), where the SSH tunnel puts the
 // gateway; Safari makes none, and every browser on iPhone and iPad is Safari underneath (WebKit).
@@ -2722,7 +2819,16 @@ function sessionEnded(unexpected, why = "") {
   }
   if (conn.wtFailed && !conn.opened) {   // WebTransport only, and it could not: the same next time
     again.forget(); retry.count = 0; endCapture();
-    showEnd(t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
+    showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
+      ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed })
+      : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
+    return;
+  }
+  // the server said its QUIC serves another user's desktop: no retry by itself (it would get the same
+  // answer while that user is on), Reconnect when the visitor chooses
+  if (conn.otherUser) {
+    retry.count = 0; endCapture();
+    showEnd(t("end.otherUser", "This machine's QUIC is serving another user's desktop."), true);
     return;
   }
   // FreeRDP refused its command line (an Extra option it doesn't take, or two that exclude each

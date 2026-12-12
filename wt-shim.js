@@ -31,6 +31,15 @@
   // (localAccess, below) before the gateway takes over
   const PROMPT_WAIT_MS = 60000;
   const MODES = ["auto", "webtransport", "websocket"];
+  // FreeRDP's server ("RDPT"): this machine's QUIC already serves another user's desktop (a browser
+  // that is not the owner's, release-20261212.4). The page sees it only when the server ends the
+  // session with a CLOSE_WEBTRANSPORT_SESSION capsule carrying it: then WebTransport.closed resolves
+  // with { closeCode, reason }. A bare QUIC CONNECTION_CLOSE with the same code shows the page only
+  // "Connection lost." (Chromium 133, proof 2026-12-12: ~/scratch/freerdp-comp-web-g9/probe), and a
+  // capsule sent in the same flight as the CONNECTION_CLOSE is lost too: the server must wait for it.
+  const OTHER_USER = 0x52445054;
+  // after a stream error, how long the session's own end (closed, maybe with the server's code) may take
+  const CLOSED_WAIT_MS = 300;
 
   // "ab:cd…, 0123…" → [Uint8Array(32)…]; throws on anything that is not a SHA-256
   function parseHashes(text) {
@@ -77,6 +86,19 @@
     return { url, hashes, fallback: !explicit };
   }
 
+  // The installed app (Direct TCP, item 1, 2026-12-12: "installed app, yes"): a Direct host whose server
+  // is FreeRDP's (its WebTransport hashes kept, from its ready link or told after a first connection)
+  // tries WebTransport first, UDP, to its own address (FreeRDP's port takes TCP, UDP and QUIC together);
+  // Direct TCP is the fallback, where the site falls back to a gateway. The same rules as plan(): no
+  // hashes in Automatic = Direct TCP at once; WebTransport only = no fallback; WebSocket only (the
+  // transport choice) = Direct TCP only. tcp: true marks the fallback as Direct TCP for the page's words.
+  function planDirect(host, available) {
+    if (!host?.direct) return null;
+    const address = String(host.wtAddress || "").trim() || String(host.directHost || "").trim();
+    const p = plan({ ...host, direct: false, wtAddress: address, host: String(host.directHost || "").trim() || "direct" }, available);
+    return p ? { ...p, tcp: true } : null;
+  }
+
   // Chrome's Local Network Access (2025-): a page from a more public address than the one it connects
   // to asks the visitor first ("… wants to look for and connect to any device on your local
   // network"), and WebTransport waits until Allow; within the 3 s fallback that looked like a dead
@@ -95,7 +117,7 @@
   // state for it: "prompt" (it will ask: wait for the answer), "denied" (blocked in the site's
   // settings) or "granted"
   async function localAccess(host, pageHost, available, perms = root.navigator?.permissions) {
-    const p = plan(host, available);
+    const p = host?.direct ? planDirect(host, available) : plan(host, available);
     if (!p || p.skip || p.fail || !perms?.query) return null;
     const address = new URL(p.url).hostname.replace(/^\[|\]$/g, "");
     const rank = { public: 0, local: 1, loopback: 2 }, space = addressSpace(address);
@@ -152,10 +174,13 @@
   // loopback name and the server names no address: the hashes only, no address).
   function learn(host, text, gatewayName) {
     const told = parseTold(text);
-    if (!told || !host || host.direct || host.transport === "websocket") return null;
-    const gateway = String(gatewayName || "").trim();
+    if (!told || !host || host.transport === "websocket") return null;
+    // Direct TCP (the installed app) keeps it too since item 1 (planDirect): its own name is the name
+    // the server was reached by, no tunnel in between
+    const direct = !!host.direct;
+    const gateway = direct ? String(host.directHost || "").trim().replace(/:\d{1,5}$/, "") : String(gatewayName || "").trim();
     const had = String(host.wtAddress || "").trim();
-    if (!told.host && LOOPBACK.test(gateway) && (!had || had === `${gateway}:${told.port}`)) {
+    if (!direct && !told.host && LOOPBACK.test(gateway) && (!had || had === `${gateway}:${told.port}`)) {
       // the gateway is reached by a loopback name: through a tunnel (ssh -L) or on this computer. UDP
       // doesn't cross an SSH tunnel, so its name would make every Automatic connect wait for nothing
       // first (the product owner, 2026-12-06): no address is kept (one kept so before is taken back),
@@ -170,6 +195,23 @@
     const before = hexList(host.wtHashes);
     const change = !before.length ? "new" : !sameList(host.wtHashes, told.hashes) ? "changed" : address !== had ? "address" : "same";
     return { patch: { wtAddress: address, wtHashes: told.hashes }, change };
+  }
+
+  // FreeRDP's own UDP beside TCP (RDP-UDP, the installed app): what one of FreeRDP's log lines says of it
+  // (libfreerdp/core multitransport.c, rdpemt.c, rdpudp.c, release-20261212.4, tag core.multitransport at
+  // INFO; the page's [udp-shim] lines too). null: nothing about it. { state: "up" }, "trying",
+  // "failed" { why } (the session stays on TCP), "declined" { why } (FreeRDP did not try UDP).
+  function rdpUdpLine(line) {
+    const s = String(line || "");
+    if (/RDP-UDP connected|UDP multitransport tunnel (?:is now )?ready/.test(s)) return { state: "up" };
+    let m = /(?:UDP multitransport tunnel failed|RDP-UDP connection failed): (.+)$/.exec(s)
+      || /\[udp-shim\] [^\s]+: (\w+Error: .+)$/.exec(s);
+    if (m) return { state: "failed", why: m[1].trim() };
+    if (/UDP tunnel failed, continuing session on TCP/.test(s)) return { state: "failed", why: "" };
+    m = /declining (?:lossy )?UDP, (.+)$/.exec(s);
+    if (m) return { state: "declined", why: m[1].trim() };
+    if (/setting up a reliable UDP tunnel/.test(s)) return { state: "trying" };
+    return null;
   }
 
   // The socket class FreeRDP's SOCKFS constructs. Native: the browser's WebSocket (the gateway, for
@@ -229,9 +271,11 @@
           if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e));
           return;
         }
-        this._wt.closed.then(() => this._ended(1000, "the server ended the session"),
-          (e) => this._ended(1006, reason(e)));
+        this._wt.closed.then((info) => this._endedBy(info), (e) => this._ended(1006, reason(e)));
         hooks?.transport?.(`WebTransport (${p.url.replace(/^https:\/\/|\/rdp$/g, "")}, UDP)`);
+        // what FreeRDP names this connection in its stats (the client's SOCKFS hook reads it after open;
+        // agreed with freerdp-comp-wasm-g1, 2026-12-12): English, FreeRDP's own words
+        this.freerdpTransport = "WebTransport (QUIC)";
         this.readyState = this.OPEN;
         this.dispatchEvent(new Event("open"));
         this._pump();
@@ -244,10 +288,33 @@
             if (done) break;
             this.dispatchEvent(new MessageEvent("message", { data: value.slice().buffer }));
           }
-          this._ended(1000, "the server ended the stream");
+          if (!(await this._sessionEnd())) this._ended(1000, "the server ended the stream");
         } catch (e) {
-          this._ended(1006, reason(e));
+          // the stream fails first when the server ends the session ("The session is closed."): its
+          // code, if it sent one, comes with closed a moment later
+          if (!(await this._sessionEnd())) this._ended(1006, reason(e));
         }
+      }
+
+      // the session's own end, if it comes within CLOSED_WAIT_MS: true when it ended the socket
+      async _sessionEnd() {
+        const wt = this._wt;
+        if (!wt) return false;
+        const info = await Promise.race([wt.closed.then((i) => ({ i }), () => null),
+          new Promise((r) => setTimeout(() => r(null), CLOSED_WAIT_MS))]);
+        if (!info) return false;
+        this._endedBy(info.i);
+        return true;
+      }
+
+      // the server ended the session cleanly, maybe with a code
+      _endedBy(info) {
+        if (this.readyState === this.CLOSED) return;
+        if (info?.closeCode === OTHER_USER) {
+          hooks?.otherUser?.(String(info.reason || ""));
+          return this._ended(1000, "this machine's QUIC is serving another user's desktop");
+        }
+        this._ended(1000, info?.closeCode ? `the server ended the session (code ${info.closeCode}${info.reason ? ": " + info.reason : ""})` : "the server ended the session");
       }
 
       // the gateway takes over, before anything was sent
@@ -255,7 +322,10 @@
         hooks?.fallback?.(why);
         const ws = this._ws = new Native(p.gatewayUrl || this.url, this.protocols);
         ws.binaryType = this.binaryType;
-        ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
+        // the fallback is inside this one socket: its name is the fallback's own ("TCP" for Direct TCP in the
+        // installed app; nothing for the gateway's real WebSocket, which FreeRDP names "WebSocket" itself)
+        ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.freerdpTransport = ws.freerdpTransport || "";
+          this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
         ws.onmessage = (e) => this.dispatchEvent(new MessageEvent("message", { data: e.data }));
         ws.onerror = () => this.dispatchEvent(new Event("error"));
         ws.onclose = (e) => this._closed(e.code, e.reason, e.wasClean);
@@ -298,7 +368,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, parseHashes, sessionUrl, plan, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);
