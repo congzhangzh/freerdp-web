@@ -134,7 +134,9 @@ for (const which of (process.env.BROWSERS || "webkit firefox").split(/\s+/).filt
   // the gateway at wss://: no mixed content in any browser, WebKit included
   await page.goto(`https://127.0.0.1:${port}/index.html?v=${encodeURIComponent(`wss://127.0.0.1:${wssPort}`)}&u=test&fs=0`);
   for (let i = 0; i < 60 && await page.evaluate(() => document.getElementById("status")?.textContent) !== "ready"; i++) await sleep(500);
-  await page.fill("#host", `wss://127.0.0.1:${wssPort}`);   // typed, as a person does (the saved host wins over ?v=)
+  // typed, as a person does (the saved host wins over ?v=); the gateway is in Advanced since 20261212
+  await page.evaluate(() => { document.getElementById("advancedPanel").open = true; });
+  await page.fill("#gateway", `wss://127.0.0.1:${wssPort}`);
   reachedTls = 0; consoleLines.length = 0;
   await page.fill("#pass", "test"); await page.click("#go");
   for (let i = 0; i < 30 && !reachedTls; i++) await sleep(500);

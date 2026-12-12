@@ -45,7 +45,7 @@ function fixture({search="", extra="", direct=true}={}) {
   return {context,elements,storage,calls,selected,get locked(){return locked;}};
 }
 test("connect waits for ready runtime, passes selected host directly, masks logs, clears password and runs once",async()=>{
-  const f=fixture();f.elements.get("host").value="wrong-form-host";f.elements.get("pass").value="wrong-form-password";
+  const f=fixture();f.elements.get("server").value="wrong-form-host";f.elements.get("pass").value="wrong-form-password";
   const pending=f.context.connect();await Promise.resolve();assert.equal(f.calls.length,0);
   f.context.Module.onRuntimeInitialized();await pending;
   assert.equal(f.calls.length,1);assert.ok(f.calls[0].includes("/v:selected.local:3389"));
@@ -95,7 +95,7 @@ test("switching the selected host during runtime wait aborts without consuming t
 });
 test("clearing saved selection cannot fall back to a manual connection during runtime wait",async()=>{
   const f=fixture(),pending=f.context.connect();f.context.FreeRDPHostsUI.selected="";
-  f.elements.get("host").value="manual.local:3389";f.elements.get("pass").value="manual-secret";
+  f.elements.get("server").value="manual.local:3389";f.elements.get("pass").value="manual-secret";
   f.context.Module.onRuntimeInitialized();await pending;assert.equal(f.calls.length,0);
 });
 

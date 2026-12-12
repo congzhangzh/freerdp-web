@@ -127,8 +127,8 @@ for (const page of PAGES) {
 }
 check("en: story.html shows the English article alone", (await en.open("story.html"), await en.ev(storyShown)) === "en");
 await en.open("index.html");
-check("en: the form and the settings in English", await en.ev(text("#hostLabel")) === "Gateway" && await en.ev(text("#sessionSummary")) === "recommended"
-  && await en.ev(text("#codecHint")) === "The server picks from every codec the client offers (AV1 4:4:4 included).");
+check("en: the form and the settings in English", await en.ev(text("#hostLabel")) === "Server" && await en.ev(text("#sessionSummary")) === "recommended"
+  && /^FreeRDP's default order: HEVC/.test(await en.ev(text("#codecHint"))));   // the hint since 20261201.2 (this check said the older one)
 check("en: the Language select shows Auto, before Theme", await en.ev("document.getElementById('lang').value") === "auto"
   && await en.ev("document.getElementById('lang').closest('label').nextElementSibling.querySelector('#theme') !== null"));
 en.close();
@@ -142,7 +142,7 @@ check('zh: index.html is <html lang="zh-Hans">', await zh.ev("document.documentE
 check("zh: the header in Chinese", await zh.ev(text('nav a[href="server.html"]')) === "获取服务器" && await zh.ev(text('nav a[href="safety.html"]')) === "安全与隧道"
   && await zh.ev("document.getElementById('lang').getAttribute('aria-label')") === "语言");
 check("zh: the tagline, the safety notice and the form in Chinese",
-  han.test(await zh.ev(text(".tagline"))) && han.test(await zh.ev(text("#route p"))) && await zh.ev(text("#hostLabel")) === "网关"
+  han.test(await zh.ev(text(".tagline"))) && han.test(await zh.ev(text("#route p"))) && await zh.ev(text("#hostLabel")) === "服务器"
   && await zh.ev(text("label.field span")) === "名称" && await zh.ev(text("#sessionPanel > summary span")) === "会话设置",
   await zh.ev(text(".tagline")));
 check("zh: the settings' summary and hints in Chinese", await zh.ev(text("#sessionSummary")) === "推荐" && han.test(await zh.ev(text("#codecHint")))
@@ -154,7 +154,8 @@ check("zh: the slogan's Chinese line first, the English one smaller and marked E
   await zh.ev(text(".mascot-slogan span")) === "你在这里，也在云端：" && await zh.ev(text(".mascot-slogan .alt")) === "You here, you in the cloud: one desktop."
   && await zh.ev("document.querySelector('.mascot-slogan .alt').lang") === "en");
 // what stays English: the commands, the options sent to FreeRDP, the product names
-check("zh: the SSH line and the options preview stay as they are", /^ssh -tt .* websockify 127\.0\.0\.1:3390 127\.0\.0\.1:3389$/.test(await zh.ev(text("#sshCmd")))
+// a new host goes to FreeRDP's server by WebTransport (20261212): its address placeholder, no SSH line
+check("zh: the route's address and the options preview stay as they are", await zh.ev(text("#hopEnd")) === "rdp-server:3388" && await zh.ev("document.getElementById('routeSsh').hidden")
   && !han.test(await zh.ev(text("#preview"))));
 await zh.screenshot("i18n-index-wide.png");
 
@@ -167,7 +168,7 @@ check("zh → English: <html lang=\"en\">, saved, and the page reads as one load
   diff.slice(0, 3).join(" | "));
 check("zh → English: every marked element as written", await zh.ev(asWritten) === "same");
 await zh.ev("(() => { const s = document.getElementById('lang'); s.value = 'zh'; s.dispatchEvent(new Event('change')); return true; })()"); await sleep(300);
-check("English → 中文: Chinese again", await zh.ev("document.documentElement.lang") === "zh-Hans" && await zh.ev(text("#hostLabel")) === "网关"
+check("English → 中文: Chinese again", await zh.ev("document.documentElement.lang") === "zh-Hans" && await zh.ev(text("#hostLabel")) === "服务器"
   && await zh.ev(text("#sessionSummary")) === "推荐");
 await zh.ev("(() => { const s = document.getElementById('lang'); s.value = 'en'; s.dispatchEvent(new Event('change')); return true; })()");
 await zh.open("index.html");
@@ -230,8 +231,8 @@ for (const [asks, code, table] of [["ja-JP", "ja", I.JA], ["fr-FR", "fr", I.FR]]
   check(`${code}: index.html is <html lang="${code}">, the menu on Auto`, await b.ev("document.documentElement.lang") === code
     && await b.ev("document.getElementById('lang').value") === "auto");
   check(`${code}: the header, the safety notice and the form in ${code}`, await b.ev(text('nav a[href="server.html"]')) === table["nav.server"]
-    && await b.ev(text("#route b")) === table["route.duty"] && await b.ev(text("#route p span")) === table["route.notice"]
-    && await b.ev(text("#hostLabel")) === table["hop.gateway"] && await b.ev(text("#sessionPanel > summary span")) === table["set.title"],
+    && await b.ev(text("#route b")) === table["route.duty"] && await b.ev(text("#route p span")) === table["route.notice2"]
+    && await b.ev(text("#hostLabel")) === table["form.server"] && await b.ev(text("#sessionPanel > summary span")) === table["set.title"],
     await b.ev(text("#route p")));
   await b.screenshot(`i18n-index-${code}-wide.png`);
   await b.ev("(() => { const s = document.getElementById('lang'); s.value = 'en'; s.dispatchEvent(new Event('change')); return true; })()"); await sleep(300);

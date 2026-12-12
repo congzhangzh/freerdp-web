@@ -54,12 +54,15 @@
 
   // What this connection does: null = the gateway as always (nothing to say), or
   // { url, hashes, fallback } for WebTransport, or { fail } for "WebTransport only" that cannot be.
+  // The page adds gatewayUrl: where a fallback goes (the gateway's own address, not FreeRDP's /v:).
   // available: the browser has WebTransport here (a secure context); it decides only the fallback.
   function plan(host, available) {
     const mode = MODES.includes(host?.transport) ? host.transport : "auto";
     if (mode === "websocket" || host?.direct) return null;
-    const explicit = mode === "webtransport";
     const address = String(host?.wtAddress || "").trim();
+    // no gateway to fall back to (FreeRDP's server alone, as its ready link sets it up: 20261212):
+    // Automatic is WebTransport only, a failure says why instead of trying a gateway that is not there
+    const explicit = mode === "webtransport" || (!!address && !String(host?.host || "").trim());
     let hashes = [];
     try { hashes = parseHashes(host?.wtHashes); }
     catch (e) { return explicit ? { fail: e.message } : { skip: e.message }; }
@@ -120,7 +123,7 @@
   }
 
   // The server's own word (FreeRDP's SERVER_WEBTRANSPORT, sent after login by a server with
-  // /quic-web): "port=3389 host=- sha256=<hex>,<hex>" → { port, host, hashes } (host "" when the
+  // /quic-web): "port=3388 host=- sha256=<hex>,<hex>" → { port, host, hashes } (host "" when the
   // server named none), or null for anything else
   function parseTold(text) {
     const m = /^port=(\d{1,5}) host=(\S+) sha256=([0-9a-f]{64}(?:,[0-9a-f]{64}){0,39})$/.exec(String(text || ""));
@@ -250,7 +253,7 @@
       // the gateway takes over, before anything was sent
       _fallback(why) {
         hooks?.fallback?.(why);
-        const ws = this._ws = new Native(this.url, this.protocols);
+        const ws = this._ws = new Native(p.gatewayUrl || this.url, this.protocols);
         ws.binaryType = this.binaryType;
         ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
         ws.onmessage = (e) => this.dispatchEvent(new MessageEvent("message", { data: e.data }));

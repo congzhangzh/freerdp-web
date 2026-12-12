@@ -1,5 +1,6 @@
-// The saved hosts: each one a name, an address (a gateway, or with Direct TCP the RDP server
-// itself), a user, its session settings and advanced options. Never a password: those stay
+// The saved hosts: each one a name, an address (the server, FreeRDP's mixed port 3388 reached by
+// WebTransport; or with Direct TCP the RDP server itself), a WebSocket gateway for xrdp (Advanced),
+// a user, its session settings and advanced options. Never a password: those stay
 // with the browser's password manager or, for a host that asks for it, in the passkey vault
 // (vault.js, keyed by the host's id). Kept in localStorage; exported and imported as a file,
 // with the vault's passwords only when asked to, encrypted with a passphrase when asked to.
@@ -8,19 +9,22 @@
   const Options = root.FreeRDPOptions || require("./options.js");
   const Vault = root.FreeRDPVault || require("./vault.js");
   const Memory = root.FreeRDPServerMemory || require("./server-memory.js");
+  const Certs = root.FreeRDPCerts || require("./certs.js");
   const KEY = "freerdp-web-hosts", OLD_KEY = "freerdp-web-settings";
   const FORMAT = "freerdp-web-hosts", PBKDF2_ITERATIONS = 600000;
   const OLD_DEFAULT_EXTRA = "/gfx:AV1:i444";
-  // the gateway's default before 0.4.1; a host still on it moves to the new one (state version 2)
-  const OLD_DEFAULT_GATEWAY = "127.0.0.1:6080", DEFAULT_GATEWAY = "127.0.0.1:3390";
-  const VERSION = 2;
+  // the gateway's default before 0.4.1; a host still on it moved to 127.0.0.1:3390 (state version 2).
+  // Since 20261212 (state version 3) a new host has no gateway: FreeRDP's server takes the page on
+  // its own port, 3388 (TCP, UDP and QUIC), by WebTransport; the gateway is the xrdp way (his fault 3)
+  const OLD_DEFAULT_GATEWAY = "127.0.0.1:6080", GATEWAY_V2 = "127.0.0.1:3390";
+  const VERSION = 3;
   const enc = new TextEncoder(), dec = new TextDecoder();
   const b64 = (bytes) => btoa(String.fromCharCode(...new Uint8Array(bytes)));
   const unb64 = (text) => Uint8Array.from(atob(text), (c) => c.charCodeAt(0));
   const str = (v, d = "") => (typeof v === "string" ? v : d);
 
   function blank(name = "My server") {
-    return { id: crypto.randomUUID(), name, host: DEFAULT_GATEWAY, directHost: "", direct: false, user: "",
+    return { id: crypto.randomUUID(), name, host: "", directHost: "", direct: false, user: "",
       transport: "auto", wtAddress: "", wtHashes: "", certPin: "",
       session: { ...Options.DEFAULTS }, extra: "", fullscreen: false, vault: false, vaultSaved: false, vaultNever: false };
   }
@@ -43,12 +47,42 @@
       ...(Memory.clean(h.memory) ? { memory: Memory.clean(h.memory) } : {}),
       ...(Memory.pickNumbers(h.serverScreens).length ? { serverScreens: Memory.pickNumbers(h.serverScreens) } : {}) };
   }
+  // FreeRDP's /v: before version 3: the gateway as the page passed it ("wss://name:443/" -> "name:443"),
+  // or with Direct TCP the RDP server; "" when it named no port (then no certificate is moved)
+  const oldTarget = (h) => {
+    if (h.direct) return h.directHost.trim();
+    const a = h.host.trim().replace(/^wss?:\/\//i, "").replace(/\/$/, "");
+    return /:\d+$/.test(a) ? a : "";
+  };
+  // Version 3 (20261212): a host that goes by WebTransport connects as its server (/v: = the
+  // server's address, Memory.addressOf), no longer as its gateway. Without a move its certificate,
+  // kept under the gateway's name (127.0.0.1_3390.pem for every WebTransport host until now), would
+  // be left behind. So, once:
+  //  - the kept certificate moves to the server's own name (host_3388.pem), where exactly one saved
+  //    host used the old name: with two or more it may be another server's, and moving it would
+  //    give a false "certificate changed"; then the server's name starts empty (trusted on first
+  //    use, as a new server is) and the old entry stays for the others. A pinned host keeps none.
+  //  - its memory (what the server said last time) moves along, it is the same server;
+  //  - a WebTransport-only host drops the gateway it never used, the old default 127.0.0.1:3390.
+  // A host that goes by its gateway (xrdp) keeps everything as it was.
+  function upgrade3(hosts, storage) {
+    const uses = {};
+    for (const h of hosts) { const f = Certs.fileFor(oldTarget(h)); if (f) uses[f] = (uses[f] || 0) + 1; }
+    for (const h of hosts) {
+      const before = oldTarget(h), now = Memory.addressOf(h);
+      if (h.direct || !before || before.toLowerCase() === now.toLowerCase()) continue;
+      const from = Certs.fileFor(before), to = Certs.fileFor(now);
+      if (from && to && uses[from] === 1 && !Certs.pinHex(h.certPin)) Certs.move(storage, from, to);
+      if (h.memory && h.memory.server === h.host.trim().toLowerCase()) h.memory = { ...h.memory, server: now.toLowerCase() };
+      if (h.transport === "webtransport" && h.host.trim() === GATEWAY_V2) h.host = "";
+    }
+  }
   // settings from before the host list become its first host
   function migrate(old) {
     const h = blank();
     if (old && typeof old === "object") {
       h.host = str(old.host, h.host); h.directHost = str(old.directHost); h.user = str(old.user);
-      if (h.host === OLD_DEFAULT_GATEWAY) h.host = DEFAULT_GATEWAY;
+      if (h.host === OLD_DEFAULT_GATEWAY) h.host = GATEWAY_V2;
       h.direct = old.direct === true; h.fullscreen = old.fullscreen === true;
       h.session = Options.normalize(old.session);
       const extra = str(old.extra).trim();
@@ -63,8 +97,12 @@
     if (state && Array.isArray(state.hosts)) {
       const hosts = [];
       for (const h of state.hosts) { try { hosts.push(clean(h)); } catch (e) { /* skip a broken entry */ } }
-      if (!(state.version >= 2)) for (const h of hosts) if (h.host === OLD_DEFAULT_GATEWAY) h.host = DEFAULT_GATEWAY;
-      if (hosts.length) return { selected: hosts.some((h) => h.id === state.selected) ? state.selected : hosts[0].id, hosts };
+      if (!(state.version >= 2)) for (const h of hosts) if (h.host === OLD_DEFAULT_GATEWAY) h.host = GATEWAY_V2;
+      if (hosts.length) {
+        const out = { selected: hosts.some((h) => h.id === state.selected) ? state.selected : hosts[0].id, hosts };
+        if (!(state.version >= 3)) { upgrade3(hosts, storage); save(storage, out); }
+        return out;
+      }
     }
     let old = null;
     try { old = JSON.parse(storage.getItem(OLD_KEY) || "null"); } catch (e) {}
@@ -159,7 +197,19 @@
     if (link.wt && !hashes.length) throw new Error("the link has a WebTransport address but no hashes");
     return link;
   }
-  const api = { KEY, OLD_KEY, FORMAT, blank, clean, migrate, load, save, uniqueName, exportText, importText, NeedPassphrase, readyLink };
+  // the link that sets this host up in another browser (Copy link): a ready link (readyLink) for a
+  // host that goes by WebTransport, with its address, hashes and pin (never the user or a password)
+  function readyLinkOf(h) {
+    if (!Memory.addressOf(h) || h.direct || h.transport === "websocket" || !h.wtAddress.trim()) return "";
+    const hex = (v) => v.replace(/:/g, "").toLowerCase();
+    let hashes = [];
+    try { hashes = (h.wtHashes || "").split(/[\s,;]+/).filter(Boolean).map(hex).filter((x) => /^[0-9a-f]{64}$/.test(x)); } catch (e) { /* none */ }
+    const pin = Certs.pinHex(h.certPin) || "";
+    return "#wt=" + h.wtAddress.trim() + (hashes.length ? "&hashes=" + hashes.join(",") : "") + (pin ? "&pin=" + pin : "")
+      + (h.host.trim() ? "&gateway=" + encodeURIComponent(h.host.trim()) : "");
+  }
+  const serverAddress = (h) => Memory.addressOf(h);
+  const api = { KEY, OLD_KEY, FORMAT, VERSION, blank, serverAddress, readyLinkOf, clean, migrate, load, save, uniqueName, exportText, importText, NeedPassphrase, readyLink };
   root.FreeRDPHosts = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);

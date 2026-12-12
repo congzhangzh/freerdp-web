@@ -47,7 +47,7 @@ test("passwords only when given; encrypted with a passphrase, refused without it
   await assert.rejects(H.importText(sealed), H.NeedPassphrase);
   await assert.rejects(H.importText(sealed, "wrong"), /Wrong passphrase/);
   const back = await H.importText(sealed, "correct horse");
-  assert.equal(back[0].password, "pw-1"); assert.equal(back[0].host.host, "127.0.0.1:3390");
+  assert.equal(back[0].password, "pw-1"); assert.equal(back[0].host.host, "");   // a new host has no gateway (version 3)
 });
 test("files that are not ours are refused", async () => {
   await assert.rejects(H.importText("not json"), /not JSON/);
@@ -77,4 +77,66 @@ test("the server's ready link: WebTransport address, hashes and pin from the fra
   for (const bad of [`#wt=rdp.example&hashes=${a}`, `#wt=rdp.example:99999&hashes=${a}`, "#wt=rdp.example:3388",
     `#wt=rdp.example:3388&hashes=12ab`, `#wt=rdp.example:3388&hashes=${a}&pin=xyz`, `#gateway=a/b:1`, `#wt=a:1&hashes=${a}&user=x%0Ay`])
     assert.throws(() => H.readyLink(bad), Error, bad);
+});
+
+// his fault 3 (2026-12-12): FreeRDP's server is one address, port 3388 (TCP, UDP and QUIC), reached by
+// WebTransport; the WebSocket gateway (127.0.0.1:3390) is only the xrdp way, never a default
+test("a new host has no gateway: no 3390, no 3389", () => {
+  const h = H.blank();
+  assert.equal(h.host, ""); assert.equal(h.wtAddress, ""); assert.equal(h.transport, "auto");
+  assert.ok(!/3389|3390/.test(JSON.stringify(h)));
+  assert.equal(H.load(memory()).hosts[0].host, "");
+});
+test("the address a host connects to (FreeRDP's /v:): the server by WebTransport, else the gateway, else Direct TCP's", () => {
+  const b = H.blank();
+  assert.equal(H.serverAddress({ ...b, wtAddress: "192.0.2.5:3388", host: "127.0.0.1:3390" }), "192.0.2.5:3388");
+  assert.equal(H.serverAddress({ ...b, wtAddress: "192.0.2.5:3388", host: "127.0.0.1:3390", transport: "websocket" }), "127.0.0.1:3390");
+  assert.equal(H.serverAddress({ ...b, host: "127.0.0.1:3390" }), "127.0.0.1:3390");   // an xrdp host, as before
+  assert.equal(H.serverAddress({ ...b, direct: true, directHost: "rdp:3388", wtAddress: "x:3388" }), "rdp:3388");
+});
+const CERTS = "freerdp-web-certs", PEM = (n) => `-----BEGIN CERTIFICATE-----\nMII${n}\n-----END CERTIFICATE-----\n`;
+const v2 = (hosts, certs) => memory({ "freerdp-web-hosts": JSON.stringify({ version: 2, selected: hosts[0].id, hosts }), [CERTS]: JSON.stringify(certs) });
+const wtHost = (over) => ({ ...H.blank(), host: "127.0.0.1:3390", transport: "webtransport", wtAddress: "192.0.2.5:3388", wtHashes: "3f".repeat(32), ...over });
+test("version 3: an old WebTransport host's certificate moves from 127.0.0.1_3390 to its server's name, no false 'changed'", () => {
+  const h = wtHost({ id: "wt1", memory: { server: "127.0.0.1:3390", abilities: "AV1", abilitiesAt: 1 } });
+  const st = v2([h], { "127.0.0.1_3390.pem": PEM("A") });
+  const s = H.load(st);
+  const certs = JSON.parse(st.getItem(CERTS));
+  assert.deepEqual(Object.keys(certs), ["192.0.2.5_3388.pem"]);   // moved, the old name gone
+  assert.equal(certs["192.0.2.5_3388.pem"], PEM("A"));   // the same certificate: FreeRDP finds what it trusted
+  assert.equal(s.hosts[0].host, "");   // the old default gateway it never used is dropped
+  assert.equal(s.hosts[0].memory.server, "192.0.2.5:3388");   // the memory follows the server
+  assert.equal(JSON.parse(st.getItem("freerdp-web-hosts")).version, 3);   // saved: once only
+  st.setItem(CERTS, JSON.stringify({ "127.0.0.1_3390.pem": PEM("B") }));
+  H.load(st);
+  assert.deepEqual(Object.keys(JSON.parse(st.getItem(CERTS))), ["127.0.0.1_3390.pem"]);   // not again
+});
+test("version 3: a certificate name shared by two hosts stays (it may be either's); pinned and xrdp hosts keep theirs", () => {
+  // two WebTransport hosts behind the same old /v: 127.0.0.1:3390: nobody can tell whose certificate it is
+  const st = v2([wtHost({ id: "a" }), wtHost({ id: "b", wtAddress: "192.0.2.6:3388" })], { "127.0.0.1_3390.pem": PEM("A") });
+  const s = H.load(st);
+  assert.deepEqual(Object.keys(JSON.parse(st.getItem(CERTS))), ["127.0.0.1_3390.pem"]);   // each server's name starts empty: first use
+  assert.deepEqual(s.hosts.map((h) => H.serverAddress(h)), ["192.0.2.5:3388", "192.0.2.6:3388"]);
+  // an xrdp host shares the gateway's name with a WebTransport host: nothing moves, the xrdp host keeps its gateway
+  const st2 = v2([wtHost({ id: "w", transport: "auto" }), { ...H.blank(), id: "x", host: "127.0.0.1:3390" }], { "127.0.0.1_3390.pem": PEM("A") });
+  const s2 = H.load(st2);
+  assert.deepEqual(Object.keys(JSON.parse(st2.getItem(CERTS))), ["127.0.0.1_3390.pem"]);
+  assert.equal(s2.hosts[0].host, "127.0.0.1:3390");   // Automatic may fall back to it: kept
+  assert.equal(s2.hosts[1].host, "127.0.0.1:3390"); assert.equal(H.serverAddress(s2.hosts[1]), "127.0.0.1:3390");
+  // a pinned host never had a kept certificate: nothing is moved for it
+  const st3 = v2([wtHost({ id: "p", certPin: "07".repeat(32) })], { "127.0.0.1_3390.pem": PEM("A") });
+  H.load(st3);
+  assert.deepEqual(Object.keys(JSON.parse(st3.getItem(CERTS))), ["127.0.0.1_3390.pem"]);
+  // the server's name already holds one: never overwritten
+  const st4 = v2([wtHost({ id: "q" })], { "127.0.0.1_3390.pem": PEM("A"), "192.0.2.5_3388.pem": PEM("B") });
+  H.load(st4);
+  assert.equal(JSON.parse(st4.getItem(CERTS))["192.0.2.5_3388.pem"], PEM("B"));
+});
+test("Copy link of a WebTransport host is a ready link that sets it up again; never a user", () => {
+  const a = "3f".repeat(32), b = "a0".repeat(32), pin = "07".repeat(32), colons = (x) => x.match(/../g).join(":");
+  const h = wtHost({ user: "ann", wtHashes: `${colons(a)}, ${b}`, certPin: colons(pin) });
+  const link = H.readyLinkOf(h);
+  assert.ok(!/ann/.test(link));
+  assert.deepEqual(H.readyLink(link), { wt: "192.0.2.5:3388", gateway: "127.0.0.1:3390", hashes: [a, b], pin, user: "" });
+  assert.equal(H.readyLinkOf({ ...H.blank(), host: "127.0.0.1:3390" }), "");   // an xrdp host: the ?v= link, as before
 });

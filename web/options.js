@@ -100,11 +100,13 @@
       return { ...r, offered: true };
     });
   }
-  // the /gfx option for a list: the codecs offered, in the list's order (the order they are named
-  // is the client's order). AV1 and AV2 are on unless turned off, so an AV2:off and AV1:off come
-  // first, where they are not offered (an off names no place in the order); HEVC, H.264, RemoteFX
-  // and its progressive form are on only when named (FreeRDP turns off the ones a /gfx:… does not
-  // name). HEVC:<i444|i420>[:<10|8>] needs a client of release-20261201.1 or later.
+  // the /gfx option for a list: exactly the codecs offered, in the list's order (the order they are
+  // named is the client's order), and nothing else: a /gfx list = exactly the codecs named, AV1 and
+  // AV2 too, since FreeRDP release-20261120.2 (his fault 2, 2026-12-12: the page sent AV2:off and
+  // AV1:off first, from before that). HEVC:<i444|i420>[:<10|8>] needs a client of
+  // release-20261201.1 or later. Nothing offered: null, there is no "no codec" token (an empty
+  // "/gfx:" is refused, a list of only X:off means FreeRDP's default without X), so the page does
+  // not connect (noCodec) and says why.
   const chroma = (r) => (r.i444 ? "i444" : "i420");
   const TOKENS = {
     av2: (r) => [`AV2:${chroma(r)}`], av1: (r) => [`AV1:${chroma(r)}`],
@@ -114,8 +116,12 @@
   };
   function gfx(list, env) {
     const rows = offered(list, env).filter((r) => r.offered);
-    const off = [["av2", "AV2"], ["av1", "AV1"]].filter(([id]) => !rows.some((r) => r.id === id)).map(([, name]) => `${name}:off`);
-    return "/gfx:" + [...off, ...rows.flatMap((r) => TOKENS[r.id](r))].join(",");
+    return rows.length ? "/gfx:" + rows.flatMap((r) => TOKENS[r.id](r)).join(",") : null;
+  }
+  // a Video list with no codec offered (every row unticked, or only an HEVC this browser can't decode)
+  function noCodec(settings, env) {
+    const s = normalize(settings), list = listOf(s, env);
+    return !!list && gfx(list, env) === null;
   }
   // Save bandwidth: tell the server the link is slow (it drops wallpaper, themes and
   // animations) and offer the strongest bulk compression. Reduce server load: a LAN link and
@@ -140,7 +146,7 @@
   function generated(settings, env) {
     const s = normalize(settings), list = listOf(s, env);
     return [
-      ["video", list ? gfx(list, env) : "/gfx"],
+      ...(list && gfx(list, env) === null ? [] : [["video", list ? gfx(list, env) : "/gfx"]]),   // none: noCodec
       ["audio", s.audio ? "/sound" : "/audio-mode:2"],   // 2: the server plays nothing
       ...(s.mic ? [["mic", "/microphone"]] : []),        // off: the browser never asks for it
       // the browser's cameras (FreeRDP's rdpecam "emscripten" backend); off: never asked for
@@ -162,7 +168,7 @@
     return [...generated(settings, env).filter(([k]) => !taken.has(k)).map(([, o]) => o), ...words(extra)];
   }
   const isDefault = (settings) => { const s = normalize(settings); return Object.keys(DEFAULTS).every((k) => s[k] === DEFAULTS[k]); };
-  const api = { DEFAULTS, SCALES, SCREENS, VIDEO, BITS, PRESETS, hevcSays, hevcDecodes, normalize, codecList, listOf, offered, gfx, generated, overridden, resolve, isDefault };
+  const api = { DEFAULTS, SCALES, SCREENS, VIDEO, BITS, PRESETS, hevcSays, hevcDecodes, normalize, codecList, listOf, offered, gfx, noCodec, generated, overridden, resolve, isDefault };
   root.FreeRDPOptions = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);

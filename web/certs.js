@@ -26,7 +26,8 @@
   }
   function save(storage, all) { try { storage.setItem(KEY, JSON.stringify(all)); return true; } catch (e) { return false; } }
   // the store's file for a server address, as FreeRDP names it (certificate_data.c: the host name in
-  // lower case, "_", the port): "Host.example:3390" -> "host.example_3390.pem"; no port: 3389
+  // lower case, "_", the port): "Host.example:3388" -> "host.example_3388.pem"; no port: 3389,
+  // FreeRDP's own default port when /v: names none (the page always names one)
   function fileFor(address) {
     const m = /^\[([^\]]+)\](?::(\d+))?$/.exec(address) || /^([^:]+)(?::(\d+))?$/.exec(address);
     return m ? `${m[1].toLowerCase()}_${m[2] || 3389}.pem` : null;
@@ -70,6 +71,16 @@
     if (!(name in all)) return false;
     delete all[name]; return save(storage, all);
   }
+  // a kept certificate moves to another name of the store (from -> to), when "to" has none yet:
+  // a host whose connections now go by its server's own address (hosts.js, version 3) keeps the
+  // trust it had under the old one (20261212: FreeRDP's /v: was the gateway, 127.0.0.1:3390 for
+  // every WebTransport host). true when it moved
+  function move(storage, from, to) {
+    const all = load(storage);
+    if (!fileName(from) || !fileName(to) || from === to || !(from in all) || to in all) return false;
+    all[to] = all[from]; delete all[from];
+    return save(storage, all);
+  }
   // a pasted SHA-256: 64 hex digits, colons and spaces allowed -> lower-case hex; "" -> ""; else null
   function pinHex(text) {
     const t = String(text ?? "").trim();
@@ -92,7 +103,7 @@
     const changed = lines.some((l) => /\[tls_print_certificate_error\]/.test(l));
     return { presented: fp ? pinHex(fp[1]) : null, name: file ? file[1] : null, changed };
   }
-  const api = { KEY, DIR, load, put, take, forget, fileFor, address, fingerprint, pinHex, colons, certArg, refusal };
+  const api = { KEY, DIR, load, put, take, forget, move, fileFor, address, fingerprint, pinHex, colons, certArg, refusal };
   root.FreeRDPCerts = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);

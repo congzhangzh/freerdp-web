@@ -15,6 +15,34 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next (proposed: the release manager names the version and sets the manifest)
+
+- One address for FreeRDP's server (his fault 3, 2026-12-12): its own port, 3388, carries TCP, UDP and QUIC
+  together, and the page reaches it by WebTransport. The form's first field is now **Server** (host:3388; with
+  Direct TCP in the installed app, the RDP server); the WebSocket gateway moved into Advanced as the xrdp way,
+  and a new host has none (it was 127.0.0.1:3390). The safety notice shows the host's own route: this browser
+  → WebTransport → the server for FreeRDP's server, the gateway → SSH → 127.0.0.1:3389 line only for a host
+  that goes by its gateway. The hints say 3388 is FreeRDP's server (typed as a gateway: "put it in Server"),
+  3389 and 3390 only on the xrdp path; Safety and tunnels gains a 3388 row, the installed app's steps and the
+  Direct TCP hint say host:3388; every text in Chinese, Japanese and French. Copy link of a WebTransport host
+  gives its ready link (address, hashes, pin; never the user).
+- FreeRDP's /v: is the address the host connects as: its server for a host that goes by WebTransport (until
+  now the gateway, 127.0.0.1:3390, for every one of them). So its certificate is kept under the server's own
+  name (host_3388.pem), and two WebTransport servers no longer share one entry (a false "certificate changed").
+  The gateway's own socket still goes to the gateway, and a WebTransport fallback too. A host with no gateway
+  is WebTransport only in Automatic: a failure says why instead of trying a gateway that isn't there.
+- Saved hosts move once (state version 3), without loss: a host that goes by its gateway (xrdp) keeps
+  everything; a WebTransport host's kept certificate moves from the gateway's name to its server's where
+  exactly one saved host used the old name (with two or more it may be another server's: nothing moves, and the
+  server's name starts empty, trusted on first use, so never a false "certificate changed"); its memory of the
+  server moves along; a WebTransport-only host drops the 127.0.0.1:3390 it never used. Proof: the unit tests
+  (hosts, hosts-ui-use) and a live run against a FreeRDP server on one port (TLS over TCP and WebTransport over UDP on 3388): the ready link, a first use, and an old host whose certificate moved.
+- Video sends only the ticked codecs, in their order (his fault 2): no more `AV2:off`/`AV1:off` in front;
+  a /gfx list is exactly the codecs named since FreeRDP release-20261120.2. With no codec ticked the list says
+  so in red, "No codec is ticked: tick at least one, or choose Default order." (RDP Kit Client's words), with a
+  Default order button (Video back to Automatic, a bare /gfx), and Connect refuses with the same words; nothing
+  is sent (FreeRDP has no "no codec" list).
+
 ## 20261207.1
 
 - Security: the page checks the RDP server's certificate. Until now it accepted any certificate

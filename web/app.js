@@ -203,15 +203,18 @@ const status = (s, key = "", vars) => { statusLine = [s, key, vars]; $("status")
 
 // ---- the selected host (hosts-ui.js) fills the form; the form's edits go back into it
 const HostsUI = window.FreeRDPHostsUI;
-// the address field holds a gateway (WebSocket) or, with Direct TCP, the RDP server itself:
-// different addresses, kept apart in the host
+// The Server field: FreeRDP's server, one address on its mixed port 3388 (TCP, UDP and QUIC), reached
+// by WebTransport (the host's wtAddress); with Direct TCP (the installed app) the RDP server itself
+// (directHost). The WebSocket gateway, the xrdp way, is in Advanced (the host's "host"). His fault 3,
+// 2026-12-12: the page's main field was the gateway, 127.0.0.1:3390, and its hints spoke of 3389.
 function showTarget(h) {
   const direct = $("direct").checked;
   showTargetLabel();
-  $("host").placeholder = direct ? "rdp-server:3389" : "127.0.0.1:3390";
-  $("host").value = direct ? h.directHost : h.host;
+  $("server").placeholder = "rdp-server:3388";
+  $("server").value = direct ? h.directHost : h.wtAddress || "";
+  $("gateway").value = h.host;
 }
-function showTargetLabel() { $("hostLabel").textContent = $("direct").checked ? t("hop.rdp", "RDP server") : t("hop.gateway", "Gateway"); }
+function showTargetLabel() { $("hostLabel").textContent = $("direct").checked ? t("hop.rdp", "RDP server") : t("form.server", "Server"); }
 function showHost(h) {
   $("hostName").value = h.name;
   $("direct").checked = !!window.directSocketsAvailable && h.direct;
@@ -220,7 +223,6 @@ function showHost(h) {
   $("pass").value = "";
   $("extra").value = h.extra;
   $("transport").value = h.transport || "auto";
-  $("wtAddress").value = h.wtAddress || "";
   $("wtHashes").value = h.wtHashes || "";
   $("certPin").value = h.certPin || "";
   $("fs").checked = h.fullscreen;
@@ -230,13 +232,15 @@ function showHost(h) {
 // what the form says, into the selected host (passwords never)
 function storeFields() {
   const direct = $("direct").checked;
-  return HostsUI.update({ name: $("hostName").value.trim() || "Host", [direct ? "directHost" : "host"]: $("host").value.trim(),
+  return HostsUI.update({ name: $("hostName").value.trim() || "Host", [direct ? "directHost" : "wtAddress"]: $("server").value.trim(),
+    host: $("gateway").value.trim(),
     direct, user: $("user").value, extra: $("extra").value, fullscreen: $("fs").checked, session: readSession(),
-    transport: $("transport").value, wtAddress: $("wtAddress").value.trim(), wtHashes: $("wtHashes").value.trim(),
+    transport: $("transport").value, wtHashes: $("wtHashes").value.trim(),
     certPin: $("certPin").value.trim() });
 }
-for (const id of ["hostName", "host", "user", "extra", "wtAddress", "wtHashes", "certPin"]) $(id).addEventListener("input", storeFields);
-for (const id of ["transport", "wtAddress", "wtHashes"]) $(id).addEventListener("change", () => { storeFields(); updateSummary(); });
+for (const id of ["hostName", "server", "gateway", "user", "extra", "wtHashes", "certPin"]) $(id).addEventListener("input", storeFields);
+for (const id of ["transport", "server", "gateway", "wtHashes"]) $(id).addEventListener("change", () => { storeFields(); updateSummary(); updateRoute(); });
+$("wtHashes").addEventListener("input", updateRoute);
 $("fs").addEventListener("change", storeFields);
 HostsUI.onSelect((h, vaultOnly) => { if (vaultOnly) updateSummary(); else { again.forget(); showHost(h); } });
 const uiPrefs = (() => { try { return JSON.parse(localStorage.getItem("freerdp-web-ui") || "{}"); } catch (e) { return {}; } })();
@@ -412,6 +416,12 @@ function renderCodecs(s) {
     return li;
   });
   items.push(el("li", "fixed", t("codec.basics", "Planar, ClearCodec and uncompressed: always there, for what the others leave")));
+  // nothing offered: said in red, with the way back (the same words as RDP Kit Client); Connect refuses
+  if (!rows.some((r) => r.offered)) {
+    const none = el("li", "none", t("codec.none", "No codec is ticked: tick at least one, or choose Default order."));
+    const back = el("button", "small", t("codec.defaultOrder", "Default order")); back.type = "button"; back.dataset.act = "default";
+    none.append(" ", back); items.unshift(none);
+  }
   box.replaceChildren(...items);
 }
 // W3: what the selected host's server said last time, in the form: a note under Video's list (the
@@ -471,6 +481,8 @@ $("codecList").addEventListener("change", (e) => {
 });
 $("codecList").addEventListener("click", (e) => {
   const act = e.target.dataset?.act, id = e.target.closest("li")?.dataset.id;
+  // Default order: Video back to Automatic, the client's own order (a bare /gfx), the list kept for later
+  if (act === "default") { setRadio("codec", "auto"); HostsUI.update({ session: readSession() }); updateSessionText(); return; }
   if ((act !== "up" && act !== "down") || !id) return;
   changeCodecs((list) => { const i = list.findIndex((x) => x.id === id), j = act === "up" ? i - 1 : i + 1;
     if (j >= 0 && j < list.length) [list[i], list[j]] = [list[j], list[i]]; });
@@ -542,10 +554,10 @@ function updateSummary() {
   if ($("direct").checked) parts.push(t("summary.direct", "Direct TCP (installed app), no gateway"));
   const h = HostsUI.current();
   if (!$("direct").checked) {
-    const tr = $("transport").value, set = $("wtAddress").value.trim() && $("wtHashes").value.trim();
+    const tr = $("transport").value, address = $("server").value.trim(), set = address && $("wtHashes").value.trim();
     if (tr === "webtransport") parts.push(t("summary.wtOnly", "WebTransport only"));
     else if (tr === "websocket") parts.push(t("summary.wsOnly", "WebSocket gateway only"));
-    else if (set) parts.push(t("summary.wtAuto", `WebTransport to ${$("wtAddress").value.trim()}, the gateway if it fails`, { address: $("wtAddress").value.trim() }));
+    else if (set && $("gateway").value.trim()) parts.push(t("summary.wtAuto", `WebTransport to ${address}, the gateway if it fails`, { address }));
   }
   if (h.vault) parts.push(h.vaultSaved ? t("summary.vaultSaved", "Password from the passkey vault") : t("summary.vaultOn", "Passkey vault on, no password saved yet"));
   if ($("extra").value.trim()) parts.push(t("summary.extra", "Extra options: " + $("extra").value.trim(), { extra: $("extra").value.trim() }));
@@ -582,34 +594,65 @@ function showHotkeys() {
 }
 showHotkeys();
 
-// ---- the one-line SSH command of the safety notice: the local end follows the gateway's
-// port; on the server, websockify stays on 3390, next to RDP on 3389. user@server is fixed
-// text, never the User field: the notice is what a screen share or a recording shows first
-// An RDP server's own port typed as the gateway (his first try with the kit's server, 2026-12-07:
-// host:3388): the page reaches RDP only through a WebSocket gateway or by WebTransport, so it says
-// so as he types; Connect still tries (a gateway may be set up on any port)
-const RDP_PORTS = new Set(["3389", "3388"]);
+// ---- the route of the safety notice, for the selected host (his fault 3, 2026-12-12: one address for
+// FreeRDP's server, 3388, WebTransport first; 3390 and 3389 only on the xrdp path):
+//  - FreeRDP's server: this browser → WebTransport → the server's address (UDP doesn't cross an SSH
+//    tunnel: no SSH line);
+//  - a host that goes by its gateway (xrdp): this browser → gateway → SSH → RDP 127.0.0.1:3389, and the
+//    one-line SSH command: its local end follows the gateway's port, websockify stays on the server's
+//    3390, next to xrdp on 3389. user@server is fixed text, never the User field: the notice is what a
+//    screen share or a recording shows first;
+//  - Direct TCP (the installed app): this browser → TCP → the RDP server.
+// What the form says now, as a host (Memory.addressOf decides the way, as at Connect)
+const formHost = () => ({ direct: $("direct").checked, directHost: $("server").value.trim(), wtAddress: $("server").value.trim(),
+  host: $("gateway").value.trim(), transport: $("transport").value });
+const byGateway = (h) => !h.direct && !FreeRDPServerMemory.goesByWebTransport(h) && !!h.host;
+// An address typed in the wrong field, said as he types; Connect still tries (a server may use any port).
+// Server: 3390 is xrdp's gateway, 3389 an RDP port behind one. Gateway: 3388 is FreeRDP's server itself,
+// 3389 an RDP port (the page reaches RDP only through a WebSocket gateway or by WebTransport).
+const portOf = (v) => /:(\d{1,5})$/.exec(v.trim())?.[1];
 function portHint() {
-  const port = /:(\d{1,5})$/.exec($("host").value.trim())?.[1];
-  const show = !$("direct").checked && RDP_PORTS.has(port);
-  $("portHint").hidden = !show;
-  if (show) $("portHint").textContent = t("form.rdpPort", `${port} is usually an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter the gateway (websockify, usually port 3390), or, for FreeRDP's shadow server with WebTransport, put this address in Advanced as the WebTransport address.`, { port });
+  const port = portOf($("gateway").value);
+  const text = $("direct").checked ? ""
+    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself (TCP, UDP and QUIC together): put it in Server above, which reaches it by WebTransport. A gateway is only for xrdp.")
+    : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. For xrdp, enter websockify's port (usually 3390); FreeRDP's server needs no gateway.`)
+    : "";
+  $("portHint").hidden = !text; $("portHint").textContent = text;
+  serverHint();
+}
+function serverHint() {
+  const h = formHost(), port = portOf($("server").value);
+  const text = h.direct ? ""
+    : port === "3390" ? t("form.server3390", "3390 is usually xrdp's WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
+    : port === "3389" ? t("form.server3389", "3389 is xrdp's or Windows' own RDP port, which the page reaches only through a WebSocket gateway (Advanced). FreeRDP's server listens on 3388.")
+    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the xrdp way.`, { gateway: h.host })
+    : h.wtAddress && h.transport !== "websocket" && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server and open the link it prints.")
+    : "";
+  $("serverHint").hidden = !text; $("serverHint").textContent = text;
 }
 function updateRoute() {
   portHint();
-  const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec($("host").value.trim());
+  const h = formHost(), gw = byGateway(h);
+  $("hopGatewayItem").hidden = !gw;
+  $("routeSsh").hidden = !gw; $("routeWt").hidden = gw || h.direct;
+  $("hopVia").textContent = gw ? "SSH" : h.direct ? "TCP" : "WebTransport";
+  $("hopEndName").textContent = gw || h.direct ? t("hop.rdp", "RDP server") : t("hop.server", "FreeRDP's server");
+  $("hopEnd").textContent = gw ? "127.0.0.1:3389" : $("server").value.trim() || "rdp-server:3388";
+  if (!gw) return;
+  $("hopGateway").textContent = h.host;
+  const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec(h.host);
   const port = m ? m[1] : "3390";
-  $("hopGateway").textContent = $("direct").checked ? t("hop.none", "none (direct TCP)") : $("host").value.trim() || "127.0.0.1:3390";
   $("sshCmd").textContent = `ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`;
 }
-$("host").addEventListener("input", updateRoute);
+$("server").addEventListener("input", updateRoute);
+$("gateway").addEventListener("input", updateRoute);
 $("copyCmd").onclick = () => navigator.clipboard.writeText($("sshCmd").textContent).then(
   () => { $("copyCmd").textContent = t("copied", "Copied"); setTimeout(() => { $("copyCmd").textContent = t("copy", "Copy"); }, 1500); },
   () => { getSelection().selectAllChildren($("sshCmd")); $("copyCmd").textContent = t("copyPress", "Press Ctrl+C"); });
 
 // ---- Advanced: direct TCP and the passkey vault
 function showDirectHint() {
-  if (window.directSocketsAvailable) $("directHint").textContent = t("adv.directHint", "This installed app can open TCP itself: enter the RDP server, usually host:3389.");
+  if (window.directSocketsAvailable) $("directHint").textContent = t("adv.directHint2", "This installed app can open TCP itself: enter the RDP server in Server, host:3388 for FreeRDP's server (3389 for xrdp or Windows).");
   else {
     // DOM calls, not innerHTML: the installed app enforces Trusted Types and would refuse a string
     const how = Object.assign(document.createElement("a"), { href: "install.html", textContent: t("adv.directHow", "How to install it") });
@@ -619,7 +662,9 @@ function showDirectHint() {
 if (!window.directSocketsAvailable) $("direct").disabled = true;
 showDirectHint();
 $("direct").addEventListener("change", () => {
-  storeFields(); showTarget(HostsUI.current());
+  // only the choice: the Server field still shows the other way's address (storeFields would put it
+  // into this way's, the server's 3388 into Direct TCP's or back)
+  HostsUI.update({ direct: $("direct").checked }); showTarget(HostsUI.current());
   updateRoute(); updateSummary();
 });
 
@@ -1961,7 +2006,7 @@ function webTransportTick(strs) {
   const text = strs.SERVER_WEBTRANSPORT;
   if (!text || text === wtSeen) return;
   wtSeen = text;
-  const gateway = gatewayRoute(info.server).host.replace(/:\d+$/, "");
+  const gateway = info.gateway ? gatewayRoute(info.gateway).host.replace(/:\d+$/, "") : "";
   const change = HostsUI.learnWebTransport(info.hostId, info.server, text, gateway);
   if (change === "new") {
     status("WebTransport ready for next connect", "status.wtReady");
@@ -2430,9 +2475,22 @@ async function connect(againPassword = null, retrying = false) {
     }
     noPassword.asked = false;
     const session = readSession();
-    const route = gatewayRoute(host.host, host.direct);
-    if (!host.direct) Module.websocket.url = route.secure ? "wss://" : "ws://";
-    const resolved = { ...host, host: route.host, extra: FreeRDPOptions.resolve(session, host.extra, codecEnv()).join(" ") };
+    // his fault 2 (2026-12-12): no codec ticked is never sent as anything (there is no "no codec" in
+    // /gfx); Connect says so, and the list's note offers Default order (renderCodecs)
+    if (FreeRDPOptions.noCodec(session, codecEnv()) && !FreeRDPOptions.overridden(host.extra).includes("video")) {
+      $("sessionPanel").open = true;
+      throw new Error(t("codec.none", "No codec is ticked: tick at least one, or choose Default order."));
+    }
+    // FreeRDP's /v: is the address the host connects as (HostsUI.use: its server by WebTransport, its
+    // gateway, or Direct TCP's server): its certificate is kept under that name (certs.js). Until
+    // 20261212 it was always the gateway, 127.0.0.1:3390 for every WebTransport host. The gateway's
+    // own socket still goes to the gateway (the WebSocket class below, wt-shim's fallback).
+    const server = host.server ?? host.host;
+    const route = host.direct ? gatewayRoute(server, true) : host.host ? gatewayRoute(host.host) : null;
+    if (route && !host.direct) Module.websocket.url = route.secure ? "wss://" : "ws://";
+    conn.gatewayUrl = route && !host.direct ? `${route.secure ? "wss" : "ws"}://${route.host}/` : null;
+    const resolved = { ...host, host: host.direct || server === host.host ? route.host : server,
+      extra: FreeRDPOptions.resolve(session, host.extra, codecEnv()).join(" ") };
     let args;
     try { args = FreeRDPVault.connectionArgs(resolved, size, scale); } finally { resolved.password = ""; }
     clipboardOn = !args.some((a) => /^-clipboard$|^[/+]clipboard:(?:off|false)$/i.test(a));
@@ -2441,6 +2499,7 @@ async function connect(againPassword = null, retrying = false) {
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
     const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
     if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
+    if (wt) wt.gatewayUrl = conn.gatewayUrl;   // a fallback goes to the gateway, not to /v: (the server)
     conn.wtFailed = null; conn.wtFell = false;
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
@@ -2450,9 +2509,13 @@ async function connect(againPassword = null, retrying = false) {
       if (wt?.skip) wtHooks.fallback(wt.skip);
       const Base = wt && !wt.skip ? FreeRDPWebTransport.socketClass(NativeWebSocket, wt, wtHooks) : NativeWebSocket;
       if (wt && !wt.skip) log(wt.fail ? `[page] WebTransport only, but ${wt.fail}` : `[page] WebTransport to ${wt.url}${wt.fallback ? `, the gateway if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: WebTransport only)"}`);
+      const gatewayUrl = Base === NativeWebSocket ? conn.gatewayUrl : null;
       window.WebSocket = class extends Base {
         static counted = true;
         constructor(url, protocols) {
+          // straight to the gateway: its own address (FreeRDP asks for /v:, which is the gateway's for an
+          // xrdp host, the same URL, and the server's for a WebTransport host this browser can't reach so)
+          if (gatewayUrl) url = gatewayUrl;
           super(url, protocols);
           this.addEventListener("open", () => { conn.opened = true; });
           const hop = mixedBlocked(String(url));
@@ -2466,7 +2529,7 @@ async function connect(againPassword = null, retrying = false) {
     trackSockets();
     sessionPassword = host.password;
     if (modularClient()) again.keep(selectedId, host.password);
-    info.started = Date.now(); info.server = host.host; info.hostId = selectedId;
+    info.started = Date.now(); info.server = server; info.gateway = host.direct ? "" : host.host; info.hostId = selectedId;
     { const n = window.freerdpNet || { rx: 0, tx: 0 }; info.netBase = { rx: n.rx, tx: n.tx }; }
     info.transport = host.direct ? t("info.direct", "direct TCP (IWA)")
       : wt?.skip ? info.transport   // wtHooks.fallback() said it
@@ -2708,7 +2771,7 @@ function sessionEnded(unexpected, why = "") {
 // certificate" pins the presented one to this host (Advanced shows it) and connects again
 let certOffer = null;
 async function certRefused(cert) {
-  const h = HostsUI.current(), where = cert.name ? FreeRDPCerts.address(cert.name) : h.host;
+  const h = HostsUI.current(), where = cert.name ? FreeRDPCerts.address(cert.name) : FreeRDPHosts.serverAddress(h);
   const pin = FreeRDPCerts.pinHex(h.certPin);
   let trusted = pin ? FreeRDPCerts.colons(pin) : "";
   if (!trusted && cert.name) {
@@ -2942,7 +3005,7 @@ function showMicTitle() {
 }
 function showFsButton() { $("tbFs").textContent = document.fullscreenElement || filling ? t("tb.window", "Window") : t("tb.fullscreen", "Full screen"); }
 globalThis.FreeRDPi18n?.onChange(() => {
-  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); portHint(); showLogView();
+  showTargetLabel(); showGo(); showMicTitle(); showCamera(); showUsb(); showFsButton(); showPinTitle(); showScreensButton(); showDirectHint(); updateRoute(); showLogView();
   updateSessionText(); showHotkeys(); updateRoute(); status(...statusLine);
 });
 

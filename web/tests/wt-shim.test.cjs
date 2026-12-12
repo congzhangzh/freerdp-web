@@ -12,7 +12,8 @@ if (typeof globalThis.CloseEvent !== "function") {   // Node before 23
 }
 
 const HASH = "3f".repeat(32);
-const host = (o) => ({ transport: "auto", wtAddress: "rdp.example:3389", wtHashes: HASH, ...o });
+// a host with a gateway to fall back to (host); FreeRDP's server alone has none (see "no gateway" below)
+const host = (o) => ({ transport: "auto", host: "127.0.0.1:3390", wtAddress: "rdp.example:3389", wtHashes: HASH, ...o });
 
 test("hashes: hex with or without colons, one or several, nothing else", () => {
   assert.strictEqual(W.parseHashes("").length, 0);
@@ -341,4 +342,28 @@ test("localAccess: asked only from a more public page; its state read; a long wa
   assert.strictEqual(await W.localAccess(host({ transport: "websocket" }), "example.github.io", true, perms({ "local-network": "prompt" })), null);
   const loop = await W.localAccess(host({ wtAddress: "127.0.0.1:3388" }), "10.0.0.9", true, perms({ "loopback-network": "prompt" }));
   assert.strictEqual(loop.space, "loopback");   // a local page to this machine asks too
+});
+
+// his fault 3 (2026-12-12): FreeRDP's server alone (its ready link: no gateway) is WebTransport only in
+// Automatic too; a fallback, where there is a gateway, goes to the gateway's own address, never to /v:
+test("no gateway: Automatic is WebTransport only (no fallback, no wait for one); without a hash the browser's own trust", () => {
+  const p = W.plan(host({ host: "", wtAddress: "192.0.2.5:3388" }), true);
+  assert.strictEqual(p.url, "https://192.0.2.5:3388/rdp"); assert.strictEqual(p.fallback, false);
+  const bare = W.plan(host({ host: "", wtAddress: "192.0.2.5:3388", wtHashes: "" }), true);
+  assert.strictEqual(bare.url, "https://192.0.2.5:3388/rdp"); assert.strictEqual(bare.hashes.length, 0);
+  assert.ok(W.plan(host({ host: "", wtAddress: "192.0.2.5:3388" }), false).fail, "no WebTransport here: says so, no gateway to try");
+  assert.strictEqual(W.plan(host({ host: "", wtAddress: "" }), true), null);
+});
+test("a fallback opens the gateway's own address (gatewayUrl), not the URL FreeRDP built from /v:", async () => {
+  class FakeWT { constructor() { this.ready = Promise.reject(new Error("Opening handshake failed")); this.closed = this.ready; } close() {} }
+  const made = [];
+  class FakeWs { constructor(url) { made.push(url); } }
+  globalThis.WebTransport = FakeWT;
+  try {
+    const p = { ...W.plan(host(), true), gatewayUrl: "ws://127.0.0.1:3390/" };
+    const Cls = W.socketClass(FakeWs, p, {});
+    new Cls("ws://rdp.example:3389/", ["binary"]);
+    await new Promise((r) => setTimeout(r, 20));
+    assert.deepStrictEqual(made, ["ws://127.0.0.1:3390/"]);
+  } finally { delete globalThis.WebTransport; }
 });

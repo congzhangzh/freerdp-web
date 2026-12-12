@@ -165,7 +165,7 @@ const type = (id, value) => ev(`(() => { const e = document.getElementById('${id
   e.dispatchEvent(new Event('input', { bubbles: true })); return true; })()`);
 await type("user", "synthetic-user");
 await ev("document.getElementById('hostNew').click(), true");
-await type("hostName", "Lab"); await type("host", "127.0.0.1:13390"); await type("user", "lab-user");
+await type("hostName", "Lab"); await type("gateway", "127.0.0.1:13390"); await type("user", "lab-user");
 check("New host: a second host, selected, named as typed", JSON.stringify(await hosts()) === JSON.stringify(["My server", "Lab*"]));
 check("the SSH line: local port from the gateway, websockify on the server's 3390, never the typed user",
   await ev("document.getElementById('sshCmd').textContent") === "ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:13390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389");
@@ -174,7 +174,35 @@ check("the host bar shows the gateway, never a user", await (async () => { const
   return bar.includes("127.0.0.1:13390") && !/lab-user|synthetic-user/.test(bar); })());
 await ev("document.querySelector('#hostList .host').click(), true");
 check("selecting a host shows its own settings", await ev("document.getElementById('user').value") === "synthetic-user"
-  && await ev("document.getElementById('host').value") === "127.0.0.1:3390");
+  && await ev("document.getElementById('server').value") === "" && await ev("document.getElementById('gateway').value") === "");
+
+// his fault 3 (2026-12-12): FreeRDP's server is one address, port 3388 (TCP, UDP and QUIC), by WebTransport;
+// 3390 and 3389 only on the xrdp path (the gateway in Advanced)
+const routeText = () => ev("document.getElementById('route').innerText");
+check("a new host: the route goes to FreeRDP's server on 3388 by WebTransport; no 3389, no 3390, no SSH line",
+  /3388/.test(await routeText()) && !/3389|3390/.test(await routeText()) && await ev("document.getElementById('routeSsh').hidden")
+  && await ev("document.getElementById('server').placeholder") === "rdp-server:3388"
+  && await ev("document.getElementById('hostLabel').textContent") === "Server", await routeText());
+check("the WebSocket gateway is in Advanced, named the xrdp way", await ev("!!document.querySelector('#advancedPanel #gateway')")
+  && /xrdp/.test(await ev("document.getElementById('gateway').closest('label').textContent")));
+const hint = (id) => ev(`document.getElementById('${id}').hidden ? "" : document.getElementById('${id}').textContent`);
+await type("gateway", "192.0.2.4:3388");
+const hint3388 = await hint("portHint");
+check("3388 typed as the gateway: the hint says it is FreeRDP's server itself, never 'not a gateway'",
+  /FreeRDP's server itself/.test(hint3388) && /Server above/.test(hint3388) && !/not a gateway/.test(hint3388), hint3388);
+await type("gateway", "192.0.2.4:3389");
+check("3389 typed as the gateway: an RDP port, named on the xrdp path", /not a gateway/.test(await hint("portHint")) && /xrdp/.test(await hint("portHint")));
+await type("gateway", ""); await type("server", "192.0.2.4:3390");
+check("3390 typed as the server: xrdp's gateway, which goes in Advanced", /xrdp's WebSocket gateway/.test(await hint("serverHint")));
+await type("server", "192.0.2.4:3388");
+check("the server on 3388 without hashes: the hint says the ready link fills them", /rdp-kit-server link/.test(await hint("serverHint"))
+  && await hint("portHint") === "" && await ev("document.getElementById('hopEnd').textContent") === "192.0.2.4:3388");
+await type("server", "");
+check("back to empty: no hint", await hint("serverHint") === "" && await hint("portHint") === "");
+// from here on this host is an xrdp host (the checks below export, import and link it by its gateway)
+await type("gateway", "127.0.0.1:3390");
+check("an xrdp host: the route shows its gateway, SSH and xrdp's 3389, with the SSH line", /127\.0\.0\.1:3390[\s\S]*SSH[\s\S]*127\.0\.0\.1:3389/.test(await routeText())
+  && !await ev("document.getElementById('routeSsh').hidden") && /via the WebSocket gateway|goes through the WebSocket gateway 127\.0\.0\.1:3390/.test(await hint("serverHint")));
 
 // the passkey vault is a per-host choice, off by default
 const vaultShown = () => ev("!document.getElementById('vaultPanel').hidden");
@@ -318,7 +346,7 @@ check("full screen: the page enters it and leaves it", clickIn && clickOut && fs
 // session settings as a user clicks them; the mstsc shortcuts; a gateway port with no server
 await ev(`(() => { for (const s of ['input[name=codec][value="bandwidth"]', 'input[name=strategy][value="bandwidth"]',
   '#optClipboard', 'input[name=keys][value="mstsc"]', '#sessionPanel > summary']) document.querySelector(s).click();
-  document.getElementById('host').value = '127.0.0.1:1'; document.getElementById('user').value = 'synthetic-user';
+  document.getElementById('gateway').value = '127.0.0.1:1'; document.getElementById('user').value = 'synthetic-user';
   document.getElementById('pass').value = 'synthetic-password';
   return true; })()`);
 // Video: Least data, every codec in the server's own order (Least CPU depends on the browser's hardware);
@@ -371,18 +399,46 @@ check("mstsc: Ctrl + Alt + End sends Ctrl + Alt + Delete", logs.includes("[page]
 const pick = await ev(`(() => {
   const all = [...document.querySelectorAll('#hostList .host')].map((b, i) => ({ i, on: b.getAttribute('aria-checked') === 'true',
     where: b.querySelector('span').textContent }));
-  return all.find((h) => !h.on && all.filter((o) => o.where === h.where).length === 1);
+  return all.find((h) => !h.on && /:[0-9]+$/.test(h.where) && all.filter((o) => o.where === h.where).length === 1);   // a host with an address
 })()`);
+if (!pick) console.log("hosts at the link check: " + await ev("JSON.stringify([...document.querySelectorAll('#hostList .host')].map((b) => b.textContent))"));
 await send("Page.navigate", { url: `${ORIGIN}/index.html?v=${pick.where}` }); await sleep(1500);
 check(`a link with a saved host's address selects that host (${pick.where})`,
   (await hosts())[pick.i].endsWith("*") && await ev("location.search") === "", `${JSON.stringify(await hosts())}, ${await ev("location.search")}`);
 await send("Page.navigate", { url: `${ORIGIN}/index.html?v=192.0.2.7:3390` }); await sleep(1500);
 const linked = await hosts();
 check("a link with a new address adds a host for it", linked.length === 5 && linked[4] === "192.0.2.7:3390*"
-  && await ev("document.getElementById('host').value") === "192.0.2.7:3390", JSON.stringify(linked));
+  && await ev("document.getElementById('gateway').value") === "192.0.2.7:3390", JSON.stringify(linked));
 await ev("document.getElementById('hostLink').click(), true"); await sleep(300);
 check("Copy link gives the host's link", (await ev("document.getElementById('hostStatus').textContent")).includes("/index.html?v=192.0.2.7:3390"),
   await ev("document.getElementById('hostStatus').textContent"));
+
+// the PO's must (b), 20261212: the server's ready link fills the Server field (its 3388 address), no gateway
+const H1 = "3f".repeat(32), PIN = "07".repeat(32);
+await send("Page.navigate", { url: `${ORIGIN}/index.html?ready=1#wt=192.0.2.8:3388&hashes=${H1}&pin=${PIN}&user=link-user` }); await sleep(1500);
+check("the ready link: a new host whose Server is the link's 3388 address, no gateway, WebTransport on the route",
+  await ev("document.getElementById('server').value") === "192.0.2.8:3388" && await ev("document.getElementById('gateway').value") === ""
+  && await ev("document.getElementById('hopEnd').textContent") === "192.0.2.8:3388" && !/3389|3390/.test(await routeText())
+  && (await hosts()).at(-1) === "192.0.2.8:3388*", `${JSON.stringify(await hosts())} ${await routeText()}`);
+await ev("document.getElementById('hostLink').click(), true"); await sleep(300);
+check("Copy link of that host is a ready link again (address, hashes, pin; never the user)",
+  (await ev("document.getElementById('hostStatus').textContent")).includes(`#wt=192.0.2.8:3388&hashes=${H1}&pin=${PIN}`)
+  && !(await ev("document.getElementById('hostStatus').textContent")).includes("link-user"), await ev("document.getElementById('hostStatus').textContent"));
+
+// his fault 2 (20261212): no codec ticked is never sent; the list says so in red and offers Default order; Connect refuses
+await ev(`(() => { document.querySelector('input[name=codec][value="custom"]').click();
+  // each click redraws the list: the next ticked box is looked up again
+  for (let c, n = 0; (c = document.querySelector('#codecList input[data-act=on]:checked')) && n < 10; n++) c.click(); return true; })()`); await sleep(200);
+const none = await ev("document.querySelector('#codecList li.none')?.textContent ?? ''");
+check("no codec ticked: the list says so, with Default order", /^No codec is ticked: tick at least one, or choose Default order\./.test(none) && /Default order$/.test(none), none);
+check("no codec ticked: the preview sends no /gfx at all, and no ':off'", !/gfx|:off/.test(await ev("document.getElementById('preview').textContent")),
+  await ev("document.getElementById('preview').textContent"));
+await ev("document.getElementById('pass').value = 'x', document.getElementById('go').click(), true"); await sleep(500);
+check("no codec ticked: Connect refuses with the same words", /^No codec is ticked/.test(await ev("document.getElementById('status').textContent")),
+  await ev("document.getElementById('status').textContent"));
+await ev("document.querySelector('#codecList [data-act=default]').click(), true"); await sleep(200);
+check("Default order: Video back to Automatic, a bare /gfx", await ev("document.querySelector('input[name=codec]:checked').value") === "auto"
+  && /^\/gfx /.test(await ev("document.getElementById('preview').textContent")));
 check("no page errors", !logs.some((l) => l.startsWith("EXCEPTION")), logs.filter((l) => l.startsWith("EXCEPTION")).join("; "));
 
 writeFileSync(join(out, "page.log"), logs.join("\n") + "\n");

@@ -129,7 +129,8 @@ try {
 
       // C: the same https page, a wss:// gateway
       await open(`https://127.0.0.1:${HTTPS}/index.html?u=test&fs=0`);
-      await type("#host", `wss://127.0.0.1:${WSS}`);
+      await js(`document.getElementById("advancedPanel").open = true`);   // the gateway is in Advanced since 20261212
+      await type("#gateway", `wss://127.0.0.1:${WSS}`);
       reached.wss = 0;
       await connect();
       check(`C: from the https page Safari reaches a wss:// gateway (wss://127.0.0.1:${WSS})`, await waitFor(() => reached.wss > 0, 20000), `${reached.wss} socket(s)`);
