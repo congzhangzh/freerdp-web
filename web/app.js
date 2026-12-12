@@ -1550,8 +1550,11 @@ function filesFromSession(bytes) {
   if (!list) { log("[page] files: the server's list was refused"); return; }
   filesState.session = list; filesState.offered = null;
   log(`[page] files: the session offers ${list.files} files, ${list.size} bytes`);
-  filesShow(`${filesCount(list.files)}, ${CF.sizeText(list.size)}`, "files.offer",
-    { all: `${filesCount(list.files)}, ${CF.sizeText(list.size)}` }, true);
+  const all = `${filesCount(list.files)}, ${CF.sizeText(list.size)}`, top = CF.topNames(list);
+  // the names, quoted in the visitor's language: “a.txt”, “photos” and 2 more: 9 files, 4 MB
+  let names = top.names.map((name) => t("files.quoted", `“${name}”`, { name })).join(t("files.sep", ", "));
+  if (top.more) names = t("files.andMore", `${names} and ${top.more} more`, { names, n: top.more });
+  filesShow(`${names}: ${all}`, "files.offerNamed", { names, all }, true);
 }
 function filesData(stream, ok, bytes) {
   const wait = filesState.waits.get(stream);

@@ -113,3 +113,14 @@ test("files in a session: the client's offer, unless the server said no", () => 
   assert.strictEqual(says(-1), true);     // its channel isn't up yet: the offer itself says so
   assert.strictEqual(says(0), false);
 });
+test("the Save bar names what was copied: the top level, at most 3, long names cut (rough edge b)", () => {
+  const list = C.parseList(C.buildList([
+    {path: "report.pdf", size: 10}, {path: "photos", dir: true}, {path: "photos/a.jpg", size: 5},
+    {path: "photos/b.jpg", size: 5}, {path: "x".repeat(60) + ".txt", size: 1}, {path: "notes.txt", size: 2}]));
+  const top = C.topNames(list);
+  assert.deepEqual(top.names.slice(0, 2), ["report.pdf", "photos"]);
+  assert.equal([...top.names[2]].length, 40); assert.ok(top.names[2].endsWith("…"));
+  assert.equal(top.more, 1);
+  assert.deepEqual(C.topNames(C.parseList(C.buildList([{path: "one.txt", size: 3}]))), {names: ["one.txt"], more: 0});
+  assert.deepEqual(C.topNames(null), {names: [], more: 0});
+});

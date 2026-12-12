@@ -161,7 +161,20 @@
     return typeof m._freerdp_web_clipboard_server_files !== "function" || m._freerdp_web_clipboard_server_files() !== 0;
   }
 
-  const api = { allowed, SIZE, RANGE, buildList, parseList, cleanPath, fromItems, fromFiles, freeName, sizeText, crc32, zipEntry, zipEnd };
+  // What the Save bar names (rough edge b, 2026-12-12: it said "1 file, 12 KB" and no name): the
+  // copied items as the visitor picked them, i.e. the top level of the list (a file, or a folder
+  // with what is in it), the first `max` of them, each cut to `width` characters; more: how many
+  // others. @return { names: [string], more: number }
+  function topNames(list, max = 3, width = 40) {
+    const tops = [];
+    for (const e of list?.entries ?? []) {
+      const top = String(e.path).split("/")[0];
+      if (top && !tops.includes(top)) tops.push(top);
+    }
+    const cut = (n) => ([...n].length > width ? [...n].slice(0, width - 1).join("") + "…" : n);
+    return { names: tops.slice(0, max).map(cut), more: Math.max(0, tops.length - max) };
+  }
+  const api = { allowed, SIZE, RANGE, buildList, parseList, topNames, cleanPath, fromItems, fromFiles, freeName, sizeText, crc32, zipEntry, zipEnd };
   root.FreeRDPClipFiles = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);
