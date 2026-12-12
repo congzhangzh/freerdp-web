@@ -2510,7 +2510,7 @@ async function connect(againPassword = null, retrying = false) {
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
     // FreeRDP's own UDP (RDP-UDP beside TCP) in the installed app, by Direct Sockets UDP (tcp-shim.js;
     // agreed with the FreeRDP/kit side 2026-12-12): only with a client that has it (its SOCKFS hook says
-    // so in Module.freerdpTransports), where UDPSocket exists, for a host not set to TCP only, and not
+    // so in Module.freerdpTransports: the page's Module is the instance createFreeRDP resolved to), where UDPSocket exists, for a host not set to TCP only, and not
     // when Extra options already choose a multitransport. Module.websocket.udp is the hook's opt-in:
     // without it a datagram socket is refused and FreeRDP stays on TCP.
     const udp = directUdp(host, args);
@@ -2622,7 +2622,7 @@ const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
   : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
 // whether this connection offers FreeRDP's own UDP (RDP-UDP), see connect()
 function directUdp(host, args) {
-  return !!(host.direct && window.directUdpAvailable && globalThis.Module?.freerdpTransports?.rdpeudp === true
+  return !!(host.direct && window.directUdpAvailable && Module?.freerdpTransports?.rdpeudp === true
     && host.transport !== "websocket" && !args.some((a) => /^[/+-]multitransport\b/i.test(a)));
 }
 // what carries the session after WebTransport failed: the gateway, or Direct TCP in the installed app
