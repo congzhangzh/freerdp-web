@@ -444,3 +444,17 @@ test("installed app, WebTransport fails: Direct TCP gets FreeRDP's own URL, and 
   assert.match(said[0], /doesn't say which/);
   s.close();
 });
+
+test("RDP-UDP: FreeRDP's lines say whether its tunnel came up, failed or was declined (the page says TCP only)", () => {
+  const L = (s) => W.rdpUdpLine(s);
+  assert.deepStrictEqual(L("[14:02:11:123] [7:9] [INFO][com.freerdp.core.multitransport] - [rdpudp_x]: RDP-UDP connected, protocol version 0x0101, MTU 1232"), { state: "up" });
+  assert.deepStrictEqual(L("[INFO][com.freerdp.core.multitransport] - UDP multitransport tunnel ready (RDP-UDP version 0x0101)"), { state: "up" });
+  assert.deepStrictEqual(L("[INFO][com.freerdp.core.multitransport] - setting up a reliable UDP tunnel for request 1"), { state: "trying" });
+  assert.deepStrictEqual(L("[WARN][com.freerdp.core.multitransport] - RDP-UDP connection failed: no SYN+ACK after 5 tries"), { state: "failed", why: "no SYN+ACK after 5 tries" });
+  assert.deepStrictEqual(L("[WARN][com.freerdp.core.multitransport] - UDP multitransport tunnel failed: Tunnel Create Response reported a failure"), { state: "failed", why: "Tunnel Create Response reported a failure" });
+  assert.deepStrictEqual(L("[INFO][com.freerdp.core.multitransport] - UDP tunnel failed, continuing session on TCP"), { state: "failed", why: "" });
+  assert.deepStrictEqual(L("[udp-shim] fd00::5:3388: NotAllowedError: Permission denied"), { state: "failed", why: "NotAllowedError: Permission denied" });
+  assert.deepStrictEqual(L("[INFO][com.freerdp.core.multitransport] - declining UDP, the main connection goes through a gateway"), { state: "declined", why: "the main connection goes through a gateway" });
+  assert.strictEqual(L("[udp-shim] box:3388: UDP via Direct Sockets"), null);   // opened: not an outcome yet
+  assert.strictEqual(L("[INFO][com.freerdp.core] - anything else"), null);
+});

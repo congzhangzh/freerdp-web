@@ -197,6 +197,23 @@
     return { patch: { wtAddress: address, wtHashes: told.hashes }, change };
   }
 
+  // FreeRDP's own UDP beside TCP (RDP-UDP, the installed app): what one of FreeRDP's log lines says of it
+  // (libfreerdp/core multitransport.c, rdpemt.c, rdpudp.c, release-20261212.4, tag core.multitransport at
+  // INFO; the page's [udp-shim] lines too). null: nothing about it. { state: "up" }, "trying",
+  // "failed" { why } (the session stays on TCP), "declined" { why } (FreeRDP did not try UDP).
+  function rdpUdpLine(line) {
+    const s = String(line || "");
+    if (/RDP-UDP connected|UDP multitransport tunnel (?:is now )?ready/.test(s)) return { state: "up" };
+    let m = /(?:UDP multitransport tunnel failed|RDP-UDP connection failed): (.+)$/.exec(s)
+      || /\[udp-shim\] [^\s]+: (\w+Error: .+)$/.exec(s);
+    if (m) return { state: "failed", why: m[1].trim() };
+    if (/UDP tunnel failed, continuing session on TCP/.test(s)) return { state: "failed", why: "" };
+    m = /declining (?:lossy )?UDP, (.+)$/.exec(s);
+    if (m) return { state: "declined", why: m[1].trim() };
+    if (/setting up a reliable UDP tunnel/.test(s)) return { state: "trying" };
+    return null;
+  }
+
   // The socket class FreeRDP's SOCKFS constructs. Native: the browser's WebSocket (the gateway, for
   // the fallback). hooks.transport(text) tells the page what is in use, hooks.fallback(reason) and
   // hooks.failed(reason) what happened.
@@ -345,7 +362,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

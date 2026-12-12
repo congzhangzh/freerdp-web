@@ -143,6 +143,8 @@ const again = (() => {
     forget() { kept = null; },
   };
 })();
+// RDP-UDP of this connection (udpWatch, below): declared before log(), which runs from the start
+let rdpUdp = { offered: false, state: null, timer: 0 };
 const log = (s) => {
   s = String(s);
   if (sessionPassword) s = s.split(sessionPassword).join("***");
@@ -157,6 +159,7 @@ const log = (s) => {
   if (m) info.decoder = m[1].trim();
   if (/WebCodecs AV1 decode failed|using dav1d/.test(s)) info.decoder = "dav1d (fallback)";
   if (/The connection failed|ERRCONNECT_|tcp-shim\]/.test(s)) { $("logPanel").open = true; saveOffer.failed = true; }
+  if (rdpUdp.offered) udpWatch(s);
   // the client is past the connection sequence (and, with NLA, the password was accepted)
   if (!saveOffer.due && /\[gdi_init_ex\]: Remote framebuffer format/.test(s)) { saveOffer.due = true; setTimeout(offerSave, 2000); }
   // this connection's own log, for how it ended (crash.lines spans reconnections)
@@ -701,7 +704,9 @@ function moduleConfig() {
   // copies ENV into environ before main(), so this has to be set here (the file comes at connect)
   // SDL_MOUSE_EMULATE_WARP_WITH_RELATIVE=0: SDL must not turn a move of a hidden mouse into its
   // relative mode, which locks the pointer (Capture, below, says why)
-  preRun: [() => { m.ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = "#canvas"; m.ENV.XDG_CONFIG_HOME = HOTKEY_DIR; m.ENV.SDL_MOUSE_EMULATE_WARP_WITH_RELATIVE = "0"; }],
+  preRun: [() => { m.ENV.SDL_EMSCRIPTEN_KEYBOARD_ELEMENT = "#canvas"; m.ENV.XDG_CONFIG_HOME = HOTKEY_DIR; m.ENV.SDL_MOUSE_EMULATE_WARP_WITH_RELATIVE = "0";
+    // RDP-UDP says at INFO whether its tunnel came up (the page tells the visitor when it did not)
+    m.ENV.WLOG_FILTER = "com.freerdp.core.multitransport:INFO"; }],
   print: (t) => log(t),
   printErr: (t) => log(t),
   // the server's clipboard, from the client's clipboard bridge (below)
@@ -2515,6 +2520,7 @@ async function connect(againPassword = null, retrying = false) {
     // without it a datagram socket is refused and FreeRDP stays on TCP.
     const udp = directUdp(host, args);
     Module.websocket.udp = udp;
+    clearTimeout(rdpUdp.timer); rdpUdp = { offered: udp, state: null, timer: 0 };
     if (udp) { args.push("/multitransport:udp"); log("[page] RDP-UDP offered (Direct Sockets UDP, installed app)"); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
     // the installed app: WebTransport (UDP) first for FreeRDP's server, Direct TCP as its fallback (item 1)
@@ -2620,6 +2626,35 @@ const NativeWebSocket = window.WebSocket;
 // a WebTransport failure while Chrome blocks this page from the local network: that first
 const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
   : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
+// RDP-UDP offered (the installed app): when it does not come up the session stays on TCP, and the page
+// says so in plain words, never silently (the product owner's acceptance check, 2026-12-12): FreeRDP's
+// own lines decide (wt-shim rdpUdpLine); a server that never offers UDP is said 15 s after the picture
+const UDP_OFFER_WAIT_MS = 15000;
+function udpWatch(s) {
+  if (/\[gdi_init_ex\]: Remote framebuffer format/.test(s) && !rdpUdp.timer && !rdpUdp.state)
+    rdpUdp.timer = setTimeout(() => { if (!rdpUdp.state) udpTcpOnly("notOffered"); }, UDP_OFFER_WAIT_MS);
+  const u = globalThis.FreeRDPWebTransport?.rdpUdpLine(s);
+  if (!u || rdpUdp.state === "up" && u.state !== "failed") return;
+  if (u.state === "trying") { rdpUdp.state = "trying"; return; }
+  if (u.state === "up") {
+    rdpUdp.state = "up"; clearTimeout(rdpUdp.timer);
+    info.transport = t("info.tcpUdp", "TCP + RDP-UDP (installed app, Direct Sockets)");
+    log("[page] RDP-UDP is up beside TCP");
+    return;
+  }
+  udpTcpOnly(u.state, u.why);
+}
+function udpTcpOnly(kind, why = "") {
+  if (rdpUdp.state === "tcp") return;
+  rdpUdp.state = "tcp"; clearTimeout(rdpUdp.timer);
+  const [key, english] = kind === "notOffered" ? ["udp.notOffered", "UDP not offered by the server, using TCP only"]
+    : kind === "declined" ? ["udp.declined", `UDP not used (${why}), using TCP only`]
+    : why ? ["udp.blockedWhy", `UDP blocked (${why}), using TCP only`] : ["udp.blocked", "UDP blocked, using TCP only"];
+  const text = t(key, english, { why });
+  info.transport = t("info.tcpOnly", `direct TCP (IWA): ${text}`, { why: text });
+  status(english, key, { why });
+  log(`[page] ${english}`);
+}
 // whether this connection offers FreeRDP's own UDP (RDP-UDP), see connect()
 function directUdp(host, args) {
   return !!(host.direct && window.directUdpAvailable && Module?.freerdpTransports?.rdpeudp === true
