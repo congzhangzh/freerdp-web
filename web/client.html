@@ -32,8 +32,9 @@
   <h2 id="browser" data-i18n="cli.browser">In the browser</h2>
   <h3 id="page" data-i18n="cli.page">As a page</h3>
   <p><span data-i18n="cli.browserOpen">Nothing to install: open </span><a href="index.html">FreeRDP Web</a><span data-i18n="cli.browserWhy"> and
-    connect. A web page cannot open a TCP connection itself, so it goes through a small WebSocket
-    gateway next to the RDP server; </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="cli.browserEnd"> has
+    connect. A web page cannot open a TCP connection itself, so it reaches FreeRDP's server by
+    WebTransport on the server's own port (3388); only xrdp needs a small WebSocket gateway next to
+    it; </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="cli.browserEnd"> has
     the one-line command, through SSH.</span></p>
 
   <h3 id="app" data-i18n="cli.app">As a Chrome app</h3>
