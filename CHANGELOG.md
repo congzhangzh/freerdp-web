@@ -15,6 +15,20 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261212.3
+
+- The installed app (Isolated Web App) uses UDP: a Direct host on FreeRDP's server tries WebTransport over UDP first,
+  once it knows the server's certificate hashes (its ready link, or after a first connection), and Direct TCP when that
+  fails, and it says which (en, zh, ja, fr).
+- The installed app carries FreeRDP's own RDP-UDP beside TCP through Direct Sockets; when UDP is blocked or the
+  server offers none, it says "using TCP only" instead of staying silent, and Info says "TCP + RDP-UDP" when it is up.
+  Each connection tells FreeRDP its real name for the stats.
+- Ticking Direct TCP no longer replaces the Server you typed.
+- Files copied in the session: the bar with Save names them.
+- When FreeRDP's server ends a session because its QUIC already serves another user's desktop, the page says so
+  (a coming server release sends that reason).
+- Direct TCP to an IPv6 address no longer loses its port.
+
 ## 20261212.2
 
 - Get a client: the browser page reaches FreeRDP's server by WebTransport on the server's own port (3388); only xrdp

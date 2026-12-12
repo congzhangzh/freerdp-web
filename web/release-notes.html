@@ -33,6 +33,15 @@
   <!-- shown only in Chinese (i18n.js): the entries below stay in English -->
   <p class="note" data-i18n="notes.english" data-i18n-only="zh ja fr" hidden></p>
 
+  <h2>20261212.3 <span class="muted">· 12 December 2026</span></h2>
+  <ul>
+    <li><b>The installed app uses UDP</b>: a host with Direct TCP on FreeRDP's server tries WebTransport over UDP first, once it knows the server's certificate (its ready link, or after a first connection), and Direct TCP when that fails. It says which it uses.</li>
+    <li>The installed app carries FreeRDP's own RDP-UDP beside TCP. When UDP is blocked or the server offers none, it says it uses TCP only; Info says "TCP + RDP-UDP" when it works.</li>
+    <li>Ticking Direct TCP no longer replaces the Server you typed, and the bar for files copied in the session names them.</li>
+    <li>When FreeRDP's server is already serving another user's desktop over QUIC, the page says so (a coming server release sends that reason).</li>
+    <li>Direct TCP to an IPv6 address no longer loses its port.</li>
+  </ul>
+
   <h2>20261212.2 <span class="muted">· 12 December 2026</span></h2>
   <ul>
     <li><b>Get a client</b> says it right: the page reaches FreeRDP's server by WebTransport on the server's own port (3388); only xrdp needs a small WebSocket gateway beside it.</li>
