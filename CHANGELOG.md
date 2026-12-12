@@ -15,6 +15,11 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261212.2
+
+- Get a client: the browser page reaches FreeRDP's server by WebTransport on the server's own port (3388); only xrdp
+  needs the small WebSocket gateway beside it (en, zh, ja, fr; it said every server needed one).
+
 ## 20261212.1
 
 - The safety notice says plainly where the kit's servers listen: only on 127.0.0.1, or also on a private
