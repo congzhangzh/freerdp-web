@@ -2784,7 +2784,9 @@ function sessionEnded(unexpected, why = "") {
   }
   if (conn.wtFailed && !conn.opened) {   // WebTransport only, and it could not: the same next time
     again.forget(); retry.count = 0; endCapture();
-    showEnd(t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
+    showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
+      ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed })
+      : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
     return;
   }
   // the server said its QUIC serves another user's desktop: no retry by itself (it would get the same
