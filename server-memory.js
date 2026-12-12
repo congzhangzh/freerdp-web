@@ -14,8 +14,14 @@
   const CODEC_ROWS = { AV2: "av2", AV1: "av1", HEVC: "hevc", "H.264": "h264" };
   const MAX_TEXT = { abilities: 8192, screens: 2048 };   // FreeRDP's rdpMetrics fields
 
+  // The address a host connects to, FreeRDP's /v: (app.js): with Direct TCP the RDP server; a host
+  // that goes by WebTransport (its Server field, the server's mixed port 3388: TCP, UDP and QUIC),
+  // that address; else its WebSocket gateway (the xrdp way). Its certificate is kept under it
+  // (certs.js), and its memory belongs to it. Until 20261212 /v: was always the gateway.
+  const goesByWebTransport = (h) => !h?.direct && h?.transport !== "websocket" && !!String(h?.wtAddress ?? "").trim();
+  const addressOf = (h) => String((h?.direct ? h.directHost : goesByWebTransport(h) ? h.wtAddress : h?.host) ?? "").trim();
   // the address a host's memory belongs to: the one Connect uses, lower case
-  const serverOf = (h) => String((h?.direct ? h.directHost : h?.host) ?? "").trim().toLowerCase();
+  const serverOf = (h) => addressOf(h).toLowerCase();
   const sameDay = (a, b) => new Date(a).toDateString() === new Date(b).toDateString();
 
   // the memory of a host for its address now, {} when it has none or it was of another address
@@ -100,7 +106,7 @@
   }
   const dateText = (at, lang) => { try { return new Date(at).toLocaleDateString(lang || undefined, { year: "numeric", month: "short", day: "numeric" }); } catch (e) { return new Date(at).toDateString(); } };
 
-  const api = { CODEC_ROWS, serverOf, entry, remember, clean, pickNumbers, codecHint, hintText, shortText, autoList, forForm, screenTicks, dateText };
+  const api = { CODEC_ROWS, goesByWebTransport, addressOf, serverOf, entry, remember, clean, pickNumbers, codecHint, hintText, shortText, autoList, forForm, screenTicks, dateText };
   if (typeof module !== "undefined" && module.exports) { module.exports = api; return; }
   root.FreeRDPServerMemory = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

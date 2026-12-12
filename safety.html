@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="safety.pageTitle">Safety and tunnels · FreeRDP Web</title>
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css?v=20261207.2">
-<script src="theme.js?v=20261207.2"></script>
-<script src="i18n.js?v=20261207.2"></script>
+<link rel="stylesheet" href="ui.css?v=20261212.1">
+<script src="theme.js?v=20261212.1"></script>
+<script src="i18n.js?v=20261212.1"></script>
 </head>
 <body>
 <main class="help">
@@ -27,6 +27,9 @@
     </nav>
   </header>
   <h1 data-i18n="nav.safety">Safety and tunnels</h1>
+  <p class="lead" data-i18n="safety.ours">FreeRDP's server, the release kit's, needs no gateway and no tunnel: it takes the page on its own
+    port, 3388 (TCP, UDP and QUIC together), by WebTransport, and its ready link (rdp-kit-server link) sets the page up. Keep
+    that port on 127.0.0.1 or a private network (a VPN), never the open internet. The rest of this page is the xrdp way.</p>
   <p class="lead"><span data-i18n="safety.lead">A browser cannot open TCP connections, so the page reaches the RDP server through a
     WebSocket gateway, </span><a href="https://github.com/novnc/websockify" target="_blank" rel="noopener">websockify</a><span data-i18n="safety.leadEnd">.
     SSH carries it to the server, so the RDP server never has to face the network.</span></p>
@@ -46,11 +49,12 @@
     <li><b data-i18n="safety.r4">Never put a password in a command or a URL.</b><span data-i18n="safety.r4a"> The page ignores passwords in its URL.</span></li>
   </ul>
 
-  <h2 data-i18n="safety.ports">Three ports, three jobs</h2>
+  <h2 data-i18n="safety.ports2">The ports and their jobs</h2>
   <table>
     <tr><th data-i18n="safety.port">Port</th><th data-i18n="safety.listens">What listens</th><th data-i18n="safety.where">Where</th></tr>
     <tr><td data-i18n="safety.pagePort">the page's</td><td data-i18n="safety.pageServer">the web server that delivers this page (GitHub Pages, or your own)</td><td data-i18n="safety.anywhere">anywhere</td></tr>
-    <tr><td>3390</td><td><span data-i18n="safety.gatewayPort">the gateway, websockify: WebSocket in, TCP out. The page's </span><b data-i18n="hop.gateway">Gateway</b><span data-i18n="safety.field"> field</span></td><td data-i18n="safety.gatewayWhere">127.0.0.1 on your computer, forwarded by SSH</td></tr>
+    <tr><td>3388</td><td><span data-i18n="safety.ourPort">FreeRDP's server, the release kit's: RDP over TCP, UDP and QUIC (WebTransport) on one port. The page's </span><b data-i18n="form.server">Server</b><span data-i18n="safety.field"> field</span></td><td data-i18n="safety.ourWhere">127.0.0.1, or a private network (a VPN), on the server</td></tr>
+    <tr><td>3390</td><td><span data-i18n="safety.gatewayPort2">xrdp's gateway, websockify: WebSocket in, TCP out. The page's </span><b data-i18n="hop.gateway">Gateway</b><span data-i18n="safety.fieldAdv"> field, in Advanced</span></td><td data-i18n="safety.gatewayWhere">127.0.0.1 on your computer, forwarded by SSH</td></tr>
     <tr><td>3389</td><td data-i18n="safety.rdpPort">the RDP server, xrdp or GNOME Remote Desktop</td><td data-i18n="safety.rdpWhere">127.0.0.1 on the server</td></tr>
   </table>
 
@@ -137,6 +141,6 @@ sudo systemctl restart xrdp</pre><button class="small" data-copy data-i18n="copy
 
   <p><a href="index.html" data-i18n="back">Back to FreeRDP Web</a></p>
 </main>
-<script src="help.js?v=20261207.2"></script>
+<script src="help.js?v=20261212.1"></script>
 </body>
 </html>

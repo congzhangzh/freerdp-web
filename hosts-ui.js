@@ -9,7 +9,12 @@
   let vault = null, available = false, exists = false, busy = false, selectListener = () => {}, pendingText = "";
   let methods = null;   // what opens the vault, readable while locked: { passkeys, code }
   const current = () => state.hosts.find((h) => h.id === state.selected);
-  const target = (h) => (h.direct ? h.directHost : h.host);
+  // the address a host connects to (FreeRDP's /v:): its server by WebTransport (3388), else its
+  // gateway (xrdp), with Direct TCP the RDP server: shown on the host bar, carried by links
+  const target = (h) => H.serverAddress(h);
+  // what the passkey vault keeps as a host's address, as before 20261212 (its gateway, or Direct
+  // TCP's server): a vault entry adopted back (adoptVaultEntries) puts it there again
+  const vaultTarget = (h) => (h.direct ? h.directHost : h.host);
   const store = () => H.save(localStorage, state);
   // the words in the visitor's language (i18n.js): the English given here, or its Chinese
   const t = (key, text, vars) => globalThis.FreeRDPi18n?.t(key, text, vars) ?? text;
@@ -93,9 +98,12 @@
     return h;
   }
   $("hostLink").onclick = () => {
-    const address = target(current());
+    const h = current(), address = target(h);
     if (!address) { say("Enter the address first; the link carries it.", "hosts.linkFirst"); return; }
-    const link = linkTo(address);
+    // FreeRDP's server: the ready link (address, hashes, pin), which sets the host up in another
+    // browser; a gateway or Direct TCP host: the ?v= link, as before
+    const ready = H.readyLinkOf(h);
+    const link = ready ? location.origin + location.pathname + ready : linkTo(address);
     navigator.clipboard.writeText(link).then(() => say("Link copied: " + link, "hosts.linkCopied", { link }), () => say("The link: " + link, "hosts.linkShown", { link }));
   };
   $("hostNew").onclick = () => addHost(null);
@@ -257,7 +265,7 @@
     const h = current(), password = $("pass").value;
     if (!password) throw new Error(t("vault.passwordFirst", "Type the password first."));
     try {
-      await vault.save({ id: h.id, label: h.name, host: target(h) || "unset", username: h.user, password, extra: h.extra, direct: h.direct });
+      await vault.save({ id: h.id, label: h.name, host: vaultTarget(h) || "unset", username: h.user, password, extra: h.extra, direct: h.direct });
     } finally { $("pass").value = ""; }
     h.vaultSaved = true; store();
     say(`“${h.name}”: password saved in the vault.`, "vault.saved", { name: h.name });
@@ -361,7 +369,7 @@
           h.name = H.uniqueName(state, h.name);
           state.hosts.push(h);
           if (item.password && vault?.unlocked) {
-            await vault.save({ id: h.id, label: h.name, host: target(h) || "unset", username: h.user, password: item.password, extra: h.extra, direct: h.direct });
+            await vault.save({ id: h.id, label: h.name, host: vaultTarget(h) || "unset", username: h.user, password: item.password, extra: h.extra, direct: h.direct });
             h.vault = true; h.vaultSaved = true; kept++;
           }
         }
@@ -405,11 +413,17 @@
     // "address", "same", "tunnel"), or null when nothing was kept (the host is gone or its address changed)
     learnWebTransport(id, address, text, gatewayName) {
       const h = state.hosts.find((x) => x.id === id), W = globalThis.FreeRDPWebTransport;
-      if (!h || !W || String(h.host ?? "").trim() !== String(address ?? "").trim()) return null;
+      // address: the one the session connected as (/v:, target): the host changed meanwhile, nothing kept
+      if (!h || !W || target(h).toLowerCase() !== String(address ?? "").trim().toLowerCase()) return null;
       const l = W.learn(h, text, gatewayName);
       if (!l || l.change === "same") return l?.change ?? null;
       try { H.clean({ ...h, ...l.patch }); } catch { return null; }
-      Object.assign(h, l.patch); store();
+      const before = target(h);
+      Object.assign(h, l.patch);
+      // a host that went by its gateway now goes by WebTransport, as its server: what the server said
+      // of itself moves along (the certificate is trusted under the server's name on first use)
+      if (h.memory && target(h) !== before && h.memory.server === before.toLowerCase()) h.memory = { ...h.memory, server: target(h).toLowerCase() };
+      store();
       if (state.selected === id) render();
       return l.change;
     },
@@ -438,9 +452,13 @@
     // password: the one kept for Reconnect (app.js), instead of the vault or the form
     use(password, consume) {
       const h = current(), address = target(h);
-      if (!address) throw new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.") : t("status.gatewayFirst", "Enter the gateway first."));
+      if (!h.direct && h.transport === "websocket" && !h.host.trim())
+        throw Object.assign(new Error(t("status.gatewayFirst2", "This host is set to WebSocket gateway only: enter the gateway in Advanced.")), { focus: "transport" });
+      if (!address) throw Object.assign(new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.")
+        : t("status.serverFirst", "Enter the server first: host:3388 for FreeRDP's server (its ready link fills it), or for xrdp a WebSocket gateway in Advanced.")), { focus: "server" });
+      // host: the gateway ("" when none) or Direct TCP's server; server: the address it connects as (/v:);
       // transport, wtAddress, wtHashes: which way the connection goes (wt-shim.js plans it from these)
-      const base = { host: address, username: h.user, extra: h.extra, direct: h.direct,
+      const base = { host: h.direct ? h.directHost : h.host, server: address, username: h.user, extra: h.extra, direct: h.direct,
         transport: h.transport, wtAddress: h.wtAddress, wtHashes: h.wtHashes, certPin: h.certPin || "" };
       if (password !== null) { const host = { ...base, password }; try { return consume(host); } finally { host.password = ""; } }
       if (this.needsVault()) return vault.use(h.id, (e) => consume({ ...base, password: e.password }));
@@ -459,7 +477,7 @@
       try {
         if (!exists) { await vault.create(); await refreshMethods(); }
         else if (!vault.unlocked) await unlockAndAdopt();
-        await vault.save({ id: h.id, label: h.name, host: target(h) || "unset", username: h.user,
+        await vault.save({ id: h.id, label: h.name, host: vaultTarget(h) || "unset", username: h.user,
           password: offer.password, extra: h.extra, direct: h.direct });
         h.vault = true; h.vaultSaved = true; h.vaultNever = false; store();
       } finally { dropOffer(); busy = false; lock(); render(); }
