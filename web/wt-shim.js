@@ -273,6 +273,9 @@
         }
         this._wt.closed.then((info) => this._endedBy(info), (e) => this._ended(1006, reason(e)));
         hooks?.transport?.(`WebTransport (${p.url.replace(/^https:\/\/|\/rdp$/g, "")}, UDP)`);
+        // what FreeRDP names this connection in its stats (the client's SOCKFS hook reads it after open;
+        // agreed with freerdp-comp-wasm-g1, 2026-12-12): English, FreeRDP's own words
+        this.freerdpTransport = "WebTransport (QUIC)";
         this.readyState = this.OPEN;
         this.dispatchEvent(new Event("open"));
         this._pump();
@@ -319,7 +322,10 @@
         hooks?.fallback?.(why);
         const ws = this._ws = new Native(p.gatewayUrl || this.url, this.protocols);
         ws.binaryType = this.binaryType;
-        ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
+        // the fallback is inside this one socket: its name is the fallback's own ("TCP" for Direct TCP in the
+        // installed app; nothing for the gateway's real WebSocket, which FreeRDP names "WebSocket" itself)
+        ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.freerdpTransport = ws.freerdpTransport || "";
+          this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
         ws.onmessage = (e) => this.dispatchEvent(new MessageEvent("message", { data: e.data }));
         ws.onerror = () => this.dispatchEvent(new Event("error"));
         ws.onclose = (e) => this._closed(e.code, e.reason, e.wasClean);

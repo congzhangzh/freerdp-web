@@ -458,3 +458,22 @@ test("RDP-UDP: FreeRDP's lines say whether its tunnel came up, failed or was dec
   assert.strictEqual(L("[udp-shim] box:3388: UDP via Direct Sockets"), null);   // opened: not an outcome yet
   assert.strictEqual(L("[INFO][com.freerdp.core] - anything else"), null);
 });
+
+test("the name FreeRDP gives the connection: WebTransport (QUIC), or the fallback's own (TCP; none for the gateway)", async () => {
+  fakeWt("ok");
+  let { s } = open(W.plan(host(), true));
+  await tick();
+  assert.strictEqual(s.freerdpTransport, "WebTransport (QUIC)");
+  fakeWt("refused");
+  FakeWs.made = [];
+  ({ s } = open(W.plan(host(), true)));
+  await tick(5);
+  assert.strictEqual(s.freerdpTransport, "");   // the gateway's WebSocket: FreeRDP's own "WebSocket"
+  class Tcp extends FakeWs { constructor(u, p) { super(u, p); this.freerdpTransport = "TCP"; } }
+  fakeWt("refused");
+  const p = W.planDirect({ transport: "auto", direct: true, directHost: "box.lan:3388", wtAddress: "", wtHashes: HASH, host: "" }, true);
+  const Cls = W.socketClass(Tcp, { ...p, gatewayUrl: null }, {});
+  const d = new Cls("ws://box.lan:3388", ["binary"]);
+  await tick(5);
+  assert.strictEqual(d.freerdpTransport, "TCP");
+});

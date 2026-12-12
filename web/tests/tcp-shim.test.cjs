@@ -52,6 +52,7 @@ test("no datagram mark: TCP through Direct Sockets, as before", async () => {
   assert.equal(made[0].kind, "tcp");
   assert.deepEqual(made[0].args.slice(0, 2), ["box.lan", 3388]);
   assert.deepEqual(seen, ["open"]);
+  assert.equal(s.freerdpTransport, "TCP");
 });
 
 test("a datagram socket (the client's SOCKFS mark): UDP, one message one datagram, both ways", async () => {

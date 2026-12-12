@@ -27,6 +27,7 @@ class DirectTcpWebSocket {
     this.binaryType = "arraybuffer";
     this.protocol = "binary";
     this.bufferedAmount = 0;
+    this.freerdpTransport = "TCP";   // FreeRDP's name for it in its stats (the client's SOCKFS hook reads it)
     this.onopen = this.onmessage = this.onclose = this.onerror = null;
     const [host, port] = socketAddress(url);
     this._open(host, port);
