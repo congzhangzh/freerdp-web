@@ -15,7 +15,11 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
-## Next (proposed: the release manager names the version and sets the manifest)
+## 20261212.1
+
+- The safety notice says plainly where the kit's servers listen: only on 127.0.0.1, or also on a private
+  network (a VPN) if you add one; clearer zh, ja and fr wording for the page's connection and its ready link
+  (the product owner's review).
 
 - One address for FreeRDP's server (his fault 3, 2026-12-12): its own port, 3388, carries TCP, UDP and QUIC
   together, and the page reaches it by WebTransport. The form's first field is now **Server** (host:3388; with
