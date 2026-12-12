@@ -78,8 +78,8 @@
 <section class="route" id="route" aria-label="Safety" data-i18n-attr="aria-label:route.label">
   <p><b data-i18n="route.duty">Your security is your own duty.</b> <span data-i18n="route.notice2">This is an unofficial community
     client, as is, with no warranty, not written by security professionals. Its author never opens RDP to the internet: every
-    server the release kit ships listens on 127.0.0.1 unless you give it a private network (a VPN), and xrdp's gateway is SSH
-    plus websockify. Do the same: never open an RDP port to the internet, and stop a gateway after the session.</span></p>
+    server the release kit ships listens only on 127.0.0.1, or also on a private network (a VPN) if you add one, and xrdp's
+    gateway is SSH plus websockify. Do the same: never open an RDP port to the internet, and stop a gateway after the session.</span></p>
   <ol class="hops" aria-label="Connection route" data-i18n-attr="aria-label:route.hops">
     <li><b data-i18n="hop.browser">This browser</b><span data-i18n="hop.page">page</span></li>
     <li class="via" aria-hidden="true">→</li>
