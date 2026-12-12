@@ -86,6 +86,19 @@
     return { url, hashes, fallback: !explicit };
   }
 
+  // The installed app (Direct TCP, item 1, 2026-12-12: "installed app, yes"): a Direct host whose server
+  // is FreeRDP's (its WebTransport hashes kept, from its ready link or told after a first connection)
+  // tries WebTransport first, UDP, to its own address (FreeRDP's port takes TCP, UDP and QUIC together);
+  // Direct TCP is the fallback, where the site falls back to a gateway. The same rules as plan(): no
+  // hashes in Automatic = Direct TCP at once; WebTransport only = no fallback; WebSocket only (the
+  // transport choice) = Direct TCP only. tcp: true marks the fallback as Direct TCP for the page's words.
+  function planDirect(host, available) {
+    if (!host?.direct) return null;
+    const address = String(host.wtAddress || "").trim() || String(host.directHost || "").trim();
+    const p = plan({ ...host, direct: false, wtAddress: address, host: String(host.directHost || "").trim() || "direct" }, available);
+    return p ? { ...p, tcp: true } : null;
+  }
+
   // Chrome's Local Network Access (2025-): a page from a more public address than the one it connects
   // to asks the visitor first ("… wants to look for and connect to any device on your local
   // network"), and WebTransport waits until Allow; within the 3 s fallback that looked like a dead
@@ -104,7 +117,7 @@
   // state for it: "prompt" (it will ask: wait for the answer), "denied" (blocked in the site's
   // settings) or "granted"
   async function localAccess(host, pageHost, available, perms = root.navigator?.permissions) {
-    const p = plan(host, available);
+    const p = host?.direct ? planDirect(host, available) : plan(host, available);
     if (!p || p.skip || p.fail || !perms?.query) return null;
     const address = new URL(p.url).hostname.replace(/^\[|\]$/g, "");
     const rank = { public: 0, local: 1, loopback: 2 }, space = addressSpace(address);
@@ -161,10 +174,13 @@
   // loopback name and the server names no address: the hashes only, no address).
   function learn(host, text, gatewayName) {
     const told = parseTold(text);
-    if (!told || !host || host.direct || host.transport === "websocket") return null;
-    const gateway = String(gatewayName || "").trim();
+    if (!told || !host || host.transport === "websocket") return null;
+    // Direct TCP (the installed app) keeps it too since item 1 (planDirect): its own name is the name
+    // the server was reached by, no tunnel in between
+    const direct = !!host.direct;
+    const gateway = direct ? String(host.directHost || "").trim().replace(/:\d{1,5}$/, "") : String(gatewayName || "").trim();
     const had = String(host.wtAddress || "").trim();
-    if (!told.host && LOOPBACK.test(gateway) && (!had || had === `${gateway}:${told.port}`)) {
+    if (!direct && !told.host && LOOPBACK.test(gateway) && (!had || had === `${gateway}:${told.port}`)) {
       // the gateway is reached by a loopback name: through a tunnel (ssh -L) or on this computer. UDP
       // doesn't cross an SSH tunnel, so its name would make every Automatic connect wait for nothing
       // first (the product owner, 2026-12-06): no address is kept (one kept so before is taken back),
@@ -329,7 +345,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, parseHashes, sessionUrl, plan, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -551,7 +551,13 @@ function updateSessionText() {
 // the advanced choices in effect, shown under Connect even while Advanced is closed
 function updateSummary() {
   const parts = [];
-  if ($("direct").checked) parts.push(t("summary.direct", "Direct TCP (installed app), no gateway"));
+  if ($("direct").checked) {
+    // the installed app with FreeRDP's server set up for WebTransport: UDP first (item 1)
+    const p = globalThis.FreeRDPWebTransport?.planDirect({ ...HostsUI.current(), direct: true }, typeof WebTransport === "function");
+    parts.push(p && !p.skip && !p.fail ? (p.fallback ? t("summary.directWt", "WebTransport (UDP) first, Direct TCP if it fails (installed app), no gateway")
+      : t("summary.directWtOnly", "WebTransport (UDP) only (installed app), no gateway"))
+      : t("summary.direct", "Direct TCP (installed app), no gateway"));
+  }
   const h = HostsUI.current();
   if (!$("direct").checked) {
     const tr = $("transport").value, address = $("server").value.trim(), set = address && $("wtHashes").value.trim();
@@ -635,7 +641,8 @@ function updateRoute() {
   const h = formHost(), gw = byGateway(h);
   $("hopGatewayItem").hidden = !gw;
   $("routeSsh").hidden = !gw; $("routeWt").hidden = gw || h.direct;
-  $("hopVia").textContent = gw ? "SSH" : h.direct ? "TCP" : "WebTransport";
+  const directWt = h.direct && (() => { const p = globalThis.FreeRDPWebTransport?.planDirect({ ...HostsUI.current(), direct: true }, typeof WebTransport === "function"); return p && !p.skip && !p.fail; })();
+  $("hopVia").textContent = gw ? "SSH" : directWt ? "WebTransport / TCP" : h.direct ? "TCP" : "WebTransport";
   $("hopEndName").textContent = gw || h.direct ? t("hop.rdp", "RDP server") : t("hop.server", "FreeRDP's server");
   $("hopEnd").textContent = gw ? "127.0.0.1:3389" : $("server").value.trim() || "rdp-server:3388";
   if (!gw) return;
@@ -652,7 +659,8 @@ $("copyCmd").onclick = () => navigator.clipboard.writeText($("sshCmd").textConte
 
 // ---- Advanced: direct TCP and the passkey vault
 function showDirectHint() {
-  if (window.directSocketsAvailable) $("directHint").textContent = t("adv.directHint2", "This installed app can open TCP itself: enter the RDP server in Server, host:3388 for FreeRDP's server (3389 for xrdp or Windows).");
+  if (window.directSocketsAvailable) $("directHint").textContent = t("adv.directHint2", "This installed app can open TCP itself: enter the RDP server in Server, host:3388 for FreeRDP's server (3389 for xrdp or Windows).")
+    + t("adv.directWt", " With FreeRDP's server it tries WebTransport (UDP) first once it has the server's certificate hashes (its ready link, or after a first connection), and Direct TCP if that fails.");
   else {
     // DOM calls, not innerHTML: the installed app enforces Trusted Types and would refuse a string
     const how = Object.assign(document.createElement("a"), { href: "install.html", textContent: t("adv.directHow", "How to install it") });
@@ -2017,7 +2025,7 @@ function webTransportTick(strs) {
     log("[page] WebTransport ready for next connect (the server told its UDP port and certificates)");
   } else if (change === "changed") {
     const why = t("wt.changed", "the server's WebTransport certificate changed; saved the new one");
-    if (conn.wtFell) info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
+    if (conn.wtFell) info.transport = afterWt(why);
     status(`WebTransport: ${why}`, "status.wtFailed", { why });
     log(`[page] WebTransport: ${why}`);
   } else if (change === "address") log("[page] WebTransport: the server named another address; saved it");
@@ -2501,12 +2509,28 @@ async function connect(againPassword = null, retrying = false) {
     // the USB devices picked on this page: already granted, so libusb lists them
     { const usb = usbReady && usbHere ? usbArg() : ""; if (usb) args.push(usb); }
     // which transport (wt-shim.js): WebTransport for a host set up for it, else the gateway
-    const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
+    // the installed app: WebTransport (UDP) first for FreeRDP's server, Direct TCP as its fallback (item 1)
+    const wtHere = typeof WebTransport === "function" && window.isSecureContext !== false;
+    const wt = host.direct ? globalThis.FreeRDPWebTransport?.planDirect(host, wtHere) ?? null : FreeRDPWebTransport.plan(host, wtHere);
     if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
     if (wt) wt.gatewayUrl = conn.gatewayUrl;   // a fallback goes to the gateway, not to /v: (the server)
-    conn.wtFailed = null; conn.wtFell = false; conn.otherUser = false;
-    if (host.direct) {
+    conn.wtFailed = null; conn.wtFell = false; conn.otherUser = false; conn.directWt = !!(host.direct && wt);
+    if (host.direct && (!wt || wt.skip)) {
+      if (wt?.skip) wtHooks.fallback(wt.skip);
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
+    } else if (host.direct) {
+      // WebTransport first; its fallback is Direct TCP to the same address FreeRDP asked for (/v:)
+      window.useDirectTcp();
+      wt.gatewayUrl = null;
+      const Base = FreeRDPWebTransport.socketClass(window.WebSocket, wt, wtHooks);
+      window.WebSocket = class extends Base {
+        constructor(url, protocols) { super(url, protocols); this.addEventListener("open", () => { conn.opened = true; }); }
+        // the byte counters: WebTransport's here; after a fallback (this._ws) Direct TCP counts its own
+        send(d) { if (!this._ws) window.freerdpNet.tx += d.byteLength ?? d.length ?? 0; super.send(d); }
+        set onmessage(fn) { super.onmessage = (e) => { if (!this._ws) window.freerdpNet.rx += e.data.byteLength ?? 0; fn(e); }; }
+        get onmessage() { return super.onmessage; }
+      };
+      log(wt.fail ? `[page] WebTransport only, but ${wt.fail}` : `[page] WebTransport to ${wt.url} (installed app)${wt.fallback ? `, Direct TCP if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: WebTransport only)"}`);
     } else {
       // built again for each connection, from the browser's own WebSocket: a class from the
       // connection before (WebTransport, or Direct TCP in the installed app) never stays under it
@@ -2535,7 +2559,8 @@ async function connect(againPassword = null, retrying = false) {
     if (modularClient()) again.keep(selectedId, host.password);
     info.started = Date.now(); info.server = server; info.gateway = host.direct ? "" : host.host; info.hostId = selectedId;
     { const n = window.freerdpNet || { rx: 0, tx: 0 }; info.netBase = { rx: n.rx, tx: n.tx }; }
-    info.transport = host.direct ? t("info.direct", "direct TCP (IWA)")
+    info.transport = host.direct && wt && !wt.skip ? t("info.wtTrying", "WebTransport (connecting…)")
+      : host.direct ? (wt?.skip ? info.transport : t("info.direct", "direct TCP (IWA)"))
       : wt?.skip ? info.transport   // wtHooks.fallback() said it
       : wt ? t("info.wtTrying", "WebTransport (connecting…)") : t("info.gateway", "WebSocket gateway");
     $("go").disabled = true; status("connecting…", "status.connecting");
@@ -2580,12 +2605,20 @@ const NativeWebSocket = window.WebSocket;
 // a WebTransport failure while Chrome blocks this page from the local network: that first
 const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
   : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
+// what carries the session after WebTransport failed: the gateway, or Direct TCP in the installed app
+const afterWt = (why) => conn.directWt ? t("info.tcpAfterWt", `direct TCP (IWA) (WebTransport: ${why})`, { why })
+  : t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
 const wtHooks = {
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
     why = lnaWhy(why);
     conn.wtFell = true;
-    info.transport = t("info.gatewayAfterWt", `WebSocket gateway (WebTransport: ${why})`, { why });
+    info.transport = afterWt(why);
+    if (conn.directWt) {   // the installed app: Direct TCP takes over, never silently (item 1)
+      status(`WebTransport: ${why}; using Direct TCP`, "status.wtFallbackTcp", { why });
+      log(`[page] WebTransport: ${why}; using Direct TCP`);
+      return;
+    }
     status(`WebTransport: ${why}; using WebSocket`, "status.wtFallback", { why });
     log(`[page] WebTransport: ${why}; using WebSocket`);
   },

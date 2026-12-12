@@ -271,10 +271,9 @@ test("learn: an address typed by hand stays when the server names none", () => {
   assert.deepStrictEqual(W.learn(h, `port=3389 host=- sha256=${A}`, "rdp.example").patch, { wtAddress: "fwd.example:5000", wtHashes: A });
 });
 
-test("learn: nothing for WebSocket only, Direct TCP, a bad line, or no name at all", () => {
+test("learn: nothing for WebSocket only, a bad line, or no name at all", () => {
   const line = `port=3389 host=- sha256=${A}`;
   assert.strictEqual(W.learn({ transport: "websocket" }, line, "rdp.example"), null);
-  assert.strictEqual(W.learn({ transport: "auto", direct: true }, line, "rdp.example"), null);
   assert.strictEqual(W.learn({ transport: "auto" }, "port=3389", "rdp.example"), null);
   assert.strictEqual(W.learn({ transport: "auto", wtAddress: "", wtHashes: "" }, line, ""), null);
   // a host whose saved hashes are broken takes the server's list as new
@@ -407,4 +406,41 @@ test("another close code is named, not taken for another user", async () => {
   assert.deepStrictEqual(told, []);
   assert.deepStrictEqual(seen, ["open", "close 1000"]);
   assert.match(why, /code 7: bye/);
+});
+
+test("the installed app: a Direct host with FreeRDP's hashes tries WebTransport first, Direct TCP after (item 1)", () => {
+  const d = (o) => ({ transport: "auto", direct: true, directHost: "box.lan:3388", wtAddress: "", wtHashes: HASH, host: "", ...o });
+  const p = W.planDirect(d(), true);
+  assert.strictEqual(p.url, "https://box.lan:3388/rdp");   // its own address: FreeRDP's port takes TCP, UDP and QUIC
+  assert.strictEqual(p.fallback, true); assert.strictEqual(p.tcp, true); assert.strictEqual(p.hashes.length, 1);
+  assert.strictEqual(W.planDirect(d({ wtAddress: "box.lan:4433" }), true).url, "https://box.lan:4433/rdp");   // the server named another port
+  assert.strictEqual(W.planDirect(d({ wtHashes: "" }), true), null);              // no hashes: Direct TCP at once
+  assert.strictEqual(W.planDirect(d({ transport: "websocket" }), true), null);    // the transport choice: TCP only
+  assert.match(W.planDirect(d(), false).skip, /WebTransport/);                    // no WebTransport here: TCP, said
+  assert.strictEqual(W.planDirect(d({ transport: "webtransport" }), true).fallback, false);
+  assert.strictEqual(W.planDirect(d({ direct: false }), true), null);
+  assert.strictEqual(W.plan(d(), true), null);   // plan() itself still leaves Direct hosts alone
+});
+
+test("learn: a Direct host keeps the server's hashes and its own name with the told port, no tunnel rule", () => {
+  const line = `port=3388 host=- sha256=${A}`;
+  const l = W.learn({ transport: "auto", direct: true, directHost: "box.lan:3388", wtAddress: "", wtHashes: "" }, line, "");
+  assert.deepStrictEqual(l, { patch: { wtAddress: "box.lan:3388", wtHashes: A }, change: "new" });
+  // a server on this computer: loopback is a real UDP path here (no SSH tunnel), so the address is kept
+  const lo = W.learn({ transport: "auto", direct: true, directHost: "127.0.0.1:3388", wtAddress: "", wtHashes: "" }, line, "");
+  assert.strictEqual(lo.patch.wtAddress, "127.0.0.1:3388");
+});
+
+test("installed app, WebTransport fails: Direct TCP gets FreeRDP's own URL, and the reason is said", async () => {
+  fakeWt("refused");
+  FakeWs.made = [];
+  const said = [];
+  const p = W.planDirect({ transport: "auto", direct: true, directHost: "box.lan:3388", wtAddress: "", wtHashes: HASH, host: "" }, true);
+  const Cls = W.socketClass(FakeWs, { ...p, gatewayUrl: null }, { fallback: (why) => said.push(why) });
+  const s = new Cls("ws://box.lan:3388", ["binary"]);
+  await tick(5);
+  assert.strictEqual(FakeWs.made.length, 1);
+  assert.strictEqual(FakeWs.made[0].url, "ws://box.lan:3388");
+  assert.match(said[0], /doesn't say which/);
+  s.close();
 });
