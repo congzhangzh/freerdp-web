@@ -108,9 +108,10 @@ function fakeWt(fate) {
       this.toClient = [];
       this.createBidirectionalStream = async () => ({
         writable: { getWriter: () => ({ write: async (b) => { self.written.push(b); } }) },
-        readable: { getReader: () => ({ read: () => new Promise((ok) => { self.push = (v) => ok(v); }) }) },
+        readable: { getReader: () => ({ read: () => new Promise((ok, no) => { self.push = (v) => ok(v); self.breakStream = no; }) }) },
       });
       this.close = (o) => { this.closedWith = o; endSession(); };
+      this.endWith = (info) => endSession(info);   // the server's CLOSE_WEBTRANSPORT_SESSION
     }
   };
   return made;
@@ -366,4 +367,44 @@ test("a fallback opens the gateway's own address (gatewayUrl), not the URL FreeR
     await new Promise((r) => setTimeout(r, 20));
     assert.deepStrictEqual(made, ["ws://127.0.0.1:3390/"]);
   } finally { delete globalThis.WebTransport; }
+});
+
+test("the server ends the session with its other-user code: the page is told, after the stream's own error (item 4)", async () => {
+  const made = fakeWt("ok");
+  const told = [];
+  const { seen } = open(W.plan(host(), true), { otherUser: (why) => told.push(why) });
+  await tick();
+  // Chromium 133 (probe 2026-12-12): the stream's read fails first, closed resolves with the code after it
+  made[0].breakStream(Object.assign(new Error("The session is closed."), { source: "session", streamErrorCode: null }));
+  await tick(20);
+  made[0].endWith({ closeCode: W.OTHER_USER, reason: "this machine's QUIC is serving another user's desktop" });
+  await tick(20);
+  assert.deepStrictEqual(told, ["this machine's QUIC is serving another user's desktop"]);
+  assert.deepStrictEqual(seen, ["open", "close 1000"]);
+  assert.strictEqual(W.OTHER_USER, 0x52445054);
+});
+
+test("a lost connection (no code: what a bare CONNECTION_CLOSE gives) says nothing about another user", { timeout: 5000 }, async () => {
+  const made = fakeWt("ok");
+  const told = [];
+  const { seen } = open(W.plan(host(), true), { otherUser: (why) => told.push(why) });
+  await tick();
+  made[0].breakStream(Object.assign(new Error("Connection lost."), { source: "session", streamErrorCode: null }));
+  await tick(400);   // closed never settles here: the read error ends it after the short wait
+  assert.deepStrictEqual(told, []);
+  assert.deepStrictEqual(seen, ["open", "close 1006"]);
+});
+
+test("another close code is named, not taken for another user", async () => {
+  const made = fakeWt("ok");
+  const told = [];
+  const { s, seen } = open(W.plan(host(), true), { otherUser: (why) => told.push(why) });
+  let why = "";
+  s.addEventListener("close", (e) => { why = e.reason; });
+  await tick();
+  made[0].endWith({ closeCode: 7, reason: "bye" });
+  await tick(20);
+  assert.deepStrictEqual(told, []);
+  assert.deepStrictEqual(seen, ["open", "close 1000"]);
+  assert.match(why, /code 7: bye/);
 });

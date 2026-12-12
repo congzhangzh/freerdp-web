@@ -31,6 +31,15 @@
   // (localAccess, below) before the gateway takes over
   const PROMPT_WAIT_MS = 60000;
   const MODES = ["auto", "webtransport", "websocket"];
+  // FreeRDP's server ("RDPT"): this machine's QUIC already serves another user's desktop (a browser
+  // that is not the owner's, release-20261212.4). The page sees it only when the server ends the
+  // session with a CLOSE_WEBTRANSPORT_SESSION capsule carrying it: then WebTransport.closed resolves
+  // with { closeCode, reason }. A bare QUIC CONNECTION_CLOSE with the same code shows the page only
+  // "Connection lost." (Chromium 133, proof 2026-12-12: ~/scratch/freerdp-comp-web-g9/probe), and a
+  // capsule sent in the same flight as the CONNECTION_CLOSE is lost too: the server must wait for it.
+  const OTHER_USER = 0x52445054;
+  // after a stream error, how long the session's own end (closed, maybe with the server's code) may take
+  const CLOSED_WAIT_MS = 300;
 
   // "ab:cd…, 0123…" → [Uint8Array(32)…]; throws on anything that is not a SHA-256
   function parseHashes(text) {
@@ -229,8 +238,7 @@
           if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e));
           return;
         }
-        this._wt.closed.then(() => this._ended(1000, "the server ended the session"),
-          (e) => this._ended(1006, reason(e)));
+        this._wt.closed.then((info) => this._endedBy(info), (e) => this._ended(1006, reason(e)));
         hooks?.transport?.(`WebTransport (${p.url.replace(/^https:\/\/|\/rdp$/g, "")}, UDP)`);
         this.readyState = this.OPEN;
         this.dispatchEvent(new Event("open"));
@@ -244,10 +252,33 @@
             if (done) break;
             this.dispatchEvent(new MessageEvent("message", { data: value.slice().buffer }));
           }
-          this._ended(1000, "the server ended the stream");
+          if (!(await this._sessionEnd())) this._ended(1000, "the server ended the stream");
         } catch (e) {
-          this._ended(1006, reason(e));
+          // the stream fails first when the server ends the session ("The session is closed."): its
+          // code, if it sent one, comes with closed a moment later
+          if (!(await this._sessionEnd())) this._ended(1006, reason(e));
         }
+      }
+
+      // the session's own end, if it comes within CLOSED_WAIT_MS: true when it ended the socket
+      async _sessionEnd() {
+        const wt = this._wt;
+        if (!wt) return false;
+        const info = await Promise.race([wt.closed.then((i) => ({ i }), () => null),
+          new Promise((r) => setTimeout(() => r(null), CLOSED_WAIT_MS))]);
+        if (!info) return false;
+        this._endedBy(info.i);
+        return true;
+      }
+
+      // the server ended the session cleanly, maybe with a code
+      _endedBy(info) {
+        if (this.readyState === this.CLOSED) return;
+        if (info?.closeCode === OTHER_USER) {
+          hooks?.otherUser?.(String(info.reason || ""));
+          return this._ended(1000, "this machine's QUIC is serving another user's desktop");
+        }
+        this._ended(1000, info?.closeCode ? `the server ended the session (code ${info.closeCode}${info.reason ? ": " + info.reason : ""})` : "the server ended the session");
       }
 
       // the gateway takes over, before anything was sent
@@ -298,7 +329,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, parseHashes, sessionUrl, plan, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, parseHashes, sessionUrl, plan, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

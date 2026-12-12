@@ -2504,7 +2504,7 @@ async function connect(againPassword = null, retrying = false) {
     const wt = host.direct ? null : FreeRDPWebTransport.plan(host, typeof WebTransport === "function" && window.isSecureContext !== false);
     if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
     if (wt) wt.gatewayUrl = conn.gatewayUrl;   // a fallback goes to the gateway, not to /v: (the server)
-    conn.wtFailed = null; conn.wtFell = false;
+    conn.wtFailed = null; conn.wtFell = false; conn.otherUser = false;
     if (host.direct) {
       window.useDirectTcp(); log("[page] direct TCP via Direct Sockets (IWA), no gateway");
     } else {
@@ -2589,6 +2589,11 @@ const wtHooks = {
     status(`WebTransport: ${why}; using WebSocket`, "status.wtFallback", { why });
     log(`[page] WebTransport: ${why}; using WebSocket`);
   },
+  // FreeRDP's server ended the session: its QUIC serves another user's desktop (item 4, 2026-12-12)
+  otherUser(why) {
+    conn.otherUser = true;
+    log(`[page] WebTransport: the server ended the session: its QUIC serves another user's desktop${why ? ` (${why})` : ""}`);
+  },
   failed(why) {
     why = lnaWhy(why);
     conn.wtFailed = why;
@@ -2656,7 +2661,7 @@ const retry = { count: 0, timer: 0, max: 8 };
 // (RDPGFX) only, so a session without them is judged by nothing but the clock: after this long
 // it was a session, and the normal end applies.
 const HUNG_UP = /ERRINFO_RPC_INITIATED_DISCONNECT/, HUNG_UP_MS = 60000;
-const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false, lna: null };
+const conn = { began: 0, paints: null, mixed: null, opened: false, wtFailed: null, wtFell: false, otherUser: false, lna: null };
 // An https page may not open a plain ws:// socket (mixed content). Chrome, Edge and Firefox make
 // an exception for the loopback (127.0.0.1, localhost, [::1]), where the SSH tunnel puts the
 // gateway; Safari makes none, and every browser on iPhone and iPad is Safari underneath (WebKit).
@@ -2727,6 +2732,13 @@ function sessionEnded(unexpected, why = "") {
   if (conn.wtFailed && !conn.opened) {   // WebTransport only, and it could not: the same next time
     again.forget(); retry.count = 0; endCapture();
     showEnd(t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
+    return;
+  }
+  // the server said its QUIC serves another user's desktop: no retry by itself (it would get the same
+  // answer while that user is on), Reconnect when the visitor chooses
+  if (conn.otherUser) {
+    retry.count = 0; endCapture();
+    showEnd(t("end.otherUser", "This machine's QUIC is serving another user's desktop."), true);
     return;
   }
   // FreeRDP refused its command line (an Extra option it doesn't take, or two that exclude each
