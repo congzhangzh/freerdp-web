@@ -140,3 +140,16 @@ test("Copy link of a WebTransport host is a ready link that sets it up again; ne
   assert.deepEqual(H.readyLink(link), { wt: "192.0.2.5:3388", gateway: "127.0.0.1:3390", hashes: [a, b], pin, user: "" });
   assert.equal(H.readyLinkOf({ ...H.blank(), host: "127.0.0.1:3390" }), "");   // an xrdp host: the ?v= link, as before
 });
+test("Direct TCP ticked or unticked keeps the typed Server (rough edge a)", () => {
+  const h = {...H.blank(), wtAddress: "", directHost: "old-rdp:3389"};
+  // typed on a new host, then Direct ticked: the field keeps it, Direct TCP goes there
+  let w = H.switchWay(h, "box:3388", true);
+  assert.equal(w.value, "box:3388"); assert.deepEqual(w.patch, {direct: true, directHost: "box:3388"});
+  // unticked again: still the typed text, now WebTransport's address
+  w = H.switchWay({...h, ...w.patch}, "box:3388", false);
+  assert.equal(w.value, "box:3388"); assert.deepEqual(w.patch, {direct: false, wtAddress: "box:3388"});
+  // an empty field shows the address this way already has, and stores nothing
+  w = H.switchWay(h, "  ", true);
+  assert.equal(w.value, "old-rdp:3389"); assert.deepEqual(w.patch, {direct: true});
+  assert.equal(H.switchWay(undefined, "", false).value, "");
+});

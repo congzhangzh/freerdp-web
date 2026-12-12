@@ -662,9 +662,10 @@ function showDirectHint() {
 if (!window.directSocketsAvailable) $("direct").disabled = true;
 showDirectHint();
 $("direct").addEventListener("change", () => {
-  // only the choice: the Server field still shows the other way's address (storeFields would put it
-  // into this way's, the server's 3388 into Direct TCP's or back)
-  HostsUI.update({ direct: $("direct").checked }); showTarget(HostsUI.current());
+  // the Server field keeps what was typed and becomes this way's address (rough edge a): never
+  // replaced by the other way's address; an empty field shows the one this way already has
+  const way = window.FreeRDPHosts.switchWay(HostsUI.current(), $("server").value, $("direct").checked);
+  HostsUI.update(way.patch); showTargetLabel(); $("server").value = way.value;
   updateRoute(); updateSummary();
 });
 

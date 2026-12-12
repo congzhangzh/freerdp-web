@@ -209,7 +209,16 @@
       + (h.host.trim() ? "&gateway=" + encodeURIComponent(h.host.trim()) : "");
   }
   const serverAddress = (h) => Memory.addressOf(h);
-  const api = { KEY, OLD_KEY, FORMAT, VERSION, blank, serverAddress, readyLinkOf, clean, migrate, load, save, uniqueName, exportText, importText, NeedPassphrase, readyLink };
+  // Direct TCP ticked or unticked: the Server field keeps what was typed (rough edge a, 2026-12-12: it
+  // showed the other way's address, empty on a new host, and the typed one seemed lost). What the field
+  // says becomes this way's address, so Connect goes where the field says; an empty field shows the
+  // address this way already has. Returns { patch } for the host and the field's { value }.
+  function switchWay(h, typed, direct) {
+    const key = direct ? "directHost" : "wtAddress", text = str(typed).trim();
+    if (!text) return { patch: { direct }, value: str(h?.[key]) };
+    return { patch: { direct, [key]: text }, value: str(typed) };
+  }
+  const api = { KEY, OLD_KEY, FORMAT, VERSION, blank, serverAddress, switchWay, readyLinkOf, clean, migrate, load, save, uniqueName, exportText, importText, NeedPassphrase, readyLink };
   root.FreeRDPHosts = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);
