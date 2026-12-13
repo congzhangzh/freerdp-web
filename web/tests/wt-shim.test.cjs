@@ -484,3 +484,25 @@ test("RDP-UDP: the real client's lines (wasm-g1's relay proof out-20261212-14114
   // the stats name comes from FreeRDP's metric (core.transport), not from this classifier
   assert.strictEqual(W.rdpUdpLine("[INFO][com.freerdp.core.transport] - [transport_set_tunnel_name]: the connection runs over WebSocket + RDP-UDP (UDP 127.0.0.1:23388)"), null);
 });
+
+test("the transport mode: four words, the old two read as quic and tcp; the Transport row puts the mode last (2026-12-13)", () => {
+  assert.deepStrictEqual(W.MODES, ["auto", "quic", "tcp+udp", "tcp"]);
+  assert.strictEqual(W.modeOf("webtransport"), "quic"); assert.strictEqual(W.modeOf("websocket"), "tcp");
+  assert.strictEqual(W.modeOf("tcp+udp"), "tcp+udp"); assert.strictEqual(W.modeOf("nonsense"), "auto"); assert.strictEqual(W.modeOf(undefined), "auto");
+  // no QUIC tried: no plan, whatever the host has set up
+  assert.strictEqual(W.plan(host({ transport: "tcp" }), true), null);
+  assert.strictEqual(W.plan(host({ transport: "tcp+udp" }), true), null);
+  assert.strictEqual(W.planDirect({ direct: true, directHost: "box.lan:3388", wtHashes: HASH, transport: "tcp+udp" }, true), null);
+  // quic: no fallback
+  assert.strictEqual(W.plan(host({ transport: "quic" }), true).fallback, false);
+  assert.match(W.plan(host({ transport: "quic" }), false).fail, /WebTransport/);
+  // the row
+  assert.strictEqual(W.modeShown("WebSocket gateway", "tcp"), "WebSocket gateway (forced)");
+  assert.strictEqual(W.modeShown("WebTransport (127.0.0.1:3388, UDP)", "auto"), "WebTransport (127.0.0.1:3388, UDP) (auto)");
+  assert.strictEqual(W.modeShown("WebSocket gateway", "auto", "WebTransport: no answer in 3 s"), "WebSocket gateway (auto: WebTransport: no answer in 3 s)");
+  assert.strictEqual(W.modeShown("–", "quic"), "–");   // nothing connected yet: no brackets
+  // what this browser can do
+  assert.deepStrictEqual(W.modesHere({ wt: true, udp: false }), { auto: "", tcp: "", quic: "", "tcp+udp": "only in the installed app (Direct Sockets)" });
+  assert.match(W.modesHere({ wt: false, udp: true }).quic, /no WebTransport/);
+  assert.strictEqual(W.noQuic("tcp+udp"), true); assert.strictEqual(W.noQuic("websocket"), true); assert.strictEqual(W.noQuic("auto"), false);
+});

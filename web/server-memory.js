@@ -18,7 +18,8 @@
   // that goes by WebTransport (its Server field, the server's mixed port 3388: TCP, UDP and QUIC),
   // that address; else its WebSocket gateway (the xrdp way). Its certificate is kept under it
   // (certs.js), and its memory belongs to it. Until 20261212 /v: was always the gateway.
-  const goesByWebTransport = (h) => !h?.direct && h?.transport !== "websocket" && !!String(h?.wtAddress ?? "").trim();
+  // tcp and tcp+udp (until 20261213 "websocket") never try QUIC
+  const goesByWebTransport = (h) => !h?.direct && !["tcp", "tcp+udp", "websocket"].includes(h?.transport) && !!String(h?.wtAddress ?? "").trim();
   const addressOf = (h) => String((h?.direct ? h.directHost : goesByWebTransport(h) ? h.wtAddress : h?.host) ?? "").trim();
   // the address a host's memory belongs to: the one Connect uses, lower case
   const serverOf = (h) => addressOf(h).toLowerCase();

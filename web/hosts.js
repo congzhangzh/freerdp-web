@@ -35,9 +35,11 @@
     Vault.validateOptions(extra);   // credential options never live in Extra options
     return { id: str(h.id) || crypto.randomUUID(), name: str(h.name).trim() || str(h.host) || "Host",
       host: str(h.host), directHost: str(h.directHost), direct: h.direct === true, user: str(h.user),
-      // WebTransport (wt-shim.js): auto, webtransport (only) or websocket (only); its address
-      // (the server's QUIC port, host:port) and the certificate hashes the server logs
-      transport: ["auto", "webtransport", "websocket"].includes(h.transport) ? h.transport : "auto",
+      // the transport mode (wt-shim.js MODES): auto, quic, tcp+udp or tcp; until 20261213 "webtransport"
+      // (now quic) or "websocket" (now tcp). WebTransport's address (the server's QUIC port, host:port)
+      // and the certificate hashes the server logs
+      transport: ["auto", "quic", "tcp+udp", "tcp"].includes(h.transport) ? h.transport
+        : ({ webtransport: "quic", websocket: "tcp" })[h.transport] ?? "auto",
       wtAddress: str(h.wtAddress).trim(), wtHashes: str(h.wtHashes).trim(),
       // the RDP server's certificate SHA-256 the user pinned (certs.js): then only that one is accepted
       certPin: str(h.certPin).trim(),
@@ -74,7 +76,7 @@
       const from = Certs.fileFor(before), to = Certs.fileFor(now);
       if (from && to && uses[from] === 1 && !Certs.pinHex(h.certPin)) Certs.move(storage, from, to);
       if (h.memory && h.memory.server === h.host.trim().toLowerCase()) h.memory = { ...h.memory, server: now.toLowerCase() };
-      if (h.transport === "webtransport" && h.host.trim() === GATEWAY_V2) h.host = "";
+      if ((h.transport === "quic" || h.transport === "webtransport") && h.host.trim() === GATEWAY_V2) h.host = "";
     }
   }
   // settings from before the host list become its first host
@@ -200,7 +202,7 @@
   // the link that sets this host up in another browser (Copy link): a ready link (readyLink) for a
   // host that goes by WebTransport, with its address, hashes and pin (never the user or a password)
   function readyLinkOf(h) {
-    if (!Memory.addressOf(h) || h.direct || h.transport === "websocket" || !h.wtAddress.trim()) return "";
+    if (!Memory.addressOf(h) || h.direct || !Memory.goesByWebTransport(h) || !h.wtAddress.trim()) return "";
     const hex = (v) => v.replace(/:/g, "").toLowerCase();
     let hashes = [];
     try { hashes = (h.wtHashes || "").split(/[\s,;]+/).filter(Boolean).map(hex).filter((x) => /^[0-9a-f]{64}$/.test(x)); } catch (e) { /* none */ }

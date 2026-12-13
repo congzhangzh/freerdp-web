@@ -47,7 +47,7 @@ test("use() gives the connection the host's transport, WebTransport address and 
   assert.equal(seen.host, "127.0.0.1:3390");   // the gateway, for a fallback
   assert.equal(seen.server, "rdp.example:3389");   // FreeRDP's /v:: the server it goes to by WebTransport
   assert.equal(seen.password, "secret");
-  assert.equal(seen.transport, "webtransport");
+  assert.equal(seen.transport, "quic");   // "webtransport" until 20261213, read as quic
   assert.equal(seen.wtAddress, "rdp.example:3389");
   assert.equal(seen.wtHashes, hash);
   // and so the plan is WebTransport, as the host says
@@ -84,7 +84,7 @@ test("use(): a host with no server and no gateway says to enter the server; a ga
   assert.throws(() => ui.use(null, () => {}), (e) => /server first.*3388/.test(e.message) && e.focus === "server");
   const ws = { ...H.blank("ws"), id: "b", wtAddress: "192.0.2.5:3388", transport: "websocket" };
   const p2 = loadPage({ selected: "b", hosts: [ws] });
-  assert.throws(() => p2.ui.use(null, () => {}), /WebSocket gateway only/);
+  assert.throws(() => p2.ui.use(null, () => {}), /TCP only/);
   // FreeRDP's server alone, from its ready link: no gateway at all, /v: is the server
   const wt = { ...H.blank("wt"), id: "c", wtAddress: "192.0.2.5:3388", wtHashes: "ab".repeat(32) };
   const p3 = loadPage({ selected: "c", hosts: [wt] });
@@ -102,7 +102,7 @@ test("openReadyLink(): the server's ready link fills the Server (its WebTranspor
   const a = "3f".repeat(32), pin = "07".repeat(32);
   const h = ui.openReadyLink(H.readyLink(`#wt=192.0.2.9:3388&hashes=${a}&pin=${pin}&user=ann`));
   const kept = saved().hosts.find((x) => x.id === h.id);
-  assert.equal(kept.wtAddress, "192.0.2.9:3388"); assert.equal(kept.host, ""); assert.equal(kept.transport, "webtransport");
+  assert.equal(kept.wtAddress, "192.0.2.9:3388"); assert.equal(kept.host, ""); assert.equal(kept.transport, "quic");
   assert.equal(H.serverAddress(kept), "192.0.2.9:3388");
   assert.ok(!/3389|3390/.test(JSON.stringify(kept)));
 });

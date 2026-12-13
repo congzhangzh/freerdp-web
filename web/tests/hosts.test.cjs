@@ -153,3 +153,13 @@ test("Direct TCP ticked or unticked keeps the typed Server (rough edge a)", () =
   assert.equal(w.value, "old-rdp:3389"); assert.deepEqual(w.patch, {direct: true});
   assert.equal(H.switchWay(undefined, "", false).value, "");
 });
+
+test("the transport mode is kept as one of four words; a host saved before 20261213 moves over (webtransport → quic, websocket → tcp)", () => {
+  const n = (transport) => H.clean({ ...H.blank(), transport }).transport;
+  assert.strictEqual(n("webtransport"), "quic"); assert.strictEqual(n("websocket"), "tcp");
+  for (const m of ["auto", "quic", "tcp+udp", "tcp"]) assert.strictEqual(n(m), m);
+  assert.strictEqual(n("udp"), "auto");
+  const M = require("../server-memory.js");
+  for (const m of ["tcp", "tcp+udp"]) assert.strictEqual(M.goesByWebTransport({ transport: m, wtAddress: "192.0.2.5:3388" }), false);
+  assert.strictEqual(M.goesByWebTransport({ transport: "quic", wtAddress: "192.0.2.5:3388" }), true);
+});

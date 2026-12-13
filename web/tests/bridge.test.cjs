@@ -8,7 +8,7 @@ const FreeRDPOptions = require("../options.js");
 const FreeRDPKeyboard = require("../keyboard.js");
 const FreeRDPScreens = require("../screens.js");
 const FreeRDPClipFiles = require("../clip-files.js");
-function fixture({search="", extra="", direct=true}={}) {
+function fixture({search="", extra="", direct=true, transport, wt=false}={}) {
   const elements=new Map(), storage=new Map(), calls=[], classes=new Set();
   const classList={add:k=>classes.add(k),remove:k=>classes.delete(k),contains:k=>classes.has(k),toggle:(k,on)=>on?classes.add(k):classes.delete(k)};
   const element=id=>{
@@ -31,9 +31,10 @@ function fixture({search="", extra="", direct=true}={}) {
     AudioContext:function(){this.resume=()=>Promise.resolve();},
     FreeRDPVault:{connectionArgs,validateOptions},FreeRDPCerts:require("../certs.js"),FreeRDPOptions,FreeRDPServerMemory:require("../server-memory.js"),FreeRDPKeyboard,FreeRDPScreens,FreeRDPClipFiles,screen:{},
     WebSocket:class{},directSocketsAvailable:direct,addEventListener(){},useDirectTcp(){context.usedDirect=true;},
+    ...(wt?{FreeRDPWebTransport:require("../wt-shim.js"),isSecureContext:true}:{}),
   };
   context.window=context;
-  const selected={host:"selected.local:3389",username:"selected-user",password:"bridge-secret",extra:extra||"/gfx:AV1:i444",direct};
+  const selected={host:"selected.local:3389",username:"selected-user",password:"bridge-secret",extra:extra||"/gfx:AV1:i444",direct,...(transport?{transport}:{})};
   let locked=false;
   const current={id:"saved-id",name:"Saved",host:"",directHost:"",direct,user:"",extra:"",fullscreen:false,
     session:{...FreeRDPOptions.DEFAULTS},vault:true,vaultSaved:true};
@@ -126,4 +127,30 @@ test("the installed app offers RDP-UDP only with a client that has it, UDPSocket
   assert.ok(!r.args.some(a=>/multitransport/.test(a)));assert.equal(r.opted,false);
   r=await run({extra:"/gfx:AV1:i444 /multitransport:tcp-only"});   // the visitor's own choice wins
   assert.equal(r.args.filter(a=>/multitransport/.test(a)).length,1);assert.equal(r.opted,false);
+});
+
+test("the transport mode (2026-12-13): tcp never offers UDP; tcp+udp is passed as /transport or refused with words, never another transport",async()=>{
+  const run=async({transport,udp=true,client={rdpeudp:true,quic:false}}={})=>{
+    const f=fixture({transport,wt:true});f.context.directUdpAvailable=udp;
+    const pending=f.context.connect();await Promise.resolve();
+    if(client)f.context.Module.freerdpTransports=client;
+    f.context.Module.onRuntimeInitialized();await pending;
+    return {args:f.calls[0]??null,opted:f.context.Module.websocket.udp,status:f.elements.get("status").textContent,log:f.elements.get("log").textContent};
+  };
+  let r=await run({transport:"tcp"});
+  assert.ok(!r.args.some(a=>/multitransport|\/transport/.test(a)));assert.equal(r.opted,false);assert.match(r.log,/transport mode: tcp \(forced\)/);
+  r=await run({transport:"tcp",client:{rdpeudp:true,quic:false,mode:true}});   // a client that knows /transport gets the mode
+  assert.ok(r.args.includes("/transport:tcp"));assert.equal(r.opted,false);
+  r=await run({transport:"tcp+udp",client:{rdpeudp:true,quic:false,mode:true}});
+  assert.ok(r.args.includes("/transport:tcp+udp"));assert.ok(!r.args.some(a=>/multitransport/.test(a)));assert.equal(r.opted,true);
+  r=await run({transport:"tcp+udp"});   // today's client can't force it: refused, nothing started
+  assert.equal(r.args,null);assert.match(r.status,/can't force it/);
+  r=await run({transport:"tcp+udp",client:{rdpeudp:false,quic:false,mode:true}});
+  assert.equal(r.args,null);assert.match(r.status,/without RDP-UDP/);
+  r=await run({transport:"tcp+udp",udp:false,client:{rdpeudp:true,quic:false,mode:true}});   // a browser tab
+  assert.equal(r.args,null);assert.match(r.status,/only in the installed app/);
+  r=await run({transport:"auto",client:{rdpeudp:true,quic:false,mode:true}});
+  assert.ok(r.args.includes("/transport:auto"));assert.equal(r.opted,true);
+  r=await run({transport:"auto"});   // an older client: as before
+  assert.ok(r.args.includes("/multitransport:udp"));assert.ok(!r.args.some(a=>/^\/transport/.test(a)));
 });

@@ -230,10 +230,12 @@
       <p class="hint" id="directHint"></p>
       <label><span data-i18n="adv.transport">Transport</span>
         <select id="transport">
-          <option value="auto" data-i18n="adv.transportAuto2">Automatic: WebTransport to the server when it has its certificate SHA-256, else the gateway</option>
-          <option value="webtransport" data-i18n="adv.transportWt">WebTransport only</option>
-          <option value="websocket" data-i18n="adv.transportWs">WebSocket gateway only</option>
-        </select></label>
+          <option value="auto" data-i18n="adv.modeAuto">Automatic: QUIC (WebTransport) first, then TCP</option>
+          <option value="quic" data-i18n="adv.modeQuic">QUIC only (WebTransport)</option>
+          <option value="tcp+udp" data-i18n="adv.modeTcpUdp">TCP + RDP-UDP (installed app, Direct Sockets)</option>
+          <option value="tcp" data-i18n="adv.modeTcp">TCP only (WebSocket gateway / Direct TCP)</option>
+        </select>
+        <small id="transportHint" hidden></small></label>
       <label><span data-i18n="adv.gateway">WebSocket gateway, the xrdp way (websockify; FreeRDP's server needs none)</span>
         <input id="gateway" name="gateway" placeholder="127.0.0.1:3390" spellcheck="false" autocomplete="off">
         <small id="portHint" hidden></small></label>
