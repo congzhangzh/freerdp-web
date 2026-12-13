@@ -48,6 +48,13 @@
     if (modeOf(mode) !== "auto") return t("info.modeForced", `${name} (forced)`, { name });
     return why ? t("info.modeAutoWhy", `${name} (auto: ${why})`, { name, why }) : t("info.modeAuto", `${name} (auto)`, { name });
   }
+  // FreeRDP's refusal of a named mode (release .8, quic-g3 2026-12-13): com.freerdp.core.transport, ERROR,
+  // "transport: asked <mode>, refused: <words>" (the same words as rdpMetrics::TransportRefusal), e.g.
+  // "TCP + RDP-UDP: the server at h:p offers no RDP-UDP (…)". null, or { mode, words } shown as they are
+  function transportRefusal(line) {
+    const m = /\[com\.freerdp\.core\.transport\].*?transport: asked (\S+), refused: (.+?)\s*$/.exec(String(line));
+    return m ? { mode: m[1], words: m[2] } : null;
+  }
   // Which modes this browser can do, and why not: { mode: "" | why }. here: { wt (WebTransport here),
   // wtWhy, udp (Direct Sockets UDP: the installed app) }. A greyed mode says why in the form.
   function modesHere(here) {
@@ -392,7 +399,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, transportRefusal, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

@@ -144,7 +144,7 @@ const again = (() => {
   };
 })();
 // RDP-UDP of this connection (udpWatch, below): declared before log(), which runs from the start
-let rdpUdp = { offered: false, state: null, timer: 0, mode: "", forced: false, told: false };
+let rdpUdp = { offered: false, state: null, timer: 0, mode: "", forced: false, told: false, refusal: "" };
 const log = (s) => {
   s = String(s);
   if (sessionPassword) s = s.split(sessionPassword).join("***");
@@ -160,6 +160,11 @@ const log = (s) => {
   if (/WebCodecs AV1 decode failed|using dav1d/.test(s)) info.decoder = "dav1d (fallback)";
   if (/The connection failed|ERRCONNECT_|tcp-shim\]/.test(s)) { $("logPanel").open = true; saveOffer.failed = true; }
   if (rdpUdp.offered) udpWatch(s);
+  // FreeRDP refused the named mode (/transport, release .8): its own words, at the end bar too
+  if (rdpUdp.forced && !rdpUdp.refusal) {
+    const r = globalThis.FreeRDPWebTransport?.transportRefusal(s);
+    if (r) { rdpUdp.refusal = r.words; setTimeout(() => status(r.words), 0); }
+  }
   // once a connection shows its first picture: the mode asked and the transport got (as FreeRDP's own line)
   if (rdpUdp.mode && !rdpUdp.told && /\[gdi_init_ex\]/.test(s)) {
     rdpUdp.told = true;
@@ -2550,7 +2555,7 @@ async function connect(againPassword = null, retrying = false) {
     // without it a datagram socket is refused and FreeRDP stays on TCP.
     const udp = directUdp(host, args), mode = modeOf(host.transport);
     Module.websocket.udp = udp;
-    clearTimeout(rdpUdp.timer); rdpUdp = { offered: udp, state: null, timer: 0, mode, forced: mode !== "auto", told: false };
+    clearTimeout(rdpUdp.timer); rdpUdp = { offered: udp, state: null, timer: 0, mode, forced: mode !== "auto", told: false, refusal: "" };
     // a client that knows FreeRDP's /transport (release .7: its SOCKFS hook says so, Module.freerdpTransports.mode)
     // gets the mode itself; an older one gets /multitransport:udp for RDP-UDP, as before
     if (transportOption() && !args.some((a) => /^[/+-](transport|multitransport|udp|quic)\b/i.test(a))) args.push(`/transport:${mode}`);
@@ -2887,6 +2892,12 @@ function sessionEnded(unexpected, why = "") {
     showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
       ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed })
       : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed }), false);
+    return;
+  }
+  // FreeRDP refused the named mode, in its own words (English, as FreeRDP's are): the same next time, no retry
+  if (rdpUdp.refusal) {
+    retry.count = 0; endCapture();
+    showEnd(t("end.transportRefused", `${rdpUdp.refusal}. The transport chosen in Advanced is kept, never changed quietly: choose Automatic to connect over what works.`, { why: rdpUdp.refusal }), true);
     return;
   }
   // TCP + RDP-UDP was named and UDP did not come up: the same next time, no retry by itself

@@ -506,3 +506,10 @@ test("the transport mode: four words, the old two read as quic and tcp; the Tran
   assert.match(W.modesHere({ wt: false, udp: true }).quic, /no WebTransport/);
   assert.strictEqual(W.noQuic("tcp+udp"), true); assert.strictEqual(W.noQuic("websocket"), true); assert.strictEqual(W.noQuic("auto"), false);
 });
+
+test("FreeRDP's refusal of a named mode (release .8, quic-g3's line): its words, as they are", () => {
+  const line = "[07:01:02:003] [1:2] [ERROR][com.freerdp.core.transport] - [transport_refuse]: transport: asked tcp+udp, refused: TCP + RDP-UDP: the server at 192.0.2.5:3388 offers no RDP-UDP (it announces no UDP transport)";
+  assert.deepStrictEqual(W.transportRefusal(line), { mode: "tcp+udp", words: "TCP + RDP-UDP: the server at 192.0.2.5:3388 offers no RDP-UDP (it announces no UDP transport)" });
+  assert.strictEqual(W.transportRefusal("[INFO][com.freerdp.core.transport] - [x]: transport: asked tcp+udp, got TCP + RDP-UDP (forced)"), null);
+  assert.strictEqual(W.transportRefusal("[ERROR][com.freerdp.core.nego] - [x]: transport: asked tcp, refused: no"), null);   // another tag
+});
