@@ -15,6 +15,11 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261213.2
+
+- No change to the page: its own browser test now expects the transport mode the page passes to the client
+  (`/transport:auto`, after `+auto-reconnect`), so the site's publish check passes for the transport choice.
+
 ## 20261213.1
 
 - Transport is one choice of four, the same words as FreeRDP's /transport: Automatic (QUIC first, then TCP), QUIC only
