@@ -368,7 +368,11 @@ await screenshot("page-settings.png");
 await ev("document.getElementById('go').click(), true");
 await sleep(4000);
 const cmd = logs.find((l) => l.startsWith("[page] sdl-freerdp ")) || "";
-check("the client gets the settings", cmd.endsWith(expected + " +auto-reconnect"), cmd.slice(19));
+// the transport mode (Automatic here) goes last, after +auto-reconnect, to a client that knows FreeRDP's /transport
+// (its SOCKFS hook says so: Module.freerdpTransports.mode); an older client gets nothing for Automatic
+const knowsTransport = await ev("globalThis.Module?.freerdpTransports?.mode === true");
+check("the client gets the settings", cmd.endsWith(expected + " +auto-reconnect" + (knowsTransport ? " /transport:auto" : "")),
+  `${knowsTransport ? "client takes /transport" : "client without /transport"}: ${cmd.slice(19)}`);
 check("the password is masked in the log", cmd.includes("/p:***") && !logs.some((l) => l.includes("synthetic-password")));
 check("the user is masked in the log", cmd.includes("/u:***") && !logs.some((l) => l.includes("synthetic-user")));
 check("the password field is cleared", await ev("document.getElementById('pass').value") === "");
