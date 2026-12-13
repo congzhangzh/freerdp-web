@@ -15,6 +15,15 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261213.1
+
+- Transport is one choice of four, the same words as FreeRDP's /transport: Automatic (QUIC first, then TCP), QUIC only
+  (WebTransport), TCP + RDP-UDP (installed app, Direct Sockets) and TCP only (WebSocket gateway or Direct TCP). A choice
+  this browser can't do is greyed with the reason; a chosen transport that can't run stops with words, never another
+  one quietly; FreeRDP's own refusal is shown as it says it (en, zh, ja, fr).
+- Info's Transport row ends with the mode: (forced), (auto), or (auto: why, after a fallback).
+- Hosts saved with "WebTransport only" or "WebSocket gateway only" move to QUIC only and TCP only.
+
 ## 20261212.3
 
 - The installed app (Isolated Web App) uses UDP: a Direct host on FreeRDP's server tries WebTransport over UDP first,

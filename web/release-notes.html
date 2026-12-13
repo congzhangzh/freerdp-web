@@ -33,6 +33,13 @@
   <!-- shown only in Chinese (i18n.js): the entries below stay in English -->
   <p class="note" data-i18n="notes.english" data-i18n-only="zh ja fr" hidden></p>
 
+  <h2>20261213.1 <span class="muted">· 13 December 2026</span></h2>
+  <ul>
+    <li><b>Choose the transport</b> (Advanced): Automatic (QUIC first, then TCP), QUIC only (WebTransport), TCP + RDP-UDP (installed app) or TCP only. A choice your browser can't do is greyed with the reason. A chosen transport that can't run stops and says why; it is never swapped for another one quietly.</li>
+    <li>Info's Transport row says whether it was forced or automatic, and why Automatic fell back.</li>
+    <li>Hosts saved as "WebTransport only" or "WebSocket gateway only" become QUIC only and TCP only.</li>
+  </ul>
+
   <h2>20261212.3 <span class="muted">· 12 December 2026</span></h2>
   <ul>
     <li><b>The installed app uses UDP</b>: a host with Direct TCP on FreeRDP's server tries WebTransport over UDP first, once it knows the server's certificate (its ready link, or after a first connection), and Direct TCP when that fails. It says which it uses.</li>
