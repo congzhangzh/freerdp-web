@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-    "web": "web-20261212.5-a5c72edb48d3",
-    "xrdp": "xrdp-20261212.6-a5c72edb48d3",
+    "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+    "web": "web-20261213.3-1e569726383a",
+    "xrdp": "xrdp-20261213.3-1e569726383a",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -145,10 +145,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  tcp: the client reports transport \"TCP\""
@@ -182,10 +182,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  udp: the client reports transport \"TCP + RDP-UDP (UDP 127.0.0.1:3388, dynamic channels)\""
@@ -219,13 +219,13 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
-        "PASS  quic: the client reports transport \"QUIC (UDP 127.0.0.1:3388, BBRv3)\""
+        "PASS  quic: the client reports transport \"QUIC (UDP 127.0.0.1:3388, BBRv3) (auto)\""
       ],
       "i18n": {
         "zh": {
@@ -250,36 +250,37 @@
       "title": "Web page, WebSocket through a gateway",
       "src": "demo/web-connect-ws.mp4",
       "poster": "demo/web-connect-ws.jpg",
-      "caption": "FreeRDP Web in a browser, with websockify beside it as the gateway: the page speaks WebSocket to the gateway, which speaks TCP to the FreeRDP shadow server's port 3388 (GNOME on Wayland). Advanced: Transport WebSocket, the gateway's address. The stats panel's Transport row says it: WebSocket gateway. For a network that lets no UDP through, or a browser without WebTransport.",
+      "caption": "FreeRDP Web in a browser, with websockify beside it as the gateway: the page speaks WebSocket to the gateway, which speaks TCP to the FreeRDP shadow server's port 3388 (GNOME on Wayland). Advanced: Transport TCP only, the gateway's address. The stats panel's Transport row says it: WebSocket gateway (forced). For a network that lets no UDP through, or a browser without WebTransport.",
       "group": {
         "id": "connects",
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
         "PASS  the form's Server is the server's 3388",
+        "PASS  Advanced: Transport TCP only: \"tcp\"",
         "PASS  a session started",
-        "PASS  the stats panel's Transport row says WebSocket gateway: \"WebSocket gateway\"",
+        "PASS  the stats panel's Transport row says WebSocket gateway (forced): \"WebSocket gateway (forced)\"",
         "PASS  websockify carried the session to 127.0.0.1:3388: connecting to: 127.0.0.1:3388"
       ],
       "i18n": {
         "zh": {
           "title": "网页，经网关的 WebSocket",
-          "caption": "浏览器中的 FreeRDP Web，旁边运行 websockify 作为网关：页面用 WebSocket 连到网关，网关再用 TCP 连到 FreeRDP 影子服务器的 3388 端口（Wayland 上的 GNOME）。高级：传输方式选 WebSocket，填入网关地址。统计面板的“传输”一行写明：WebSocket 网关。适用于不放行 UDP 的网络，或不支持 WebTransport 的浏览器。"
+          "caption": "浏览器中的 FreeRDP Web，旁边运行 websockify 作为网关：页面用 WebSocket 连到网关，网关再用 TCP 连到 FreeRDP 影子服务器的 3388 端口（Wayland 上的 GNOME）。高级：传输方式选“只用 TCP”，填入网关地址。统计面板的“传输”一行写明：WebSocket 网关（强制）。适用于不放行 UDP 的网络，或不支持 WebTransport 的浏览器。"
         },
         "ja": {
           "title": "Web ページ、ゲートウェイ経由の WebSocket",
-          "caption": "ブラウザーの FreeRDP Web と、その隣でゲートウェイとして動く websockify です。ページは WebSocket でゲートウェイに、ゲートウェイは TCP で FreeRDP シャドウサーバーのポート 3388（Wayland 上の GNOME）につなぎます。詳細設定で転送方式を WebSocket にし、ゲートウェイのアドレスを入れます。統計パネルの「転送」行が WebSocket ゲートウェイと示します。UDP を通さないネットワークや、WebTransport のないブラウザー向けです。"
+          "caption": "ブラウザーの FreeRDP Web と、その隣でゲートウェイとして動く websockify です。ページは WebSocket でゲートウェイに、ゲートウェイは TCP で FreeRDP シャドウサーバーのポート 3388（Wayland 上の GNOME）につなぎます。詳細設定で転送方式を「TCP のみ」にし、ゲートウェイのアドレスを入れます。統計パネルの「転送」行が WebSocket ゲートウェイ（強制）と示します。UDP を通さないネットワークや、WebTransport のないブラウザー向けです。"
         },
         "fr": {
           "title": "Page web, WebSocket par une passerelle",
-          "caption": "FreeRDP Web dans un navigateur, avec websockify à côté comme passerelle : la page parle WebSocket à la passerelle, qui parle TCP au port 3388 du serveur miroir FreeRDP (GNOME sous Wayland). Avancé : transport WebSocket, l’adresse de la passerelle. La ligne Transport du panneau de statistiques le dit : passerelle WebSocket. Pour un réseau qui ne laisse pas passer l’UDP, ou un navigateur sans WebTransport."
+          "caption": "FreeRDP Web dans un navigateur, avec websockify à côté comme passerelle : la page parle WebSocket à la passerelle, qui parle TCP au port 3388 du serveur miroir FreeRDP (GNOME sous Wayland). Avancé : transport TCP seulement, l’adresse de la passerelle. La ligne Transport du panneau de statistiques le dit : passerelle WebSocket (imposé). Pour un réseau qui ne laisse pas passer l’UDP, ou un navigateur sans WebTransport."
         }
       },
       "id": "web-connect-ws",
@@ -297,20 +298,20 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
-        "PASS  the page is installed as an Isolated Web App: isolated-app://s6q6zdptxguu2pw3hqh76wtyae3uis3kxhseed44cpktya3y3k2aaaac",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://s6q6zdptxguu2pw3hqh76wtyae3uis3kxhseed44cpktya3y3k2aaaac/?fs=0",
+        "PASS  the page is installed as an Isolated Web App: isolated-app://cgaaury23qyq2lczys73qwh5o7ztk4ojsl3fj4arxxkntol3wrcaaaac",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://cgaaury23qyq2lczys73qwh5o7ztk4ojsl3fj4arxxkntol3wrcaaaac/?fs=0",
         "NOTE  the app's permissions: loopback-network=granted, local-network-access=granted, local-network=granted",
         "PASS  Local Network Access allowed for the app (a user answers Chrome's prompt once): loopbackNetwork, localNetworkAccess, localNetwork, set:loopback-network, set:local-network-access, set:local-network",
         "PASS  the app has Direct Sockets (TCPSocket)",
         "PASS  the form's Server is the server's 3388",
         "PASS  a session started",
-        "PASS  the stats panel's Transport row says TCP + RDP-UDP (installed app, Direct Sockets): \"TCP + RDP-UDP (installed app, Direct Sockets)\""
+        "PASS  the stats panel's Transport row says TCP + RDP-UDP (installed app, Direct Sockets): \"TCP + RDP-UDP (installed app, Direct Sockets) (auto)\""
       ],
       "i18n": {
         "zh": {
@@ -341,17 +342,17 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  the server's WebTransport certificate hashes: 31 hashes",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
-        "NOTE  Advanced, Transport: webtransport",
+        "NOTE  Advanced, Transport: quic",
         "PASS  a session started",
-        "PASS  the stats panel's Transport row says WebTransport to 127.0.0.1:3388, UDP: \"WebTransport (127.0.0.1:3388, UDP)\""
+        "PASS  the stats panel's Transport row says WebTransport to 127.0.0.1:3388, UDP: \"WebTransport (127.0.0.1:3388, UDP) (forced)\""
       ],
       "i18n": {
         "zh": {
@@ -382,10 +383,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  camera: the laptop's camera is the remote's FreeRDP Camera, read by Snapshot (freerdp-shadow- pipewire )"
@@ -419,10 +420,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  usb: the laptop's USB stick is mounted on the remote, its file read (mount: /run/media/tester/LAPTOP (by udisksctl))",
@@ -449,6 +450,50 @@
       ]
     },
     {
+      "title": "Web page, the browser's camera",
+      "src": "demo/web-camera.mp4",
+      "poster": "demo/web-camera.jpg",
+      "caption": "Session settings: Camera sends the browser's camera to the remote desktop (the browser asks first; here Chromium's own test camera, a moving pattern). The page encodes it in H.264 and the FreeRDP shadow server gives GNOME a camera: Camera (Snapshot) on the remote desktop shows the picture.",
+      "group": {
+        "id": "devices",
+        "title": "Devices"
+      },
+      "recorded": {
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
+      },
+      "checks": [
+        "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
+        "PASS  the page offers the camera (a secure page, a client with the camera, H.264 encoding): Send this browser's camera to the remote session (the browser asks first)",
+        "PASS  Camera is on",
+        "PASS  a session started",
+        "NOTE  overview before Snapshot: visible false",
+        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":17,\"keys\":1,\"skipped\":0,\"bytes\":43785,\"encodeMs\":70.03499999994528,\"firstMs\":203.89999999999418,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
+        "PASS  the server's camera streams (its log): [14:39:14:119] [573:000002a5] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [14:39:14:241] [573:000002a5] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [14:39:14:438] [573:000002a5] [INFO][com."
+      ],
+      "i18n": {
+        "zh": {
+          "title": "网页，浏览器的摄像头",
+          "caption": "会话设置：“摄像头”把浏览器的摄像头送到远程桌面（浏览器会先询问；这里用 Chromium 自带的测试摄像头，一个运动的图案）。页面用 H.264 编码，FreeRDP 影子服务器为 GNOME 提供一个摄像头：远程桌面上的“相机”(Snapshot) 显示这个画面。"
+        },
+        "ja": {
+          "title": "Web ページ、ブラウザーのカメラ",
+          "caption": "セッション設定の「カメラ」で、ブラウザーのカメラをリモート デスクトップに送ります（ブラウザーが先に確認します。ここでは Chromium のテスト用カメラ、動く模様です）。ページが H.264 でエンコードし、FreeRDP シャドウサーバーが GNOME にカメラを用意します。リモート デスクトップのカメラ (Snapshot) にその映像が映ります。"
+        },
+        "fr": {
+          "title": "Page web, la caméra du navigateur",
+          "caption": "Réglages de la session : Caméra envoie la caméra du navigateur au bureau distant (le navigateur demande d’abord ; ici la caméra de test de Chromium, un motif animé). La page l’encode en H.264 et le serveur miroir FreeRDP donne une caméra à GNOME : Caméra (Snapshot) sur le bureau distant affiche l’image."
+        }
+      },
+      "id": "web-camera",
+      "aliases": [
+        "web-camera"
+      ]
+    },
+    {
       "title": "Web page, a USB device through the browser (WebUSB)",
       "src": "demo/web-usb.mp4",
       "poster": "demo/web-usb.jpg",
@@ -458,10 +503,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -500,16 +545,16 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  clip-text: the remote's line reached the laptop's clipboard",
-        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12070 bytes)",
+        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12021 bytes)",
         "PASS  clip-text: the laptop's text is in Text Editor's file",
-        "PASS  clip-text: the laptop's picture, 496x270, is a PNG in Files on the remote"
+        "PASS  clip-text: the laptop's picture, 502x270, is a PNG in Files on the remote"
       ],
       "i18n": {
         "zh": {
@@ -540,10 +585,10 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  clip-files: the remote's file reached the laptop with its content",
@@ -578,23 +623,23 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
         "PASS  clipboard permission for the page (a visitor answers the browser's question once): clipboardReadWrite, clipboardSanitizedWrite",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-clip-text-server: scene playing (mpv + Text Editor), overview (true, 'false')",
-        "PASS  Text Editor is on the remote desktop: 700x520 at 450,206",
-        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 18:43:30",
-        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 18-43-39",
+        "PASS  Text Editor is on the remote desktop: 640x495 at 930,60",
+        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 14:40:10",
+        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 14-40-17",
         "PASS  picture, this computer -> the remote desktop: GNOME's clipboard offers image/png (wl-paste -l): image/png image/bmp",
         "PASS  picture: pasted in Files as a new PNG file, 480 x 270: Pasted image.png: 480 x 270",
-        "PASS  picture copied on the remote desktop: GNOME's clipboard holds it: 940 x 600",
-        "PASS  picture, the remote desktop -> this computer: the browser's clipboard holds the remote picture (940 x 600): 940 x 600"
+        "PASS  picture copied on the remote desktop: GNOME's clipboard holds it: 880 x 495",
+        "PASS  picture, the remote desktop -> this computer: the browser's clipboard holds the remote picture (880 x 495): 880 x 495"
       ],
       "i18n": {
         "zh": {
@@ -616,54 +661,6 @@
       ]
     },
     {
-      "title": "Web page, files both ways",
-      "src": "demo/web-clip-files.mp4",
-      "poster": "demo/web-clip-files.jpg",
-      "caption": "Files between the browser's computer and the remote desktop, both ways. A browser sends a file you pick with the toolbar's Files, or drop on the page, not from this computer's own clipboard: pasted in Files on the remote desktop, it opens there with the same bytes. A file copied in Files there comes with the page's Save bar: saved here as a download (Chrome and Edge can also save into a folder you pick), and opened.",
-      "group": {
-        "id": "clipboard",
-        "title": "Clipboard"
-      },
-      "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
-      },
-      "checks": [
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
-        "NOTE  this page's folder pickers (File System Access): none, as in Firefox and Safari: the Save bar downloads",
-        "PASS  a session started",
-        "PASS  the moving content plays (bed.sh scene): == bed dg-web-clip-files-server: scene playing (mpv + Text Editor), overview (true, 'false')",
-        "PASS  the toolbar's Files opens the file chooser: selectMultiple",
-        "PASS  the file is on GNOME's clipboard (wl-paste -l): x-special/gnome-copied-files text/uri-list",
-        "PASS  the file arrived on the remote desktop, the same bytes (cat): ~/Documents/arrived/notes-from-this-computer.txt",
-        "PASS  the remote file is there",
-        "PASS  Files has the focus on the remote desktop: org.gnome.Nautilus",
-        "PASS  the page's Save bar offers the copied file: “report-from-gnome.txt”: 1 file, 78 B",
-        "NOTE  after Save: [[\"Browser.downloadWillBegin\",\"report-from-gnome.txt\"],[\"Browser.downloadProgress\",\"inProgress\"],[\"Page.downloadProgress\",\"inProgress\"],[\"Browser.downloadProgress\",\"inProgress\"],[\"Page.downloadProgress\",\"inProgress\"],[\"Browser.downloadProgress\",\"inProgress\"],[\"Page.downloadProgress\",\"inProgress\"],[\"Browser.downloadProgress\",\"inProgress\"],[\"Page.downloadProgress\",\"inProgress\"],[\"Browser.downloadProgress\",\"inProgress\"],[\"Page.downloadProgress\",\"inProgress\"],[\"Browser.downloadProgress\",\"completed\"],[\"Page.downloadProgress\",\"completed\"]] | bar: Saved",
-        "PASS  saved on this computer as a download, the same bytes: downloads/report-from-gnome.txt"
-      ],
-      "i18n": {
-        "zh": {
-          "title": "网页，文件双向传输",
-          "caption": "浏览器所在电脑与远程桌面之间的文件，双向。浏览器发送的是你用工具栏“文件”选中、或拖到页面上的文件，而不是这台电脑自己的剪贴板：在远程桌面的“文件”里粘贴后，在那边打开，字节完全相同。在那边“文件”里复制的文件，经页面的保存栏到来：在这边保存为下载（Chrome 和 Edge 也能存到你选的文件夹），并打开。"
-        },
-        "ja": {
-          "title": "Web ページ、ファイルを双方向に",
-          "caption": "ブラウザーのコンピューターとリモート デスクトップの間のファイルを、双方向で扱います。ブラウザーが送るのは、ツールバーの「ファイル」で選んだファイルか、ページにドロップしたファイルで、このコンピューター自身のクリップボードからではありません。リモート デスクトップのファイルに貼り付けると、同じバイトのまま開けます。あちらのファイルでコピーしたファイルはページの保存バーで届き、こちらにダウンロードとして保存して開きます（Chrome と Edge では選んだフォルダーにも保存できます）。"
-        },
-        "fr": {
-          "title": "Page web, fichiers dans les deux sens",
-          "caption": "Des fichiers entre l’ordinateur du navigateur et le bureau distant, dans les deux sens. Un navigateur envoie un fichier que vous choisissez avec Fichiers dans la barre d’outils, ou que vous déposez sur la page, pas depuis le presse-papiers de cet ordinateur : collé dans Fichiers sur le bureau distant, il s’y ouvre, avec les mêmes octets. Un fichier copié dans Fichiers là-bas arrive par la barre Enregistrer de la page : enregistré ici comme un téléchargement (Chrome et Edge peuvent aussi l’enregistrer dans un dossier de votre choix), puis ouvert."
-        }
-      },
-      "id": "web-clip-files",
-      "aliases": [
-        "web-clip-files"
-      ]
-    },
-    {
       "title": "The desktop app's stats panel",
       "src": "demo/desktop-stats.mp4",
       "poster": "demo/desktop-stats.jpg",
@@ -673,10 +670,10 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  stats: the overlay shows TCP | HEVC | Kvazaar"
@@ -710,18 +707,18 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
-        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 341 pictures of it",
-        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 292 pictures of it",
-        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 428 pictures of it",
-        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 376 pictures of it",
-        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 120 pictures of it",
-        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 102 pictures of it"
+        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 473 pictures of it",
+        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 376 pictures of it",
+        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 531 pictures of it",
+        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 420 pictures of it",
+        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 154 pictures of it",
+        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 134 pictures of it"
       ],
       "i18n": {
         "zh": {
@@ -752,19 +749,19 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-stats-server: scene playing (mpv + Text Editor), overview (true, 'false')",
-        "PASS  the stats panel names the transport: WebTransport (127.0.0.1:3388, UDP)",
+        "PASS  the stats panel names the transport: WebTransport (127.0.0.1:3388, UDP) (forced)",
         "PASS  the stats panel names the codec, its colour form and the decoder (Live): AV1 4:4:4 8-bit: libaom (software) » WebCodecs (software)",
-        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 13/s 1077 kbit/s",
-        "PASS  the stats panel has the round trip: 148 ms (lowest 1)"
+        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 11/s 1226 kbit/s",
+        "PASS  the stats panel has the round trip: 233 ms (lowest 1)"
       ],
       "i18n": {
         "zh": {
@@ -795,32 +792,32 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
-        "page": "56eda599974bb212d5cfdf2ad2c6dc1401b6e4ef",
-        "freerdp": "20261212.7",
-        "host": "20261212.7,"
+        "kit": "1e569726383a3a68f42b56234d89d4862d806a3a",
+        "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
+        "freerdp": "20261213.3",
+        "host": "20261213.3,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV1%3Ai420",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:2:0: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:2:0 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 10/s 67 kbit/s",
+        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 15/s 1841 kbit/s",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV1%3Ai444",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:4:4: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:4:4 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 9/s 1029 kbit/s",
+        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 15/s 523 kbit/s",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV2%3Ai420",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:2:0: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:2:0 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 6/s 259 kbit/s",
+        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 13/s 32 kbit/s",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV2%3Ai444",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:4:4: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:4:4 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 2/s 314 kbit/s",
+        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 11/s 136 kbit/s",
         "NOTE  HEVC: this browser does not decode HEVC through WebCodecs here; the page has no HEVC decoder of its own: the HEVC parts are not recorded"
       ],
       "i18n": {
@@ -926,7 +923,8 @@
         "kit": "a5c72edb48d3456ee2260ccc00605f50c0371cd2",
         "mean_fps": 23.2,
         "written_fps": 24.8,
-        "label": "AV1 4:2:0 · dav1d (software) · 23/s"
+        "label": "AV1 4:2:0 · dav1d (software) · 23/s",
+        "reused_from": "20261212.4"
       },
       "i18n": {
         "zh": {

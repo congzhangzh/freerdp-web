@@ -83,7 +83,7 @@
     if (link.wt) {
       h.wtAddress = link.wt; h.wtHashes = link.hashes.map(colons).join(", ");
       // no gateway in the link: WebTransport only, so a failure says why instead of trying a gateway that is not there
-      if (isNew) h.transport = link.gateway ? "auto" : "webtransport";
+      if (isNew) h.transport = link.gateway ? "auto" : "quic";
     }
     if (link.user && (isNew || !h.user)) h.user = link.user;
     let pinNote = "";
@@ -452,8 +452,8 @@
     // password: the one kept for Reconnect (app.js), instead of the vault or the form
     use(password, consume) {
       const h = current(), address = target(h);
-      if (!h.direct && h.transport === "websocket" && !h.host.trim())
-        throw Object.assign(new Error(t("status.gatewayFirst2", "This host is set to WebSocket gateway only: enter the gateway in Advanced.")), { focus: "transport" });
+      if (!h.direct && h.transport === "tcp" && !h.host.trim())
+        throw Object.assign(new Error(t("status.gatewayFirst3", "This host is set to TCP only: enter the WebSocket gateway in Advanced, or tick Direct TCP in the installed app.")), { focus: "transport" });
       if (!address) throw Object.assign(new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.")
         : t("status.serverFirst", "Enter the server first: host:3388 for FreeRDP's server (its ready link fills it), or for xrdp a WebSocket gateway in Advanced.")), { focus: "server" });
       // host: the gateway ("" when none) or Direct TCP's server; server: the address it connects as (/v:);

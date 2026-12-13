@@ -30,7 +30,38 @@
   // how long WebTransport waits for the visitor's answer to Chrome's Local Network Access prompt
   // (localAccess, below) before the gateway takes over
   const PROMPT_WAIT_MS = 60000;
-  const MODES = ["auto", "webtransport", "websocket"];
+  // The transport mode (Boss Cong, 2026-12-13: "a force mode that quic only / tcp+udp / tcp only, easy
+  // debug and easy understand it"; the same four words as FreeRDP's /transport): auto (QUIC first, then
+  // TCP), quic (WebTransport only), tcp+udp (TCP with FreeRDP's RDP-UDP beside it: the installed app's
+  // Direct Sockets), tcp (the gateway's WebSocket or Direct TCP, no UDP). A mode the user names is kept
+  // or refused with words, never changed quietly. Until 20261213 a host kept "webtransport" (= quic) or
+  // "websocket" (= tcp): modeOf reads those too.
+  const MODES = ["auto", "quic", "tcp+udp", "tcp"];
+  const OLD_MODES = { webtransport: "quic", websocket: "tcp" };
+  const modeOf = (v) => MODES.includes(v) ? v : OLD_MODES[v] ?? "auto";
+  // no QUIC tried at all
+  const noQuic = (v) => { const m = modeOf(v); return m === "tcp" || m === "tcp+udp"; };
+  // The stats panel's Transport row: the mode last, in its own brackets (FreeRDP's contract, release .7:
+  // "<name> (forced)", "<name> (auto)", "<name> (auto: <why>)"); t = the page's translator
+  function modeShown(name, mode, why, t = (k, s) => s) {
+    if (!name || name === "–") return name;
+    if (modeOf(mode) !== "auto") return t("info.modeForced", `${name} (forced)`, { name });
+    return why ? t("info.modeAutoWhy", `${name} (auto: ${why})`, { name, why }) : t("info.modeAuto", `${name} (auto)`, { name });
+  }
+  // FreeRDP's refusal of a named mode (release .8, quic-g3 2026-12-13): com.freerdp.core.transport, ERROR,
+  // "transport: asked <mode>, refused: <words>" (the same words as rdpMetrics::TransportRefusal), e.g.
+  // "TCP + RDP-UDP: the server at h:p offers no RDP-UDP (…)". null, or { mode, words } shown as they are
+  function transportRefusal(line) {
+    const m = /\[com\.freerdp\.core\.transport\].*?transport: asked (\S+), refused: (.+?)\s*$/.exec(String(line));
+    return m ? { mode: m[1], words: m[2] } : null;
+  }
+  // Which modes this browser can do, and why not: { mode: "" | why }. here: { wt (WebTransport here),
+  // wtWhy, udp (Direct Sockets UDP: the installed app) }. A greyed mode says why in the form.
+  function modesHere(here) {
+    return { auto: "", tcp: "",
+      quic: here.wt ? "" : here.wtWhy || "this browser has no WebTransport",
+      "tcp+udp": here.udp ? "" : "only in the installed app (Direct Sockets)" };
+  }
   // FreeRDP's server ("RDPT"): this machine's QUIC already serves another user's desktop (a browser
   // that is not the owner's, release-20261212.4). The page sees it only when the server ends the
   // session with a CLOSE_WEBTRANSPORT_SESSION capsule carrying it: then WebTransport.closed resolves
@@ -66,12 +97,12 @@
   // The page adds gatewayUrl: where a fallback goes (the gateway's own address, not FreeRDP's /v:).
   // available: the browser has WebTransport here (a secure context); it decides only the fallback.
   function plan(host, available) {
-    const mode = MODES.includes(host?.transport) ? host.transport : "auto";
-    if (mode === "websocket" || host?.direct) return null;
+    const mode = modeOf(host?.transport);
+    if (mode === "tcp" || mode === "tcp+udp" || host?.direct) return null;
     const address = String(host?.wtAddress || "").trim();
     // no gateway to fall back to (FreeRDP's server alone, as its ready link sets it up: 20261212):
     // Automatic is WebTransport only, a failure says why instead of trying a gateway that is not there
-    const explicit = mode === "webtransport" || (!!address && !String(host?.host || "").trim());
+    const explicit = mode === "quic" || (!!address && !String(host?.host || "").trim());
     let hashes = [];
     try { hashes = parseHashes(host?.wtHashes); }
     catch (e) { return explicit ? { fail: e.message } : { skip: e.message }; }
@@ -174,7 +205,7 @@
   // loopback name and the server names no address: the hashes only, no address).
   function learn(host, text, gatewayName) {
     const told = parseTold(text);
-    if (!told || !host || host.transport === "websocket") return null;
+    if (!told || !host || noQuic(host.transport)) return null;
     // Direct TCP (the installed app) keeps it too since item 1 (planDirect): its own name is the name
     // the server was reached by, no tunnel in between
     const direct = !!host.direct;
@@ -368,7 +399,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, transportRefusal, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

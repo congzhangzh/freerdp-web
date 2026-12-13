@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="notes.pageTitle">Release notes · FreeRDP Web</title>
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css?v=20261212.4">
-<script src="theme.js?v=20261212.4"></script>
-<script src="i18n.js?v=20261212.4"></script>
+<link rel="stylesheet" href="ui.css?v=20261213.2">
+<script src="theme.js?v=20261213.2"></script>
+<script src="i18n.js?v=20261213.2"></script>
 </head>
 <body>
 <main class="help">
@@ -32,6 +32,18 @@
     that is already open keeps going.</span></p>
   <!-- shown only in Chinese (i18n.js): the entries below stay in English -->
   <p class="note" data-i18n="notes.english" data-i18n-only="zh ja fr" hidden></p>
+
+  <h2>20261213.2 <span class="muted">· 13 December 2026</span></h2>
+  <ul>
+    <li>No change you will see: the page's own test now knows the transport choice (the site check of 20261213.1 stopped on it).</li>
+  </ul>
+
+  <h2>20261213.1 <span class="muted">· 13 December 2026</span></h2>
+  <ul>
+    <li><b>Choose the transport</b> (Advanced): Automatic (QUIC first, then TCP), QUIC only (WebTransport), TCP + RDP-UDP (installed app) or TCP only. A choice your browser can't do is greyed with the reason. A chosen transport that can't run stops and says why; it is never swapped for another one quietly.</li>
+    <li>Info's Transport row says whether it was forced or automatic, and why Automatic fell back.</li>
+    <li>Hosts saved as "WebTransport only" or "WebSocket gateway only" become QUIC only and TCP only.</li>
+  </ul>
 
   <h2>20261212.3 <span class="muted">· 12 December 2026</span></h2>
   <ul>
