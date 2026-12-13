@@ -2584,13 +2584,13 @@ async function connect(againPassword = null, retrying = false) {
         set onmessage(fn) { super.onmessage = (e) => { if (!this._ws) window.freerdpNet.rx += e.data.byteLength ?? 0; fn(e); }; }
         get onmessage() { return super.onmessage; }
       };
-      log(wt.fail ? `[page] WebTransport only, but ${wt.fail}` : `[page] WebTransport to ${wt.url} (installed app)${wt.fallback ? `, Direct TCP if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: WebTransport only)"}`);
+      log(wt.fail ? `[page] QUIC only (WebTransport), but ${wt.fail}` : `[page] WebTransport to ${wt.url} (installed app)${wt.fallback ? `, Direct TCP if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: QUIC only)"}`);
     } else {
       // built again for each connection, from the browser's own WebSocket: a class from the
       // connection before (WebTransport, or Direct TCP in the installed app) never stays under it
       if (wt?.skip) wtHooks.fallback(wt.skip);
       const Base = wt && !wt.skip ? FreeRDPWebTransport.socketClass(NativeWebSocket, wt, wtHooks) : NativeWebSocket;
-      if (wt && !wt.skip) log(wt.fail ? `[page] WebTransport only, but ${wt.fail}` : `[page] WebTransport to ${wt.url}${wt.fallback ? `, the gateway if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: WebTransport only)"}`);
+      if (wt && !wt.skip) log(wt.fail ? `[page] QUIC only (WebTransport), but ${wt.fail}` : `[page] WebTransport to ${wt.url}${wt.fallback ? `, the gateway if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: QUIC only)"}`);
       const gatewayUrl = Base === NativeWebSocket ? conn.gatewayUrl : null;
       window.WebSocket = class extends Base {
         static counted = true;
@@ -2752,7 +2752,7 @@ const wtHooks = {
     conn.wtFailed = why;
     info.transport = t("info.wtFailed", `WebTransport failed: ${why}`, { why });
     status(`WebTransport: ${why}`, "status.wtFailed", { why });
-    log(`[page] WebTransport: ${why} (this host uses WebTransport only: no fallback)`);
+    log(`[page] WebTransport: ${why} (this host uses QUIC only: no fallback)`);
   },
 };
 function trackSockets() {
@@ -2885,8 +2885,8 @@ function sessionEnded(unexpected, why = "") {
   if (conn.wtFailed && !conn.opened) {   // WebTransport only, and it could not: the same next time
     again.forget(); retry.count = 0; endCapture();
     showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
-      ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed })
-      : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses WebTransport only (Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then WebTransport only works.`, { why: conn.wtFailed }), false);
+      ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed })
+      : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed }), false);
     return;
   }
   // TCP + RDP-UDP was named and UDP did not come up: the same next time, no retry by itself
