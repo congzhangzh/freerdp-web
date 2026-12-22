@@ -71,26 +71,26 @@
     say(`“${h.name}”: a new host from the link. Check the address before you connect.`, "hosts.newFromLink", { name: h.name });
     return true;
   }
-  // a ready link (H.readyLink): the saved host with that WebTransport address (or gateway), or a new
-  // one. Its WebTransport hashes are taken (the server's are the newest); its pin is taken where the
-  // host has none, and a different pin is kept and said, never replaced by a link.
+  // a ready link (H.readyLink): the saved host it names by all of its addresses, whose WebTransport
+  // hashes it renews (the server's are the newest) and nothing else; any other link makes a host of
+  // its own. A saved host's certificate pin is never set or replaced by a link: the page says it.
+  const sameAddress = (a, b) => String(a ?? "").trim().toLowerCase() === String(b ?? "").trim().toLowerCase();
+  const named = (link) => (h) => (!link.wt || sameAddress(h.wtAddress, link.wt)) && (!link.gateway || sameAddress(h.host, link.gateway));
   function openReadyLink(link) {
-    const colons = (hex) => hex.match(/../g).join(":");
-    let h = state.hosts.find((x) => (link.wt && x.wtAddress === link.wt) || (link.gateway && x.host === link.gateway));
+    const colons = (hex) => hex.match(/../g).join(":"), hashes = link.hashes.map(colons).join(", ");
+    let h = state.hosts.find(named(link)), pinNote = "";
     const isNew = !h;
-    if (isNew) { h = H.blank(H.uniqueName(state, link.wt || link.gateway)); state.hosts.push(h); }
-    if (link.gateway) h.host = link.gateway;
-    if (link.wt) {
-      h.wtAddress = link.wt; h.wtHashes = link.hashes.map(colons).join(", ");
+    if (isNew) {
+      h = H.blank(H.uniqueName(state, link.wt || link.gateway));
       // no gateway in the link: WebTransport only, so a failure says why instead of trying a gateway that is not there
-      if (isNew) h.transport = link.gateway ? "auto" : "quic";
-    }
-    if (link.user && (isNew || !h.user)) h.user = link.user;
-    let pinNote = "";
-    if (link.pin) {
-      const had = (h.certPin || "").replace(/:/g, "").toLowerCase();
-      if (!had) h.certPin = colons(link.pin);
-      else if (had !== link.pin) pinNote = t("hosts.linkPinDiffers", " The link's certificate pin differs from this host's; this host's is kept (Advanced).");
+      Object.assign(h, { host: link.gateway, wtAddress: link.wt, wtHashes: hashes, user: link.user,
+        transport: link.wt && !link.gateway ? "quic" : "auto", certPin: link.pin ? colons(link.pin) : "" });
+      state.hosts.push(h);
+    } else {
+      if (link.wt) h.wtHashes = hashes;
+      const had = (h.certPin || "").replace(/[\s:]/g, "").toLowerCase();
+      if (link.pin && !had) pinNote = t("hosts.linkPinOffered", ` The link names the server's certificate, not taken over here: ${colons(link.pin)}. To accept only that one, check it on the server and enter it in Advanced.`, { pin: colons(link.pin) });
+      else if (link.pin && had !== link.pin) pinNote = t("hosts.linkPinDiffers", " The link's certificate pin differs from this host's; this host's is kept (Advanced).");
     }
     store(); select(h.id);
     say((isNew ? t("hosts.newFromReadyLink", `“${h.name}”: a new host from the server's link. Check the address before you connect.`, { name: h.name })
