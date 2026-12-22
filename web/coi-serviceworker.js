@@ -1,4 +1,6 @@
 /*! coi-serviceworker v0.1.7 - Guido Zuidhof and contributors, licensed under MIT */
+// Changed here (FreeRDP Web, 2026-12-22): on a first visit the page reloads once its worker is active, not
+// when it starts to install, and a page that came back too early waits for the worker instead of giving up.
 let coepCredentialless = false;
 if (typeof window === 'undefined') {
     self.addEventListener("install", () => self.skipWaiting());
@@ -64,9 +66,14 @@ if (typeof window === 'undefined') {
         window.sessionStorage.removeItem("coiReloadedBySelf");
         const coepDegrading = (reloadedBySelf == "coepdegrade");
 
+        const controlling = navigator.serviceWorker && navigator.serviceWorker.controller;
+        const tries = Number(window.sessionStorage.getItem("coiTries")) || 0;
+        if (window.crossOriginIsolated) window.sessionStorage.removeItem("coiTries");
+
         // You can customize the behavior of this script through a global `coi` variable.
         const coi = {
-            shouldRegister: () => !reloadedBySelf,
+            // a page reloaded by this script and still without a worker in front came back too early: again, 3 times at most
+            shouldRegister: () => !reloadedBySelf || (!controlling && tries < 3),
             shouldDeregister: () => false,
             coepCredentialless: () => true,
             coepDegrade: () => true,
@@ -76,7 +83,6 @@ if (typeof window === 'undefined') {
         };
 
         const n = navigator;
-        const controlling = n.serviceWorker && n.serviceWorker.controller;
 
         // Record the failure if the page is served by serviceWorker.
         if (controlling && !window.crossOriginIsolated) {
@@ -125,18 +131,26 @@ if (typeof window === 'undefined') {
             (registration) => {
                 !coi.quiet && console.log("COOP/COEP Service Worker registered", registration.scope);
 
-                registration.addEventListener("updatefound", () => {
-                    !coi.quiet && console.log("Reloading page to make use of updated COOP/COEP Service Worker.");
-                    window.sessionStorage.setItem("coiReloadedBySelf", "updatefound");
-                    coi.doReload();
-                });
-
-                // If the registration is active, but it's not controlling the page
-                if (registration.active && !n.serviceWorker.controller) {
-                    !coi.quiet && console.log("Reloading page to make use of COOP/COEP Service Worker.");
-                    window.sessionStorage.setItem("coiReloadedBySelf", "notcontrolling");
-                    coi.doReload();
-                }
+                // The reload goes through the worker only once it is active; a reload before that comes back
+                // without it, not cross-origin isolated. The mark is set at once: the page's own code
+                // (tt-policy.js) says nothing of a failed start while a reload is on its way.
+                let watched = null;
+                const reloadOnceActive = (worker, why) => {
+                    if (!worker || watched) return;
+                    watched = worker;
+                    window.sessionStorage.setItem("coiReloadedBySelf", why);
+                    const go = () => {
+                        if (worker.state !== "activated") return;
+                        worker.removeEventListener("statechange", go);
+                        window.sessionStorage.setItem("coiTries", String(tries + 1));
+                        !coi.quiet && console.log("Reloading page to make use of COOP/COEP Service Worker.");
+                        coi.doReload();
+                    };
+                    worker.addEventListener("statechange", go);
+                    go();
+                };
+                registration.addEventListener("updatefound", () => reloadOnceActive(registration.installing, "updatefound"));
+                reloadOnceActive(registration.installing || registration.waiting || registration.active, "notcontrolling");
             },
             (err) => {
                 !coi.quiet && console.error("COOP/COEP Service Worker failed to register:", err);
