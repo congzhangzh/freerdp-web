@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
-    "web": "web-20261218.4-cd8aeddcafa8",
-    "xrdp": "xrdp-20261218.4-cd8aeddcafa8",
+    "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
+    "web": "web-20261222.1-1b79034bde1d",
+    "xrdp": "xrdp-20261222.1-1b79034bde1d",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -145,10 +145,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  tcp: the client reports transport \"TCP\""
@@ -182,10 +182,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  udp: the client reports transport \"TCP + RDP-UDP (UDP 127.0.0.1:3388, dynamic channels)\""
@@ -219,10 +219,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  quic: the client reports transport \"QUIC (UDP 127.0.0.1:3388, BBRv3) (auto)\""
@@ -256,10 +256,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -298,14 +298,14 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
-        "PASS  the page is installed as an Isolated Web App: isolated-app://lcsrhm3owhqrqawx7pptcpppj46nwwj7qvmxryk5brawsyuair6aaaac",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://lcsrhm3owhqrqawx7pptcpppj46nwwj7qvmxryk5brawsyuair6aaaac/?fs=0",
+        "PASS  the page is installed as an Isolated Web App: isolated-app://vy4hkfvh6n7eanyhf67qk4dd2n7tpyv3fyb2fcbwcysnb37t7eyqaaac",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://vy4hkfvh6n7eanyhf67qk4dd2n7tpyv3fyb2fcbwcysnb37t7eyqaaac/?fs=0",
         "NOTE  the app's permissions: loopback-network=granted, local-network-access=granted, local-network=granted",
         "PASS  Local Network Access allowed for the app (a user answers Chrome's prompt once): loopbackNetwork, localNetworkAccess, localNetwork, set:loopback-network, set:local-network-access, set:local-network",
         "PASS  the app has Direct Sockets (TCPSocket)",
@@ -342,10 +342,10 @@
         "title": "How it connects"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the server's WebTransport certificate hashes: 31 hashes",
@@ -383,10 +383,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  camera: the laptop's camera is the remote's FreeRDP Camera, read by Snapshot (freerdp-shadow- pipewire )"
@@ -420,10 +420,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  usb: the laptop's USB stick is mounted on the remote, its file read (mount: /run/media/tester/LAPTOP (by udisksctl))",
@@ -459,10 +459,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -471,8 +471,8 @@
         "PASS  Camera is on",
         "PASS  a session started",
         "NOTE  overview before Snapshot: visible false",
-        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":13,\"keys\":1,\"skipped\":0,\"bytes\":34710,\"encodeMs\":57.83499999996275,\"firstMs\":302.82499999995343,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
-        "PASS  the server's camera streams (its log): [21:17:07:007] [570:000002a2] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [21:17:07:092] [570:000002a2] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [21:17:07:384] [570:000002a2] [INFO][com."
+        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":12,\"keys\":1,\"skipped\":0,\"bytes\":31126,\"encodeMs\":52.175000000046566,\"firstMs\":279.57499999995343,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
+        "PASS  the server's camera streams (its log): [15:30:45:202] [574:000002a6] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [15:30:45:329] [574:000002a6] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [15:30:45:540] [574:000002a6] [INFO][com."
       ],
       "i18n": {
         "zh": {
@@ -503,10 +503,10 @@
         "title": "Devices"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -545,14 +545,14 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  clip-text: the remote's line reached the laptop's clipboard",
-        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12078 bytes)",
+        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (79065 bytes)",
         "PASS  clip-text: the laptop's text is in Text Editor's file",
         "PASS  clip-text: the laptop's picture, 495x270, is a PNG in Files on the remote"
       ],
@@ -585,10 +585,10 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  clip-files: the remote's file reached the laptop with its content",
@@ -623,10 +623,10 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -634,8 +634,8 @@
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-clip-text-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  Text Editor is on the remote desktop: 640x495 at 930,60",
-        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 21:16:53",
-        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 21-17-00",
+        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 15:32:04",
+        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 15-32-11",
         "PASS  picture, this computer -> the remote desktop: GNOME's clipboard offers image/png (wl-paste -l): image/png image/bmp",
         "PASS  picture: pasted in Files as a new PNG file, 480 x 270: Pasted image.png: 480 x 270",
         "PASS  picture copied on the remote desktop: GNOME's clipboard holds it: 880 x 495",
@@ -670,10 +670,10 @@
         "title": "Clipboard"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -718,10 +718,10 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  stats: the overlay shows TCP | HEVC | Kvazaar"
@@ -755,18 +755,18 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
-        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 382 pictures of it",
-        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 297 pictures of it",
-        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 433 pictures of it",
-        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 402 pictures of it",
-        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 141 pictures of it",
-        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 93 pictures of it"
+        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 329 pictures of it",
+        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 279 pictures of it",
+        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 418 pictures of it",
+        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 344 pictures of it",
+        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 117 pictures of it",
+        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 97 pictures of it"
       ],
       "i18n": {
         "zh": {
@@ -797,10 +797,10 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "NOTE  the page is not cross-origin isolated after 20 s (its service worker's first reload came too early): visit 2",
@@ -809,8 +809,8 @@
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-stats-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  the stats panel names the transport: WebTransport (127.0.0.1:3388, UDP) (forced)",
         "PASS  the stats panel names the codec, its colour form and the decoder (Live): AV1 4:4:4 8-bit: libaom (software) » WebCodecs (software)",
-        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 14/s 1215 kbit/s",
-        "PASS  the stats panel has the round trip: 184 ms (lowest 1)"
+        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 11/s 994 kbit/s",
+        "PASS  the stats panel has the round trip: 232 ms (lowest 1)"
       ],
       "i18n": {
         "zh": {
@@ -841,32 +841,32 @@
         "title": "Codecs and stats"
       },
       "recorded": {
-        "kit": "cd8aeddcafa8022f58de467930d4dab77d82ee6d",
+        "kit": "1b79034bde1df07ad3bad7c4a2bc6c629f8b4ed1",
         "page": "1b8db96928cf7e46df8bf495bd2c4e8351e9e0e7",
-        "freerdp": "20261218.4",
-        "host": "20261218.4,"
+        "freerdp": "20261222.1",
+        "host": "20261222.1,"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV1%3Ai420",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:2:0: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:2:0 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 10/s 1558 kbit/s",
+        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 8/s 766 kbit/s",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV1%3Ai444",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:4:4: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:4:4 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 10/s 80 kbit/s",
+        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 8/s 515 kbit/s",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV2%3Ai420",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:2:0: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:2:0 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 11/s 184 kbit/s",
+        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 4/s 270 kbit/s",
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0&extra=%2Fgfx%3AAV2%3Ai444",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:4:4: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:4:4 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 9/s 125 kbit/s",
+        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 2/s 339 kbit/s",
         "NOTE  HEVC: this browser does not decode HEVC through WebCodecs here; the page has no HEVC decoder of its own: the HEVC parts are not recorded"
       ],
       "i18n": {
