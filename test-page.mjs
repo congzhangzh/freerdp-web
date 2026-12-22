@@ -365,12 +365,14 @@ check("the bit depth: HEVC chooses it, AV1 and AV2 show 8-bit greyed, the others
   JSON.stringify((rowsBits ?? []).sort()) === JSON.stringify(Object.entries({ av1: "8 greyed", av2: "8 greyed", h264: "", hevc: hevc ? "auto/10/8" : "auto/10/8 greyed", progressive: "", rfx: "" })),
   JSON.stringify(rowsBits));
 await screenshot("page-settings.png");
+// the transport mode (Automatic here) goes last, after +auto-reconnect, to a client that knows FreeRDP's /transport
+// (its SOCKFS hook says so: Module.freerdpTransports.mode); an older client gets nothing for Automatic. Asked before
+// Connect: nothing listens on the port, so on a fast machine the first try has ended 4 s later, and Module is then the
+// next client, not loaded yet: it knew nothing, and the check failed on a right command line (2026-12-22)
+const knowsTransport = await ev("globalThis.Module?.freerdpTransports?.mode === true");
 await ev("document.getElementById('go').click(), true");
 await sleep(4000);
 const cmd = logs.find((l) => l.startsWith("[page] sdl-freerdp ")) || "";
-// the transport mode (Automatic here) goes last, after +auto-reconnect, to a client that knows FreeRDP's /transport
-// (its SOCKFS hook says so: Module.freerdpTransports.mode); an older client gets nothing for Automatic
-const knowsTransport = await ev("globalThis.Module?.freerdpTransports?.mode === true");
 check("the client gets the settings", cmd.endsWith(expected + " +auto-reconnect" + (knowsTransport ? " /transport:auto" : "")),
   `${knowsTransport ? "client takes /transport" : "client without /transport"}: ${cmd.slice(19)}`);
 check("the password is masked in the log", cmd.includes("/p:***") && !logs.some((l) => l.includes("synthetic-password")));
