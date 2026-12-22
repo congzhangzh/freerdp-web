@@ -258,8 +258,23 @@ $("fs").addEventListener("change", storeFields);
 HostsUI.onSelect((h, vaultOnly) => { if (vaultOnly) updateSummary(); else { again.forget(); showHost(h); } });
 const uiPrefs = (() => { try { return JSON.parse(localStorage.getItem("freerdp-web-ui") || "{}"); } catch (e) { return {}; } })();
 const saveUiPrefs = () => { try { localStorage.setItem("freerdp-web-ui", JSON.stringify(uiPrefs)); } catch (e) {} };
+// Extra options from the URL (?extra=): they belong to the host this link has just made, and are kept in
+// it at once (the first visit's reload finds them there), or to a host not set up yet, in the form. A
+// host saved here before keeps its own.
+function linkOptions(q, extra, known) {
+  const h = HostsUI.current();
+  if (known.has(h.id) && !FreeRDPHosts.serverAddress(h) && !h.vaultSaved) { $("extra").value = extra; return; }
+  q.delete("extra");
+  if (!known.has(h.id) && HostsUI.update({ extra })) $("extra").value = extra;
+  else log("[page] the link's extra options are not used: this host is saved here already");
+}
 function loadSettings() {
   const q = new URLSearchParams(location.search);
+  let extra = null, known = null;   // the link's Extra options, and the hosts there were before the link
+  if (q.has("extra")) {
+    try { extra = FreeRDPVault.validateOptions(q.get("extra")); known = new Set([HostsUI.selected, ...FreeRDPHosts.load(localStorage).hosts.map((h) => h.id)]); }
+    catch (e) { extra = null; q.delete("extra"); log("[page] ignored credential or secret-export options in the URL"); }
+  }
   // a host's link (?v=<host:port>, its Copy link): that saved host, or a new one for the address
   if (q.has("v") && !HostsUI.openLink(q.get("v"))) log("[page] ignored the link's address");
   q.delete("v");
@@ -272,10 +287,7 @@ function loadSettings() {
   showHost(HostsUI.current());
   // URL overrides, for testing: the form only
   if (q.get("u")) $("user").value = q.get("u");
-  if (q.has("extra")) {
-    try { $("extra").value = FreeRDPVault.validateOptions(q.get("extra")); }
-    catch (e) { q.delete("extra"); log("[page] ignored credential or secret-export options in the URL"); }
-  }
+  if (extra !== null) linkOptions(q, extra, known);
   if (q.has("fs")) $("fs").checked = q.get("fs") === "1";
   updateSessionText(); updateRoute();
   $("advancedPanel").open = !!uiPrefs.advancedOpen;

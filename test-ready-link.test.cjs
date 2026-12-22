@@ -34,7 +34,7 @@ function loadPage(state) {
   ctx.globalThis = ctx;
   vm.createContext(ctx);
   vm.runInContext(fs.readFileSync(path.join(WEB, "hosts-ui.js"), "utf8"), ctx);
-  return { ui: window.FreeRDPHostsUI, pass: ctx.document.getElementById("pass"), status: () => ctx.document.getElementById("hostStatus").textContent, saved: () => H.load({ getItem: (k) => store.get(k) ?? null }) };
+  return { storage: ctx.localStorage, ui: window.FreeRDPHostsUI, pass: ctx.document.getElementById("pass"), status: () => ctx.document.getElementById("hostStatus").textContent, saved: () => H.load({ getItem: (k) => store.get(k) ?? null }) };
 }
 
 const PIN = "cc".repeat(32), OTHER = "dd".repeat(32), HASH = "bb".repeat(32);
@@ -97,4 +97,56 @@ test("openReadyLink(): the form is the new entry's", () => {
   pass.value = "typed";
   ui.openReadyLink({ wt: "198.51.100.66:3388", gateway: "gw.example:3390", hashes: [HASH], pin: "", user: "" });
   assert.equal(pass.value, "");
+});
+
+// the page's reading of its own address (web/app.js loadSettings), with the real hosts and hosts-ui
+const app = fs.readFileSync(path.join(WEB, "app.js"), "utf8");
+const source = (name) => { const i = app.indexOf(`\nfunction ${name}(`); return i < 0 ? "" : app.slice(i, app.indexOf("\n}\n", i) + 3); };
+const loadSettingsSource = source("linkOptions") + source("loadSettings");
+function openPage(state, search, hash = "") {
+  const page = loadPage(state), els = {}, log = [];
+  const $ = (id) => (els[id] ??= { value: "", checked: false, open: false });
+  const url = { search, hash, pathname: "/" };
+  const showHost = (h) => { $("user").value = h.user; $("extra").value = h.extra; $("fs").checked = h.fullscreen; };
+  const read = new Function("location", "history", "$", "HostsUI", "FreeRDPHosts", "FreeRDPVault", "localStorage", "showHost", "log", "updateSessionText", "updateRoute", "uiPrefs",
+    loadSettingsSource + "\nreturn loadSettings();");
+  read(url, { replaceState: (a, b, to) => { const u = new URL(to, "http://page.example/"); url.search = u.search; url.hash = u.hash; } }, $, page.ui, H, require(path.join(WEB, "vault.js")),
+    page.storage, showHost, (l) => log.push(l), () => {}, () => {}, {});
+  return { ...page, extra: $("extra").value, url, log, host: page.ui.current() };
+}
+const link = `#wt=198.51.100.66:3388&hashes=${HASH}`;
+
+test("?extra=: a host saved here keeps its own options, however the link names it", () => {
+  for (const option of ["/cert:ignore", "/sec:rdp", "/tls:seclevel:0", "/gfx"]) {
+    const mine = savedHost({ extra: "/bpp:32" }), other = { ...H.blank("Other"), wtAddress: "192.0.2.20:3388" };
+    for (const [search, hash, id] of [["?", "", mine.id], ["?v=gw.example:3390&", "", mine.id], ["?v=192.0.2.20:3388&", "", other.id],
+      ["?", `#wt=192.0.2.10:3388&hashes=${HASH}`, mine.id]]) {
+      const r = openPage({ selected: mine.id, hosts: [mine, other] }, search + "extra=" + encodeURIComponent(option), hash);
+      assert.equal(r.host.id, id);
+      assert.equal(r.extra, id === mine.id ? "/bpp:32" : "", search);   // the form, which Connect stores
+      assert.equal(r.host.extra, id === mine.id ? "/bpp:32" : "");
+      assert.ok(!r.url.search.includes("extra"), r.url.search);
+      assert.ok(r.log.some((l) => /not used/.test(l)));
+    }
+  }
+  // also a host without an address yet, once it keeps a password
+  const kept = { ...H.blank("Kept"), vault: true, vaultSaved: true };
+  assert.equal(openPage({ selected: kept.id, hosts: [kept] }, "?extra=/gfx").extra, "");
+});
+test("?extra=: the host a link has just made keeps the link's options, also over the first visit's reload", () => {
+  for (const [search, hash] of [["?v=192.0.2.30:3390&fs=0&extra=/gfx", ""], ["?fs=0&extra=/gfx", link]]) {
+    const mine = savedHost(), r = openPage({ selected: mine.id, hosts: [mine] }, search, hash);
+    assert.notEqual(r.host.id, mine.id);
+    assert.equal(r.extra, "/gfx"); assert.equal(r.saved().hosts.find((h) => h.id === r.host.id).extra, "/gfx");
+    assert.equal(r.url.search, "?fs=0");
+    const again = openPage(r.saved(), r.url.search, r.url.hash);
+    assert.equal(again.host.id, r.host.id); assert.equal(again.extra, "/gfx");
+  }
+});
+test("?extra=: a host not set up yet takes the options in the form, as before", () => {
+  const blank = H.blank(), r = openPage({ selected: blank.id, hosts: [blank] }, "?extra=-clipboard");
+  assert.equal(r.extra, "-clipboard"); assert.equal(r.host.extra, "");
+  assert.equal(r.url.search, "?extra=-clipboard");
+  // options that name a login or an address are refused everywhere, as before
+  assert.equal(openPage({ selected: blank.id, hosts: [blank] }, "?extra=" + encodeURIComponent("/v:192.0.2.66")).extra, "");
 });
