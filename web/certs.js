@@ -95,6 +95,10 @@
   // Only FreeRDP's own lines count (their function in brackets): the certificate's names are logged
   // too (verify_cb "CN = …"), and those are the server's text.
   function refusal(lines) {
+    // a host's pin, since the client of 20261213 (tls.c, tls_pin_is_exclusive): checked before the store
+    // and refused with this one line; the store's file is not named
+    const pinned = lines.map((l) => /\[tls_verify_certificate\]: \S+ shows a certificate with SHA-256 (\S+), which is not a pinned fingerprint/.exec(l)).filter(Boolean).pop();
+    if (pinned) return { presented: pinHex(pinned[1]) || null, name: null, changed: false };
     if (!lines.some((l) => /\[tls_verify_certificate\]: No certificate stored, automatically denying/.test(l))) return null;
     const fp = lines.map((l) => /\[tls_print_(?:new_)?certificate_(?:warn|error)\]: The fingerprint for the host key sent by the remote host is ([0-9a-fA-F:]+)$/.exec(l)).find(Boolean);
     const file = lines.map((l) => /\[tls_print_(?:new_)?certificate_(?:warn|error)\]: Add correct host key in \S*\/([^/\s]+\.pem) to get rid/.exec(l)).find(Boolean);

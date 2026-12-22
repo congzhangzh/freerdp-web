@@ -77,6 +77,19 @@ test("refusal: a changed certificate (one was kept) and a pin that does not matc
   assert.equal(C.refusal(firstUse), null);
 });
 
+// the released client 20261222.1, as the page logged it on 2026-12-22 (FreeRDP 0155b0f7c8: a pin is checked first)
+const PINNED = ["[19:33:46:256] [42:01db5850] [ERROR][com.freerdp.crypto] - [tls_verify_certificate]: 192.0.2.10:3388 shows a certificate with SHA-256 " + FP +
+  ", which is not a pinned fingerprint (/cert:fingerprint): refused, the known hosts store is not consulted",
+"[19:33:46:258] [42:01db5850] [ERROR][com.freerdp.crypto] - [tls_finish_handshake]: certificate not trusted, aborting.",
+"[19:33:46:259] [42:01db5850] [ERROR][com.freerdp.core] - [transport_default_connect_tls]: ERRCONNECT_TLS_CONNECT_FAILED [0x00020008]"];
+test("refusal: a certificate that is not the host's pinned one, as the client says it since 20261213", () => {
+  assert.deepEqual(C.refusal(PINNED), { presented: C.pinHex(FP), name: null, changed: false });
+  assert.deepEqual(C.refusal([PINNED[0].replace(FP, "(unknown)")]), { presented: null, name: null, changed: false });
+  // only the check's own line: not a certificate's name that imitates it, nor another TLS failure
+  assert.equal(C.refusal([PINNED[0].replace("[tls_verify_certificate]:", "[verify_cb]: CN =")]), null);
+  assert.equal(C.refusal(PINNED.slice(1)), null);
+});
+
 test("a pinned server's kept certificate stays out of the client's store; the file name as FreeRDP makes it", () => {
   assert.equal(C.fileFor("127.0.0.1:43490"), "127.0.0.1_43490.pem");
   assert.equal(C.fileFor("Host.Example"), "host.example_3389.pem");
