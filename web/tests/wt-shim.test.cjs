@@ -128,6 +128,8 @@ function open(p, hooks = {}) {
   return { s, seen };
 }
 const tick = (ms = 0) => new Promise((r) => setTimeout(r, ms));
+// until it has happened (2 s at most): a fixed 5 ms was too short on a busy machine
+const until = async (done) => { for (let i = 0; i < 400 && !done(); i++) await tick(5); };
 
 test("WebTransport opens: FreeRDP's bytes go on the stream, the session ends when the page closes", async () => {
   const made = fakeWt("ok");
@@ -156,7 +158,7 @@ test("automatic, refused: the gateway at once, with the same URL, and the reason
   FakeWs.made = [];
   const said = [];
   const { s, seen } = open(W.plan(host(), true), { fallback: (why) => said.push(why) });
-  await tick(5);
+  await until(() => seen.length > 0);
   assert.strictEqual(FakeWs.made.length, 1);
   assert.strictEqual(FakeWs.made[0].url, "ws://127.0.0.1:3390");
   assert.deepStrictEqual(FakeWs.made[0].protocols, ["binary"]);
@@ -187,7 +189,7 @@ test("WebTransport only, refused: no gateway, the reason, and the socket closes"
   FakeWs.made = [];
   const said = [];
   const { s, seen } = open(W.plan(host({ transport: "webtransport" }), true), { failed: (why) => said.push(why) });
-  await tick(5);
+  await until(() => seen.length > 1);
   assert.strictEqual(FakeWs.made.length, 0);
   assert.match(said[0], /doesn't say which/);
   assert.deepStrictEqual(seen, ["error", "close 4001"]);
@@ -438,7 +440,7 @@ test("installed app, WebTransport fails: Direct TCP gets FreeRDP's own URL, and 
   const p = W.planDirect({ transport: "auto", direct: true, directHost: "box.lan:3388", wtAddress: "", wtHashes: HASH, host: "" }, true);
   const Cls = W.socketClass(FakeWs, { ...p, gatewayUrl: null }, { fallback: (why) => said.push(why) });
   const s = new Cls("ws://box.lan:3388", ["binary"]);
-  await tick(5);
+  await until(() => FakeWs.made.length > 0 && said.length > 0);
   assert.strictEqual(FakeWs.made.length, 1);
   assert.strictEqual(FakeWs.made[0].url, "ws://box.lan:3388");
   assert.match(said[0], /doesn't say which/);
@@ -467,14 +469,14 @@ test("the name FreeRDP gives the connection: WebTransport (QUIC), or the fallbac
   fakeWt("refused");
   FakeWs.made = [];
   ({ s } = open(W.plan(host(), true)));
-  await tick(5);
+  await until(() => s.freerdpTransport !== undefined);
   assert.strictEqual(s.freerdpTransport, "");   // the gateway's WebSocket: FreeRDP's own "WebSocket"
   class Tcp extends FakeWs { constructor(u, p) { super(u, p); this.freerdpTransport = "TCP"; } }
   fakeWt("refused");
   const p = W.planDirect({ transport: "auto", direct: true, directHost: "box.lan:3388", wtAddress: "", wtHashes: HASH, host: "" }, true);
   const Cls = W.socketClass(Tcp, { ...p, gatewayUrl: null }, {});
   const d = new Cls("ws://box.lan:3388", ["binary"]);
-  await tick(5);
+  await until(() => d.freerdpTransport !== undefined);
   assert.strictEqual(d.freerdpTransport, "TCP");
 });
 
