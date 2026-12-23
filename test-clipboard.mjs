@@ -17,6 +17,8 @@
 //    the clipboard first) offers its text to the client before the client sees the V.
 //  - Chrome with clipboard-read granted: it still reads on its own (today's behaviour), and stops
 //    once the session ends (20261207.1: no read, no ccall, without a session up).
+//  - Chrome: a picture that came from the session is not offered back when the browser returns it as
+//    another PNG file with the same pixels; a changed pixel, another text or a later copy is offered.
 //  - Firefox: full screen in and out (not the clipboard's, but this test has the Firefox).
 import { spawn } from "node:child_process";
 import { existsSync } from "node:fs";
@@ -107,6 +109,41 @@ await run("Chrome", chromium, { executablePath: process.env.CHROME || (existsSyn
   await sleep(5000);
   const reads = await page.evaluate(() => window.__clip.reads);
   check("Chrome with the permission: it still reads on its own", reads.length >= 2, `${reads.length} reads in 5 s`);
+  // the browser's clipboard played by the test: what the page writes comes back as another PNG file (a tEXt
+  // chunk more), as Chrome does with an opaque picture; headless Chrome may give the same file back
+  const echo = await page.evaluate(async () => {
+    const out = {}, offers = [], c = navigator.clipboard, wait = (ms) => new Promise((r) => setTimeout(r, ms));
+    const crc = (b) => { let x = ~0; for (const v of b) { x ^= v; for (let k = 0; k < 8; k++) x = x & 1 ? (x >>> 1) ^ 0xedb88320 : x >>> 1; } return ~x >>> 0; };
+    const otherFile = async (png, note) => { const b = new Uint8Array(await png.arrayBuffer()), t = new TextEncoder().encode("tEXtNote\0" + note), k = new Uint8Array(t.length + 8), v = new DataView(k.buffer);
+      v.setUint32(0, t.length - 4); k.set(t, 4); v.setUint32(t.length + 4, crc(t)); return new Blob([b.slice(0, -12), k, b.slice(-12)], { type: "image/png" }); };
+    const picture = (changed) => { const o = new OffscreenCanvas(64, 48), g = o.getContext("2d"), d = g.createImageData(64, 48);
+      for (let i = 0; i < d.data.length; i++) d.data[i] = i % 4 === 3 ? 255 : (i * 31) & 255; if (changed) d.data[0] ^= 1; g.putImageData(d, 0, 0); return o.convertToBlob({ type: "image/png" }); };
+    let held = { text: "", png: null }, writes = 0;
+    c.read = async () => [{ types: [...(held.text ? ["text/plain"] : []), ...(held.png ? ["image/png"] : [])], getType: async (t) => t === "image/png" ? held.png : new Blob([held.text], { type: t }) }];
+    c.write = async ([item]) => { const has = (t) => item.types.includes(t); held = { text: has("text/plain") ? await (await item.getType("text/plain")).text() : "", png: has("image/png") ? await otherFile(await item.getType("image/png"), "1") : null }; writes++; };
+    Module._malloc = () => 0; Module._free = () => {}; Module.HEAPU8 = new Uint8Array(1 << 20);
+    Module.ccall = (fn, ret, types, a) => { if (fn === "freerdp_web_clipboard_offer") offers.push((a[0] ?? "") + "/" + a[2]); return 1; };
+    const step = async (name, f) => { offers.length = 0; await f(); await wait(3500); out[name] = offers.join(" "); };
+    const a = await picture(false), b = await picture(true), fromSession = async (text) => { const n = writes; if (text) clipboardWrite(text); clipboardWriteImage(new Uint8Array(await a.arrayBuffer()), true); while (writes === n) await wait(50); };
+    out.anotherFile = await signature("", a) !== await signature("", await otherFile(a, "1"));
+    await step("back", () => fromSession());
+    await step("again", async () => { held = { text: "", png: await otherFile(a, "2") }; });
+    await step("pixel", () => { held = { text: "", png: b }; });
+    await step("later", async () => { held = { text: "", png: await otherFile(a, "3") }; });
+    await step("withText", () => fromSession("caption"));
+    await step("otherText", async () => { held = { text: "mine", png: await otherFile(a, "4") }; });
+    await step("textOnly", () => { held = { text: "only text", png: null }; });
+    return out;
+  });
+  const dib = 40 + 64 * 48 * 4;
+  check("Chrome: the test's clipboard gives another PNG file back", echo.anotherFile);
+  check("Chrome: the session's picture, back as another file with the same pixels, is not offered", echo.back === "", echo.back);
+  check("Chrome: the same picture copied again here is not offered: the session has it", echo.again === "", echo.again);
+  check("Chrome: one pixel changed is offered, once", echo.pixel === "/" + dib, echo.pixel);
+  check("Chrome: the session's old picture, copied here after another copy, is offered", echo.later === "/" + dib, echo.later);
+  check("Chrome: the session's picture with its text is not offered back", echo.withText === "", echo.withText);
+  check("Chrome: the same picture with another text is offered", echo.otherText === "mine/" + dib, echo.otherText);
+  check("Chrome: text alone is offered as before", echo.textOnly === "only text/0", echo.textOnly);
   const after = await page.evaluate(async () => { crash.running = false; const n = window.__clip.reads.length; await new Promise((r) => setTimeout(r, 4000)); return window.__clip.reads.length - n; });
   check("Chrome with the permission: no read once the session has ended", after === 0, `${after} reads in 4 s`);
 });
