@@ -272,8 +272,10 @@ function loadSettings() {
   const q = new URLSearchParams(location.search);
   let extra = null, known = null;   // the link's Extra options, and the hosts there were before the link
   if (q.has("extra")) {
-    try { extra = FreeRDPVault.validateOptions(q.get("extra")); known = new Set([HostsUI.selected, ...FreeRDPHosts.load(localStorage).hosts.map((h) => h.id)]); }
-    catch (e) { extra = null; q.delete("extra"); log("[page] ignored credential or secret-export options in the URL"); }
+    const link = FreeRDPOptions.fromLink(q.get("extra"));   // only what a link may set
+    if (link.left.length) log("[page] not used from the link: " + link.left.join(" ") + " (a link sets the picture, the sound and the size; type other options into Extra options)");
+    if (link.extra) { extra = link.extra; q.set("extra", extra); known = new Set([HostsUI.selected, ...FreeRDPHosts.load(localStorage).hosts.map((h) => h.id)]); }
+    else q.delete("extra");
   }
   // a host's link (?v=<host:port>, its Copy link): that saved host, or a new one for the address
   if (q.has("v") && !HostsUI.openLink(q.get("v"))) log("[page] ignored the link's address");

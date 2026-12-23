@@ -151,6 +151,30 @@ test("?extra=: a host not set up yet takes the options in the form, as before", 
   // options that name a login or an address are refused everywhere, as before
   assert.equal(openPage({ selected: blank.id, hosts: [blank] }, "?extra=" + encodeURIComponent("/v:192.0.2.66")).extra, "");
 });
+test("?extra=: a link sets the picture, the sound and the size; the rest is left out, by name, and the Log says so", () => {
+  const O = require(path.join(WEB, "options.js"));
+  // what the kit's tests, this repo's tests and the README put into links
+  for (const o of ["/gfx", "/gfx:AV2:off", "/gfx:AV2:off,AV1:i420", "/gfx:HEVC:i420,AVC420", "/gfx:AV1:i444", "/bpp:16", "/size:1280x720", "/size:80%", "/scale-desktop:150", "/smart-sizing",
+    "-dynamic-resolution", "/sound", "/sound:latency:100", "/audio-mode:2", "/network:lan", "-clipboard", "/log-filters:com.freerdp.channels.urbdrc.client:DEBUG", "/log-filters:com.freerdp.channels.disp.client:DEBUG"])
+    assert.deepEqual(O.fromLink(o), { extra: o, left: [] }, o);
+  const no = ["/sec:rdp", "/sec:nla:off", "/SEC:RDP", "+sec-rdp", "-sec-nla", "--sec:rdp", "/cert:ignore", "/cert:tofu", "/cert:fingerprint:sha256:00", "/cert:name:x", "+cert-ignore", "/CERT:ignore", "/tls:seclevel:0", "/tls:enforce:1.0",
+    "/tls:enforce:1.2", "/tls-seclevel:0", "-enforce-tlsv1_2", "/auth-pkg-list:!kerberos", "-authentication", "-encryption", "/encryption-methods:40", "-nego", "/gateway:g:x", "/gw:g:x", "+gw:g:x", "/g:x", "/gt:http", "/proxy:x", "/load-balance-info:x",
+    "/server-name:x", "/kerberos:kdc-url:x", "/vmconnect", "/port:1", "/v:x", "--v:x", "/u:x", "/p:x", "--p:x", "/shell:x", "/app:program:x", "/drive:x,/", "+drives", "/usb:auto", "/microphone", "/vc:x", "/dvc:x", "/dump:record,file:x",
+    "+clipboard", "/log-level:TRACE", "/log-filters:com.freerdp.core.nla:TRACE", "/log-filters:com.freerdp.channels.cliprdr.client:DEBUG", "/log-filters:com.freerdp.channels.x:DEBUG,com.freerdp.core.nla:TRACE", "/transport:tcp", "\"/gfx\"", "/gfx:'x'", "/gfx=x", "/gfxx", "gfx", "/size:1x1;/sec:rdp", "/unknown"];
+  for (const o of no) { const r = O.fromLink(o); assert.equal(r.extra, "", o); assert.equal(r.left.length, 1, o); }
+  const blank = H.blank(), all = ["/gfx:AV1:i420", ...no, "-clipboard"].join(" ");
+  for (const search of ["?extra=", "?v=192.0.2.30:3390&extra="]) {
+    const r = openPage({ selected: blank.id, hosts: [blank] }, search + encodeURIComponent(all));
+    assert.equal(r.extra, "/gfx:AV1:i420 -clipboard"); assert.ok(["", r.extra].includes(r.host.extra));
+    assert.ok(!/sec|cert|gw/.test(decodeURIComponent(r.url.search)), r.url.search);
+    const line = r.log.find((l) => l.includes("not used from the link")); assert.match(line, / \/sec .* \/cert .* \/gw /);
+  }
+  // names only: a value may be a secret
+  const secret = openPage({ selected: blank.id, hosts: [blank] }, "?extra=" + encodeURIComponent("/p:hush --password:hush /gw:p:hush hush hush:hush"));
+  assert.equal(secret.extra, ""); assert.equal(secret.url.search, ""); assert.ok(!secret.log.join().includes(":hush"));
+  // what a person types themselves stays theirs
+  assert.doesNotThrow(() => require(path.join(WEB, "vault.js")).validateOptions("/sec:rdp /cert:ignore /tls:seclevel:0"));
+});
 
 // a first visit reloads once its service worker is active: before or after the page read the link
 const READY = { wt: "192.0.2.10:3388", gateway: "", hashes: [HASH], pin: "", user: "me" };
