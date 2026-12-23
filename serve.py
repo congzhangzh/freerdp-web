@@ -55,7 +55,10 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 port = int(sys.argv[1]) if len(sys.argv) > 1 else 8080
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.join(here, sys.argv[2] if len(sys.argv) > 2 else "dist")
-srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Handler, directory=root))
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128   # 5 by default: Windows refuses what comes on top, and a page's reload asks for many files at once
+
+srv = Server(("127.0.0.1", port), functools.partial(Handler, directory=root))
 if os.environ.get("TLS_CERT"):   # https, as the published site: TLS_CERT=<cert.pem> TLS_KEY=<key.pem>
     import ssl
     tls = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
