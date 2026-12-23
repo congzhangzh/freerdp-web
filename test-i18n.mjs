@@ -99,6 +99,15 @@ async function browser(lang) {
 }
 const text = (selector) => `document.querySelector(${JSON.stringify(selector)})?.textContent.trim()`;
 const han = /[一-鿿]/;
+// what the page says, without the mascots' stage: its slogan is shown for 3 s only (app.js), so on a slow machine one
+// page still had it and the other did not, and the comparison failed on a right page (2026-12-23)
+const pageText = `(() => {
+  const stage = document.querySelector(".mascot-stage"), was = stage?.style.display;
+  if (stage) stage.style.display = "none";
+  const said = document.body.innerText;
+  if (stage) stage.style.display = was;
+  return said;
+})()`;
 // every marked element and attribute as the HTML file has it (English is the HTML, untouched)
 const asWritten = `(async () => {
   const doc = new DOMParser().parseFromString(await (await fetch(location.pathname)).text(), "text/html");
@@ -123,7 +132,7 @@ for (const page of PAGES) {
   await en.open(page, null);   // server.html: its own line, not the cards that replace it
   const same = await en.ev(asWritten);
   check(`en: ${page} is as written, <html lang="en">`, same === "same" && await en.ev("document.documentElement.lang") === "en", same);
-  english[page] = await en.ev("document.body.innerText");
+  english[page] = await en.ev(pageText);
 }
 check("en: story.html shows the English article alone", (await en.open("story.html"), await en.ev(storyShown)) === "en");
 await en.open("index.html");
@@ -161,7 +170,7 @@ await zh.screenshot("i18n-index-wide.png");
 
 // the Language select: English at once (as a page loaded in English), Chinese again
 await zh.ev("(() => { const s = document.getElementById('lang'); s.value = 'en'; s.dispatchEvent(new Event('change')); return true; })()"); await sleep(300);
-const switched = await zh.ev("document.body.innerText");
+const switched = await zh.ev(pageText);
 const diff = switched.split("\n").filter((l, i) => l !== english["index.html"].split("\n")[i]);
 check("zh → English: <html lang=\"en\">, saved, and the page reads as one loaded in English",
   await zh.ev("document.documentElement.lang") === "en" && await zh.ev("localStorage.getItem('freerdp-web-lang')") === "en" && !diff.length,
