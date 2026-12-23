@@ -341,6 +341,11 @@
 </div>
 <div id="endBar" role="alert" hidden>
   <span id="endText"></span>
+  <div id="endFix" hidden>
+    <div class="fix"><pre id="endCommands">sudo usermod -aG ssl-cert xrdp
+sudo systemctl restart xrdp</pre><button id="endCopy" type="button" class="small" data-i18n="copy">Copy</button></div>
+    <p data-i18n="end.noSafeAfter">If this message comes back, the server is very old, or somebody in between is interfering. Only if you know the server and trust the network, add /sec:rdp to this host's Extra options.</p>
+  </div>
   <span class="row"><a id="endLocal" class="button small primary" hidden data-i18n="end.openLocal">Open it from the gateway</a><button id="endTrust" class="small" hidden data-i18n="end.certTrust">Trust the new certificate</button><button id="endReconnect" class="small primary">Reconnect</button><button id="endClose" class="small" data-i18n="end.close">Close</button></span>
 </div>
 <input id="filesPick" type="file" multiple hidden>

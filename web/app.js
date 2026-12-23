@@ -2907,7 +2907,7 @@ function showEnd(text, canReconnect, local = null) {
   $("endText").textContent = text;
   $("endLocal").hidden = !local; if (local) $("endLocal").href = local;
   $("endReconnect").hidden = !canReconnect;
-  $("endTrust").hidden = true; certOffer = null;
+  $("endTrust").hidden = true; certOffer = null; $("endFix").hidden = true;
   $("endReconnect").textContent = modularClient() && again.has(HostsUI.selected) ? t("tb.reconnect", "Reconnect") : t("end.reload", "Reload and connect");
   $("endBar").hidden = false;
 }
@@ -2932,6 +2932,16 @@ function sessionEnded(unexpected, why = "") {
     showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
       ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed })
       : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed }), false);
+    return;
+  }
+  // FreeRDP refused a server that offers no safe encryption, before the password was sent. The same answer
+  // comes the next time: no retry, also in the middle of one. Reconnect is for once the server is put right; what
+  // was typed or saved stays, and the page never adds an option by itself. Before the transport's reasons below:
+  // such a connection never gets as far as UDP
+  if (connLog.some((l) => /\bERRCONNECT_NO_SAFE_ENCRYPTION\b/.test(l))) {
+    retry.count = 0; endCapture();
+    showEnd(t("end.noSafe", "Not connected: this server offers no safe encryption. Your password was not sent. If it is a Linux computer with xrdp, for example Ubuntu 24.04, xrdp may be unable to read its own key. Run these two commands on the server, then connect again:"), true);
+    $("endFix").hidden = false;
     return;
   }
   // FreeRDP refused the named mode, in its own words (English, as FreeRDP's are): the same next time, no retry
@@ -3033,12 +3043,17 @@ async function reconnect(automatic = false) {
     for (const s of sockets) try { s.close(); } catch (e) { /* closed */ }
     sockets.clear(); return;
   }
-  $("endText").textContent = t("end.reconnecting", "Reconnecting…"); $("endReconnect").hidden = true;
+  $("endText").textContent = t("end.reconnecting", "Reconnecting…"); $("endReconnect").hidden = true; $("endFix").hidden = true;
   const password = await again.take(HostsUI.selected);
   await connect(password ?? "", automatic);
   if (crash.running) { $("endBar").hidden = true; }
 }
 $("endReconnect").onclick = () => reconnect();
+$("endCopy").onclick = () => {   // the two commands for the server (end.noSafe)
+  const said = (text) => { $("endCopy").textContent = text; setTimeout(() => { $("endCopy").textContent = t("copy", "Copy"); }, 1500); };
+  navigator.clipboard.writeText($("endCommands").textContent).then(() => said(t("copied", "Copied")),
+    () => { getSelection().selectAllChildren($("endCommands")); said(t("copyPress", "Press Ctrl+C")); });
+};
 $("endClose").onclick = () => { clearTimeout(retry.timer); again.forget(); location.reload(); };
 // a session that came back (FreeRDP's own reconnect, or a new client) resets the count
 const drop = { timer: 0 };

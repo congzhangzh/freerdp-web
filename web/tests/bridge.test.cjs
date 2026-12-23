@@ -154,3 +154,24 @@ test("the transport mode (2026-12-13): tcp never offers UDP; tcp+udp is passed a
   r=await run({transport:"auto"});   // an older client: as before
   assert.ok(r.args.includes("/multitransport:udp"));assert.ok(!r.args.some(a=>/^\/transport/.test(a)));
 });
+test("a server without safe encryption: said at once with the two commands, no retry, also in the middle of one; an ordinary loss still retries",async()=>{
+  const ended=async(line,tries=0)=>{
+    const f=fixture(),pending=f.context.connect();f.context.Module.onRuntimeInitialized();await pending;
+    f.context.createFreeRDP=()=>{};   // a client that can start again, with the password kept for it
+    vm.runInContext(`again.has = () => true; newClient = () => {}; retry.count = ${tries}; retry.timer = 0;`,f.context);
+    f.context.Module.print(line);f.context.sessionEnded(true);
+    const el=(id)=>f.elements.get(id);
+    return {text:el("endText").textContent,fix:!el("endFix").hidden,again:!el("endReconnect").hidden,bar:!el("endBar").hidden,
+      retry:vm.runInContext("({ count: retry.count, timer: retry.timer })",f.context),calls:f.calls.length};
+  };
+  const refused="[ERROR][com.freerdp.client.SDL] - [handleShow]: ERRCONNECT_NO_SAFE_ENCRYPTION [0x00020021]";
+  for(const tries of [0,3]){
+    const r=await ended(refused,tries);
+    assert.match(r.text,/^Not connected: this server offers no safe encryption\. Your password was not sent\./);
+    assert.doesNotMatch(r.text,/Connection lost|sec:rdp/);
+    assert.deepEqual([r.bar,r.fix,r.again,r.retry.count,r.retry.timer,r.calls],[true,true,true,0,0,1]);
+  }
+  const lost=await ended("[ERROR][com.freerdp.client.SDL] - [handleShow]: ERRCONNECT_CONNECT_TRANSPORT_FAILED [0x0002000d]");
+  assert.match(lost.text,/^Connection lost\. Reconnecting in 2 s \(try 1 of 8\)/);
+  assert.deepEqual([lost.fix,lost.retry.count,lost.retry.timer],[false,1,1]);
+});

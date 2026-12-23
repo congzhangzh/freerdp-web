@@ -293,6 +293,13 @@ body.captured, body.captured * { cursor:none !important; }
 /* the last word of a connection (a certificate's two fingerprints to compare) is never covered by a session's hints */
 #endBar:not([hidden]) ~ :is(#hotkeyToast, #screensToast, #captureToast) { display:none; }
 #endText { min-width:0; overflow-wrap:anywhere; }
+/* a server without safe encryption: two commands to select or copy, and what to do if they don't help */
+#endBar { max-height:calc(100dvh - var(--tbtop, 8px) - 88px); overflow:auto; }
+#endFix { flex:1 1 100%; min-width:0; }
+#endFix[hidden] { display:none; }
+#endFix .fix { display:flex; gap:8px; align-items:start; }
+#endFix pre { flex:1; min-width:0; margin:0; padding:6px 9px; border-radius:5px; background:#0f161d; color:#fff; white-space:pre-wrap; overflow-wrap:anywhere; user-select:text; }
+#endFix p { margin:8px 0 0; overflow-wrap:anywhere; }
 #screensToast { max-width:min(640px, calc(100vw - 32px)); text-align:center; }
 #screensToast[hidden] { display:none; }
 #captureToast kbd { background:#34404d; color:#fff; border-color:#4a5866; }
