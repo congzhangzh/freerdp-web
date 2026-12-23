@@ -22,6 +22,22 @@
   let said = null;
   const say = (text, key, vars) => { said = [text, key, vars]; $("hostStatus").textContent = key ? t(key, text, vars) : text; };
 
+  // What a link did ("a new host … Check the address before you connect."). A first visit reloads once its
+  // service worker is active (coi-serviceworker.js), maybe after the link was read and taken off the URL: the
+  // words are kept for this tab until the page that stays, with the host they are about.
+  const LINK_SAID = "freerdp-web-link-said", staying = () => globalThis.crossOriginIsolated !== false;
+  function sayLink(h, ...words) {
+    say(...words);
+    try { if (staying()) sessionStorage.removeItem(LINK_SAID); else sessionStorage.setItem(LINK_SAID, JSON.stringify({ id: h.id, words })); } catch (e) { /* no storage: said here only */ }
+  }
+  function sayLinkAgain() {
+    try {
+      const kept = JSON.parse(sessionStorage.getItem(LINK_SAID) || "null");
+      if (staying()) sessionStorage.removeItem(LINK_SAID);
+      if (kept?.id === state.selected && Array.isArray(kept.words)) say(...kept.words);
+    } catch (e) { /* nothing kept */ }
+  }
+
   // ---- the host bar
   function render() {
     const list = $("hostList");
@@ -63,12 +79,12 @@
     address = address.trim();
     if (!address || address.length > 255 || /[\s/]/.test(address)) return false;
     const found = state.hosts.find((h) => target(h) === address || h.host === address || h.directHost === address);
-    if (found) { select(found.id); say(`“${found.name}”, from the link.`, "hosts.fromLink", { name: found.name }); return true; }
+    if (found) { select(found.id); sayLink(found, `“${found.name}”, from the link.`, "hosts.fromLink", { name: found.name }); return true; }
     const h = H.blank(H.uniqueName(state, address));
     if (window.directSocketsAvailable) { h.direct = true; h.directHost = address; } else h.host = address;
     state.hosts.push(h);
     select(h.id);
-    say(`“${h.name}”: a new host from the link. Check the address before you connect.`, "hosts.newFromLink", { name: h.name });
+    sayLink(h, `“${h.name}”: a new host from the link. Check the address before you connect.`, "hosts.newFromLink", { name: h.name });
     return true;
   }
   // a ready link (H.readyLink): the saved host it names by all of its addresses, whose WebTransport
@@ -93,7 +109,7 @@
       else if (link.pin && had !== link.pin) pinNote = t("hosts.linkPinDiffers", " The link's certificate pin differs from this host's; this host's is kept (Advanced).");
     }
     store(); select(h.id);
-    say((isNew ? t("hosts.newFromReadyLink", `“${h.name}”: a new host from the server's link. Check the address before you connect.`, { name: h.name })
+    sayLink(h, (isNew ? t("hosts.newFromReadyLink", `“${h.name}”: a new host from the server's link. Check the address before you connect.`, { name: h.name })
       : t("hosts.fromReadyLink", `“${h.name}”: updated from the server's link.`, { name: h.name })) + pinNote);
     return h;
   }
@@ -492,6 +508,7 @@
   // a new language (i18n.js): the bar, the vault's lines and the last status again
   globalThis.FreeRDPi18n?.onChange(() => { render(); if (said) say(...said); });
   render();
+  sayLinkAgain();
   (async () => {
     try {
       if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials || !window.crypto?.subtle || ipHost) return;

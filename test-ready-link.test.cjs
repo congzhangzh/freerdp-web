@@ -15,16 +15,17 @@ function fakeElement() {
   return new Proxy(el, { get: (o, k) => (k in o ? o[k] : () => fakeElement()), set: (o, k, v) => { o[k] = v; return true; } });
 }
 
-function loadPage(state) {
-  const store = new Map();
-  H.save({ getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, state);
+// tab: this tab's sessionStorage and localStorage, kept over a reload; isolated: false on a first visit, before the reload
+function loadPage(state, { tab = new Map(), store = new Map(), isolated } = {}) {
+  if (state) H.save({ getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, state);
   const els = new Map();
   const window = {
     isSecureContext: false, addEventListener() {}, directSocketsAvailable: false,
   };
   const ctx = {
     window, navigator: {}, location: { hostname: "127.0.0.1", protocol: "http:", href: "http://127.0.0.1/" }, console, setTimeout, clearTimeout, URL, Blob,
-    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) },
+    localStorage: { getItem: (k) => store.get(k) ?? null, setItem: (k, v) => store.set(k, v) }, crossOriginIsolated: isolated,
+    sessionStorage: { getItem: (k) => tab.get(k) ?? null, setItem: (k, v) => tab.set(k, String(v)), removeItem: (k) => tab.delete(k) },
     document: {
       getElementById: (id) => { if (!els.has(id)) els.set(id, fakeElement()); return els.get(id); },
       createElement: () => fakeElement(), body: fakeElement(),
@@ -149,4 +150,37 @@ test("?extra=: a host not set up yet takes the options in the form, as before", 
   assert.equal(r.url.search, "?extra=-clipboard");
   // options that name a login or an address are refused everywhere, as before
   assert.equal(openPage({ selected: blank.id, hosts: [blank] }, "?extra=" + encodeURIComponent("/v:192.0.2.66")).extra, "");
+});
+
+// a first visit reloads once its service worker is active: before or after the page read the link
+const READY = { wt: "192.0.2.10:3388", gateway: "", hashes: [HASH], pin: "", user: "me" };
+for (const [kind, open, words] of [
+  ["a ready link", (ui) => ui.openReadyLink(READY), /^“192\.0\.2\.10:3388”: a new host from the server's link\. Check the address before you connect\.$/],
+  ["a host's link", (ui) => ui.openLink("192.0.2.10:3390"), /^“192\.0\.2\.10:3390”: a new host from the link\. Check the address before you connect\.$/],
+]) {
+  test(`${kind} read before the first visit's reload: the host and the warning are there after it, once`, () => {
+    const kept = { tab: new Map(), store: new Map() };
+    const first = loadPage(null, { ...kept, isolated: false });
+    open(first.ui); assert.match(first.status(), words); const id = first.ui.selected;
+    // a page that came back too early reloads again: the words stay for the next one
+    assert.match(loadPage(null, { ...kept, isolated: false }).status(), words);
+    const stays = loadPage(null, { ...kept, isolated: true });
+    assert.equal(stays.ui.selected, id); assert.match(stays.status(), words);
+    assert.equal(loadPage(null, { ...kept, isolated: true }).status(), "");   // the visitor's own reload says nothing again
+  });
+  test(`${kind} read after the reload: the warning is there, and nothing is kept`, () => {
+    const kept = { tab: new Map(), store: new Map() };
+    const page = loadPage(null, { ...kept, isolated: true });
+    open(page.ui); assert.match(page.status(), words); assert.equal(kept.tab.size, 0);
+  });
+}
+test("the words kept for the reload belong to their host: not said for another one", () => {
+  const kept = { tab: new Map(), store: new Map() };
+  loadPage(null, { ...kept, isolated: false }).ui.openReadyLink(READY);
+  const other = savedHost(); H.save({ getItem: (k) => kept.store.get(k) ?? null, setItem: (k, v) => kept.store.set(k, v) }, { selected: other.id, hosts: [other] });
+  assert.equal(loadPage(null, { ...kept, isolated: true }).status(), "");
+});
+test("a browser without storage for the tab: the words are said where the link was read", () => {
+  const page = loadPage(null, { tab: { get() { throw new Error("no"); }, set() { throw new Error("no"); }, delete() { throw new Error("no"); } }, isolated: false });
+  page.ui.openReadyLink(READY); assert.match(page.status(), /Check the address before you connect/);
 });
