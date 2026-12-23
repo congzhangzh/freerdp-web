@@ -1398,8 +1398,12 @@ async function writeOut() {
   const sig = await signature(o.text, o.png), own = { text: o.text || "", png: o.png || null };
   clip.lastSig = sig; clip.wrote = own;
   clip.writing++;
-  try { await navigator.clipboard.write([new ClipboardItem(data)]); clip.pending = null; clip.here = { sig, own }; }
-  catch (e) { clip.pending = o; clip.left ||= !document.hasFocus(); }
+  // The write may end late, after a newer copy was handled (clip.wrote is another one, or null: the person's own).
+  // Refused: only the newest is held back. Written over a newer one of the session: that one is written again.
+  try {
+    await navigator.clipboard.write([new ClipboardItem(data)]); clip.here = { sig, own };
+    clip.pending = clip.wrote === own ? null : clip.wrote;
+  } catch (e) { if (clip.wrote === own) { clip.pending = own; clip.left ||= !document.hasFocus(); } }
   finally { clip.writing--; }
 }
 // Again, once the browser allows it. sure: the page has just seen that nothing newer is on the clipboard here.
