@@ -1353,7 +1353,7 @@ $("tbCapture").onclick = () => { if (grab.on) release("Capture"); else { capture
 //  - local -> remote: on focus and every 1.5 s while focused, read the browser clipboard; if it
 //    changed, offer its text and image (converted to a 32 bit bottom-up CF_DIB) to the server.
 //    What we wrote ourselves is not offered back, so nothing ping-pongs.
-const clip = { lastSig: null, wrote: null, pending: null, out: null, outTimer: 0, warned: false, poll: null, here: null, left: false, writing: 0, note: "" };
+const clip = { lastSig: null, wrote: null, pending: null, out: null, outTimer: 0, warned: false, poll: null, here: null, left: false, writing: 0, note: "", offer: null };
 async function dibToPng(dib) {
   const h = new DataView(dib.buffer, dib.byteOffset, dib.byteLength);
   const biSize = h.getUint32(0, true), bits = h.getUint16(14, true), compression = h.getUint32(16, true);
@@ -1491,6 +1491,13 @@ async function offerLocal(text, png) {
   if (!clipSessionUp(m) || !clipBridge(m)) return false;
   const sig = await signature(text, png);
   if (sig === clip.lastSig) return true;
+  // two looks at once (back on the page, and the 1.5 s one): a picture takes a while to convert, both took it
+  // for new and it went to the session twice (2026-12-23). The second one waits for the first one's answer.
+  if (clip.offer?.sig === sig && clip.offer.m === m) return clip.offer.done;
+  const offer = clip.offer = { sig, m, done: offerNow(m, sig, text, png) };
+  try { return await offer.done; } finally { if (clip.offer === offer) clip.offer = null; }
+}
+async function offerNow(m, sig, text, png) {
   const wrote = clip.wrote;   // a newer copy from the session may come while this one is converted: it stays
   let dib = null;
   if (png) {
