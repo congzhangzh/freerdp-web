@@ -15,6 +15,15 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261223.1
+
+- The first visit loads the client every time: the page reloads once its service worker is active, and waits for it
+  instead of giving up. (In a test on a slowed computer: 10 of 10 first visits, before 4 of 10.)
+- A server whose certificate is not the pinned one: the page names both fingerprints again, the pinned and the
+  presented one, and nothing covers them on a laptop or a phone.
+- Tests: the page test asks the client about `/transport` before Connect; the WebTransport shim's tests wait for
+  what they check, not 5 ms.
+
 ## 20261213.2
 
 - No change to the page: its own browser test now expects the transport mode the page passes to the client
