@@ -1539,7 +1539,7 @@ window.addEventListener("paste", (e) => {
 //    disk as they arrive: one file where the visitor says, several into a folder they pick.
 //    Elsewhere they collect in memory for a download, several as one ZIP (2 GiB at most).
 const CF = FreeRDPClipFiles;
-const filesState = { offered: null, offeredSize: 0, sent: 0, session: null, saving: false, stream: 0, waits: new Map(), shown: 0, hide: 0, drag: 0 };
+const filesState = { offered: null, offeredSize: 0, sent: 0, session: null, saving: false, stream: 0, waits: new Map(), shown: 0, hide: 0, drag: 0, refusing: false };
 const FILE_PIECE = 1024 * 1024, FILE_WAIT_MS = 30000, MEMORY_SAVE_MAX = 2 * 2 ** 30;
 const filesSupported = () => CF.allowed(Module);
 // the server's answer comes after the session starts, and may change on a reconnect
@@ -1734,14 +1734,23 @@ $("filesSave").onclick = filesSave;
 $("filesClose").onclick = () => { filesHide(); backToCanvas(); };
 $("tbFiles").onclick = () => { $("filesPick").value = ""; $("filesPick").click(); };
 $("filesPick").onchange = () => { filesOffer(CF.fromFiles($("filesPick").files)).catch((e) => filesFail(e.message, "files.notReady")); backToCanvas(); };
-// A drag of files over a session, on the page or the canvas. Anything else stays as it is.
-const dragHasFiles = (e) => document.body.classList.contains("session") && clipboardOn && filesSupported() && !!e.dataTransfer?.types?.includes("Files");
-// A drag over the page keeps sending dragover: when they stop, it was cancelled or left.
-const dropHide = () => { clearTimeout(filesState.drag); $("filesDrop").hidden = true; };
+// A drag over the page or the canvas, files, a link, text. The browser never gets it: it would open a file or a
+// link here, in place of the session (2026-12-23). Two things keep their own drag: a field takes text, and the codec
+// list its rows. Where the session takes no files, the page says so before they are let go.
+const dragFiles = (e) => !!e.dataTransfer?.types?.includes("Files");
+const dragTheirs = (e) => !dragFiles(e) && (dragged !== null || !!e.target?.closest?.(":read-write"));
+const filesRefusal = () => !clipboardOn ? ["Files are sent through the clipboard, which is off in this session's settings.", "files.clipboardOff"]
+  : !filesSupported() ? ["This server takes no files.", "files.serverNo"] : null;
+// A drag over the page keeps sending dragover: when they stop, it was cancelled or left. What was said of it goes
+// too. "copy" also where files are refused: with "none" there is no drop, only the same dragleave as on leaving.
+const dropHide = () => { clearTimeout(filesState.drag); $("filesDrop").hidden = true; if (filesState.refusing) { filesState.refusing = false; filesHide(); } };
 const dragOver = (e) => {
-  if (!dragHasFiles(e)) return;
-  e.preventDefault(); e.dataTransfer.dropEffect = "copy";
-  $("filesDrop").hidden = false;
+  if (dragTheirs(e)) return;
+  e.preventDefault();
+  const files = dragFiles(e) && document.body.classList.contains("session"), no = files && filesRefusal();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = files ? "copy" : "none";
+  if (!files) return;
+  if (no) { filesState.refusing = true; filesShow(...no); } else $("filesDrop").hidden = false;
   clearTimeout(filesState.drag); filesState.drag = setTimeout(dropHide, 1000);
 };
 window.addEventListener("dragenter", dragOver, true);
@@ -1749,9 +1758,12 @@ window.addEventListener("dragover", dragOver, true);
 window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) dropHide(); }, true);
 window.addEventListener("drop", (e) => {
   dropHide();
-  if (!dragHasFiles(e)) return;
+  if (dragTheirs(e)) return;
   e.preventDefault(); e.stopPropagation();
-  CF.fromItems(e.dataTransfer.items).then(filesOffer).catch((err) => filesFail(err.message, "files.notReady"));
+  if (!dragFiles(e) || !document.body.classList.contains("session")) return;
+  const no = filesRefusal();
+  if (no) filesDone(...no);
+  else CF.fromItems(e.dataTransfer.items).then(filesOffer).catch((err) => filesFail(err.message, "files.notReady"));
   backToCanvas();
 }, true);
 window.addEventListener("paste", (e) => {
@@ -1984,6 +1996,8 @@ window.freerdpScreens = {
     // grabbed: the user's grab is on (its window takes Keyboard Lock in full screen only then)
     return { canvas: c, readable: screensReadable, stream: multi.stream, cursor: c.style.cursor, locked, grabbed: grab.on, label: s.label, ...FreeRDPScreens.slice(s, multi.box, c.width, c.height) };
   },
+  // what window n says to files dragged onto it: why this session takes none, or where they go
+  filesLine() { const [text, key] = filesRefusal() ?? ["Drop files on the session's first window.", "files.firstWindow"]; return t(key, text); },
   // a mouse event (at fx, fy: fractions of its screen) or a key event of window n, to SDL
   input(n, type, init) {
     if (!multiOn() || !multi.wins.has(n) || !document.body.classList.contains("session")) return;
