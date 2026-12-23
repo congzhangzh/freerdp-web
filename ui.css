@@ -290,6 +290,9 @@ body.captured, body.captured * { cursor:none !important; }
 #saveBar button:not(.primary), #endBar button:not(.primary) { background:#34404d; color:#fff; border-color:#4a5866; }
 #hotkeyToast { top:calc(var(--tbtop, 8px) + 96px); max-width:min(640px, calc(100vw - 32px)); text-align:center; }
 #hotkeyToast[hidden] { display:none; }
+/* the last word of a connection (a certificate's two fingerprints to compare) is never covered by a session's hints */
+#endBar:not([hidden]) ~ :is(#hotkeyToast, #screensToast, #captureToast) { display:none; }
+#endText { min-width:0; overflow-wrap:anywhere; }
 #screensToast { max-width:min(640px, calc(100vw - 32px)); text-align:center; }
 #screensToast[hidden] { display:none; }
 #captureToast kbd { background:#34404d; color:#fff; border-color:#4a5866; }

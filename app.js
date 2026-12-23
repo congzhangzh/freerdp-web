@@ -1347,7 +1347,7 @@ $("tbCapture").onclick = () => { if (grab.on) release("Capture"); else { capture
 //  - local -> remote: on focus and every 1.5 s while focused, read the browser clipboard; if it
 //    changed, offer its text and image (converted to a 32 bit bottom-up CF_DIB) to the server.
 //    What we wrote ourselves is not offered back, so nothing ping-pongs.
-const clip = { lastSig: null, pending: null, out: null, outTimer: 0, warned: false, poll: null };
+const clip = { lastSig: null, wrote: null, pending: null, out: null, outTimer: 0, warned: false, poll: null };
 async function dibToPng(dib) {
   const h = new DataView(dib.buffer, dib.byteOffset, dib.byteLength);
   const biSize = h.getUint32(0, true), bits = h.getUint16(14, true), compression = h.getUint32(16, true);
@@ -1390,6 +1390,7 @@ async function writeOut() {
   if (o.text) data["text/plain"] = new Blob([o.text], { type: "text/plain" });
   if (o.png) data["image/png"] = o.png;
   clip.lastSig = await signature(o.text, o.png);
+  clip.wrote = { text: o.text || "", png: o.png || null };
   try { await navigator.clipboard.write([new ClipboardItem(data)]); clip.pending = null; }
   catch (e) { clip.pending = o; }
 }
@@ -1436,6 +1437,15 @@ function clipBridge(m) {
   if (!clip.noBridge) { clip.noBridge = true; log("[page] clipboard: this client has no clipboard bridge (its sdl-freerdp.js is from another build than this page; reload the page); the local clipboard is not offered to the session"); }
   return false;
 }
+// Is this the copy the page itself wrote here from the session? Chrome gives an opaque picture back as
+// another PNG file with the same pixels, so the signature alone took it for a new copy and offered the
+// whole picture to the session it came from. The pixels tell. Only when the signature differs.
+async function wroteItself(w, text, dib) {
+  if (!w?.png || !dib || w.text !== (text || "")) return false;
+  let own;
+  try { own = await blobToDib(w.png); } catch (e) { return false; }
+  return own.length === dib.length && own.every((b, i) => b === dib[i]);
+}
 // the local clipboard's text and image to the session, unless it is what was last offered (or
 // written out by the session itself). Not offered (no session up yet, or the clipboard channel not
 // open yet): the next poll offers it again, while a session is up.
@@ -1445,11 +1455,13 @@ async function offerLocal(text, png) {
   if (!clipSessionUp(m) || !clipBridge(m)) return;
   const sig = await signature(text, png);
   if (sig === clip.lastSig) return;
+  const wrote = clip.wrote;   // a newer copy from the session may come while this one is converted: it stays
   let dib = null;
   if (png) {
     try { dib = await blobToDib(png); }
     catch (e) { log("[page] clipboard image not decodable: " + e.message); }
   }
+  if (await wroteItself(wrote, text, dib)) { if (clip.wrote === wrote) clip.lastSig = sig; return; }
   if (!clipSessionUp(m)) return;   // it ended while the image was converted
   let ptr = 0, ok = 0;
   try {
@@ -1458,7 +1470,7 @@ async function offerLocal(text, png) {
   } catch (e) {
     if (!clip.offerFailed) { clip.offerFailed = true; log("[page] clipboard: the offer to the session failed: " + e.message); }
   } finally { if (ptr) try { m._free(ptr); } catch (e) { /* the runtime is gone */ } }
-  if (ok) clip.lastSig = sig;
+  if (ok) { clip.lastSig = sig; if (clip.wrote === wrote) clip.wrote = null; }   // a copy made here: the session's last one no longer counts
 }
 async function syncClipboard() {
   if (!clipboardOn || !document.body.classList.contains("session") || !document.hasFocus()) return;
