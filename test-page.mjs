@@ -408,10 +408,17 @@ const pick = await ev(`(() => {
   return all.find((h) => !h.on && /:[0-9]+$/.test(h.where) && all.filter((o) => o.where === h.where).length === 1);   // a host with an address
 })()`);
 if (!pick) console.log("hosts at the link check: " + await ev("JSON.stringify([...document.querySelectorAll('#hostList .host')].map((b) => b.textContent))"));
-await send("Page.navigate", { url: `${ORIGIN}/index.html?v=${pick.where}` }); await sleep(1500);
+// the page behind a link, once it is the new one and shows its hosts, for up to 15 s: after a fixed 1.5 s a machine short
+// of memory had not drawn them yet, and the test ended with an error on a right page (2026-12-23)
+const follow = async (link) => {
+  await ev("window.beforeTheLink = true");
+  await send("Page.navigate", { url: `${ORIGIN}/index.html${link}` });
+  for (let i = 0; i < 150 && !await ev("!window.beforeTheLink && document.readyState === 'complete' && !!document.querySelector('#hostList .host')"); i++) await sleep(100);
+};
+await follow(`?v=${pick.where}`);
 check(`a link with a saved host's address selects that host (${pick.where})`,
-  (await hosts())[pick.i].endsWith("*") && await ev("location.search") === "", `${JSON.stringify(await hosts())}, ${await ev("location.search")}`);
-await send("Page.navigate", { url: `${ORIGIN}/index.html?v=192.0.2.7:3390` }); await sleep(1500);
+  !!(await hosts())?.[pick.i]?.endsWith("*") && await ev("location.search") === "", `${JSON.stringify(await hosts())}, ${await ev("location.search")}`);
+await follow("?v=192.0.2.7:3390");
 const linked = await hosts();
 check("a link with a new address adds a host for it", linked.length === 5 && linked[4] === "192.0.2.7:3390*"
   && await ev("document.getElementById('gateway').value") === "192.0.2.7:3390", JSON.stringify(linked));
@@ -421,7 +428,7 @@ check("Copy link gives the host's link", (await ev("document.getElementById('hos
 
 // the PO's must (b), 20261212: the server's ready link fills the Server field (its 3388 address), no gateway
 const H1 = "3f".repeat(32), PIN = "07".repeat(32);
-await send("Page.navigate", { url: `${ORIGIN}/index.html?ready=1#wt=192.0.2.8:3388&hashes=${H1}&pin=${PIN}&user=link-user` }); await sleep(1500);
+await follow(`?ready=1#wt=192.0.2.8:3388&hashes=${H1}&pin=${PIN}&user=link-user`);
 check("the ready link: a new host whose Server is the link's 3388 address, no gateway, WebTransport on the route",
   await ev("document.getElementById('server').value") === "192.0.2.8:3388" && await ev("document.getElementById('gateway').value") === ""
   && await ev("document.getElementById('hopEnd').textContent") === "192.0.2.8:3388" && !/3389|3390/.test(await routeText())
