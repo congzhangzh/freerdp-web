@@ -1264,7 +1264,7 @@ function letGo(keep) {
       dispatchToSdl(new PointerEvent("pointerup", { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true }));
       dispatchToSdl(new MouseEvent("mouseup", init));
     }
-    log(`[page] let go on the remote side: ${[...keys.map(([c]) => c), ...buttons.map((b) => "mouse button " + b)].join(", ")}`);
+    log(`[page] let go on the remote side: ${[...keys.map(([c]) => FreeRDPKeyboard.logKey(c)), ...buttons.map((b) => "mouse button " + b)].join(", ")}`);
   });
 }
 function release(why = "Ctrl + Alt", keep = null, { send = true } = {}) {
@@ -3224,8 +3224,8 @@ globalThis.FreeRDPi18n?.onChange(() => {
 });
 
 // Input diagnostics, OFF by default because keys typed into the remote side can be passwords.
-// Enable with ?debugkeys=1; even then only the physical key position is logged, never the
-// character, and only for the first few events.
+// Enable with ?debugkeys=1; even then the line only says that a key went down and where it went, never
+// which character: no key, no code, no keyCode (a letter's is the letter), and only for the first few.
 const debugKeys = new URLSearchParams(location.search).get("debugkeys") === "1";
 let keyLogs = 0, mouseLogs = 0;
 if (debugKeys) {
@@ -3233,7 +3233,7 @@ if (debugKeys) {
     if (!$("go").disabled || keyLogs >= 8) return;
     keyLogs++;
     const named = e.key.length > 1 ? e.key : "(character)";   // "Shift", "Enter", "Process"...
-    log(`[input] keydown ${named} keyCode=${e.keyCode} composing=${e.isComposing} target=${e.target.tagName}${e.target.id ? "#" + e.target.id : ""}`);
+    log(`[input] keydown ${named} composing=${e.isComposing} target=${e.target.tagName}${e.target.id ? "#" + e.target.id : ""}`);
   }, true);
   window.addEventListener("mousedown", (e) => {
     if (!$("go").disabled || mouseLogs >= 3) return;

@@ -60,3 +60,11 @@ test("the full-screen key: Alt + Shift + Enter with either Alt and either Shift,
   K.setHotkeys({...h, modifier:"off"});
   assert.equal(K.fullscreenKey(K.getHotkeys(), {code:"Enter", altKey:true, shiftKey:true}), false);
 });
+
+test("the Log names only keys that write nothing", () => {
+  const { logKey } = require("../keyboard.js"), app = require("node:fs").readFileSync(require("node:path").join(__dirname, "../app.js"), "utf8");
+  for (const c of ["ControlLeft", "AltRight", "ShiftLeft", "MetaLeft", "Tab", "Enter", "ArrowUp", "F5", "F12"]) assert.equal(logKey(c), c);
+  for (const c of ["KeyA", "Digit7", "Numpad7", "Space", "Minus", "Slash", "IntlBackslash", "IntlYen", "Backquote", "", undefined]) assert.equal(logKey(c), "a character key");
+  // no line of the page puts a key's code into the Log another way
+  for (const line of app.split("\n").filter((l) => /\blog\(/.test(l))) assert.doesNotMatch(line, /keyCode|charCode|\be\.code\b|\be\.which\b|\(\[c\]\) => c\b/, line);
+});

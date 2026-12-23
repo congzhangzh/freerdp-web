@@ -108,7 +108,11 @@
     if (e.code === "End") return "ctrl-alt-del";
     return null;
   }
-  const api = { KEY, HOTKEYS_KEY, PROFILES, MODIFIERS, ACTIONS, KEYS, DEFAULT_HOTKEYS, get, set,
+  // A key's name for the Log, by its position (KeyboardEvent.code): only keys that write nothing. A Log is shared,
+  // and what is typed on the remote side can be a password.
+  const WRITES_NOTHING = /^(?:Control|Shift|Alt|Meta|OS)(?:Left|Right)$|^(?:CapsLock|NumLock|ScrollLock|Fn|Tab|Escape|Enter|NumpadEnter|Backspace|Delete|Insert|Home|End|PageUp|PageDown|Arrow(?:Up|Down|Left|Right)|F\d{1,2}|PrintScreen|Pause|ContextMenu)$/;
+  const logKey = (code) => WRITES_NOTHING.test(code) ? code : "a character key";
+  const api = { logKey, KEY, HOTKEYS_KEY, PROFILES, MODIFIERS, ACTIONS, KEYS, DEFAULT_HOTKEYS, get, set,
     getHotkeys, setHotkeys, cleanHotkeys, sdlPrefs, hotkey, hotkeyText, shortcuts, action, GRAB_KEY, grabKey, FULLSCREEN_KEY, fullscreenKey };
   root.FreeRDPKeyboard = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
