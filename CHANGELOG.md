@@ -20,11 +20,13 @@ idle).
 - Typing goes on after a picture was copied in the session on a slow connection. Chrome gives such a picture back as
   another PNG file, so the page took it for a new copy and sent all of it back to the session, in front of the keys:
   up to 39 s without a letter at 500 kbit/s, for a picture of 1.2 MB. A key's release could wait behind it too; the
-  remote desktop then took the key for held down and repeated it. The page now compares the pixels and sends nothing back.
+  remote desktop then took the key for held down and repeated it, sometimes hundreds of times. The page now compares the
+  pixels and sends nothing back.
 - A picture you copy on your own computer goes to the session as before, also the session's own earlier one after you
   copied something else.
-- Known: after a picture, files copied in the session, then that same picture copied again on your computer: it is not
-  sent to the session. Copy anything else first.
+- Known: when you copy a picture in the session, then files in the session, and then that same picture on your own
+  computer, the picture isn't sent to the session. Copy something else on your computer and paste it in the session
+  first, then copy the picture again.
 - Tests: the clipboard test plays Chrome's other PNG file; one changed pixel, another text and a later copy are still sent.
 
 ## 20261223.1
