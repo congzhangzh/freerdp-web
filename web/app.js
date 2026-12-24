@@ -1397,7 +1397,7 @@ async function writeOut() {
   if (o.png) data["image/png"] = o.png;
   const sig = await signature(o.text, o.png), own = { text: o.text || "", png: o.png || null };
   clip.lastSig = sig; clip.wrote = own;
-  clip.writing++;
+  if (++clip.writing === 1) lookWhileWriting();
   // The write may end late, after a newer copy was handled (clip.wrote is another one, or null: the person's own).
   // Refused: only the newest is held back. Written over a newer one of the session: that one is written again.
   try {
@@ -1405,6 +1405,16 @@ async function writeOut() {
     clip.pending = clip.wrote === own ? null : clip.wrote;
   } catch (e) { if (clip.wrote === own) { clip.pending = own; clip.left ||= !document.hasFocus(); } }
   finally { clip.writing--; }
+}
+// While the browser writes (a large picture takes up to 0.8 s here), something copied here is gone from the clipboard
+// as soon as the write lands: a look every 1.5 s can miss it. So look every 250 ms until then, one look after the
+// other; only where the page reads on its own (never in Firefox and Safari, which would ask each time).
+function lookWhileWriting() {
+  setTimeout(async () => {
+    if (!clip.writing || clip.poll !== true) return;
+    await syncClipboard().catch(() => {});
+    if (clip.writing) lookWhileWriting();
+  }, 250);
 }
 // Again, once the browser allows it. sure: the page has just seen that nothing newer is on the clipboard here.
 // Not sure, and the person was away since: they may have copied something newer. A copy of the session can be
@@ -1519,17 +1529,22 @@ async function offerNow(m, sig, text, png) {
 async function syncClipboard() {
   if (!clipboardOn || !document.body.classList.contains("session") || !document.hasFocus()) return;
   if (clip.poll !== true || !clipSessionUp(Module)) return writePending(false);   // no permission, or no session up: the poll reads nothing
-  const here = clip.here, pending = clip.pending;   // before the read: the browser may finish a write meanwhile
-  let text = "", png = null;
-  try {
-    for (const item of await navigator.clipboard.read()) {
-      if (item.types.includes("text/plain")) text = await (await item.getType("text/plain")).text();
-      const img = item.types.find((t) => t.startsWith("image/"));
-      if (img) png = await item.getType(img);
+  let here, pending, text, png;
+  for (let look = 1; ; look++) {
+    here = clip.here; pending = clip.pending; text = ""; png = null;   // before the read: the browser may finish a write meanwhile
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        if (item.types.includes("text/plain")) text = await (await item.getType("text/plain")).text();
+        const img = item.types.find((t) => t.startsWith("image/"));
+        if (img) png = await item.getType(img);
+      }
+      break;
+    } catch (e) {
+      // the clipboard changed under the read: nothing is known of it yet, and it isn't "neither text nor picture"
+      if (e.name === "InvalidStateError") { if (look < 3) continue; return; }
+      try { text = await navigator.clipboard.readText(); break; }     // e.g. only text permission
+      catch (e2) { if (!clip.warned) { clip.warned = true; log("[page] clipboard read not allowed: " + e2.message); } return; }
     }
-  } catch (e) {
-    try { text = await navigator.clipboard.readText(); }            // e.g. only text permission
-    catch (e2) { if (!clip.warned) { clip.warned = true; log("[page] clipboard read not allowed: " + e2.message); } return; }
   }
   const sig = await signature(text, png);
   if (await knownHere(here, sig, text, png) || await knownHere(clip.here, sig, text, png)) return writePending(true);
