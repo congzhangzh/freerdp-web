@@ -15,6 +15,10 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261224.1
+
+- Repairs; see [the kit's release notes for this number](https://github.com/congzhangzh/rdp-release-kit/releases/tag/20261224.1).
+
 ## 20261223.2
 
 - Typing goes on after a picture was copied in the session on a slow connection. Chrome gives such a picture back as
