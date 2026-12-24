@@ -87,6 +87,20 @@
     if (area) page()?.input(n, "wheel", { ...at(e), deltaX: e.deltaX, deltaY: e.deltaY, deltaMode: e.deltaMode, ...mods(e) });
   }, { passive: false });
   view.addEventListener("contextmenu", (e) => e.preventDefault());
+  // Nothing dropped here opens in place of the session's picture. Files go to the session's first window: the hint
+  // says so while they are over this one, and 5 s once dropped.
+  let before = null, saying = 0;
+  const hush = () => { clearTimeout(saying); if (before === null) return; hint.textContent = before; before = null; hint.hidden = !!document.fullscreenElement; };
+  for (const type of ["dragenter", "dragover", "drop"])
+    window.addEventListener(type, (e) => {
+      e.preventDefault();
+      const line = e.dataTransfer?.types?.includes("Files") && page()?.filesLine?.();
+      if (e.dataTransfer) e.dataTransfer.dropEffect = line ? "copy" : "none";
+      if (!line) return;
+      before ??= hint.textContent; hint.textContent = line; hint.hidden = false;
+      clearTimeout(saying); saying = setTimeout(hush, type === "drop" ? 5000 : 1000);
+    }, true);
+  window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) hush(); }, true);
   for (const type of ["keydown", "keyup"])
     window.addEventListener(type, (e) => {
       e.preventDefault();

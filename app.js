@@ -100,6 +100,9 @@ const CRASH_KEY = "freerdp-web-lastlog", CRASH_LINES = 300;
 const crash = { lines: [], running: false, userEnded: false, timer: 0, endWatch: 0 };
 // the log lines of a session that ended cleanly (clientStuck(), below)
 const CLEAN_END = /treat this as a user logoff|ERRINFO_LOGOFF_BY_(USER|SERVER)|ERRINFO_RPC_INITIATED_(DISCONNECT|LOGOFF)/;
+// FreeRDP gave up its own reconnect inside a running session: the server offers no safe encryption any more. The
+// client doesn't exit after that either (clientStuck, below), so "Reconnecting…" stayed on the page
+const GAVE_UP = /Autoreconnect aborted: no safe encryption/;
 // FreeRDP's SDL client's exit codes that say the session itself is over (client/SDL/SDL3/
 // sdl_utils.hpp): the server or the user disconnected or logged it off, a timeout, another
 // connection took it over, the server refused it, licensing. Reconnecting on its own would not
@@ -153,6 +156,7 @@ const log = (s) => {
   // FreeRDP's disconnect hotkey: the same as the toolbar's Disconnect, at once (the mouse and the
   // keys come back too): the client does not exit after it in a browser, see below
   if (/pressed, disconnecting RDP session/.test(s)) { endCapture(); disconnect(); }
+  else if (GAVE_UP.test(s) && crash.running) { clearTimeout(crash.endWatch); crash.endWatch = setTimeout(clientStuck, 1000); }
   else if (CLEAN_END.test(s) && crash.running && !crash.endWatch) crash.endWatch = setTimeout(clientStuck, 5000);
   logLine(s); console.log(s);
   const m = /AV1 decoder: ([^,\n]+)/.exec(s);
@@ -272,8 +276,10 @@ function loadSettings() {
   const q = new URLSearchParams(location.search);
   let extra = null, known = null;   // the link's Extra options, and the hosts there were before the link
   if (q.has("extra")) {
-    try { extra = FreeRDPVault.validateOptions(q.get("extra")); known = new Set([HostsUI.selected, ...FreeRDPHosts.load(localStorage).hosts.map((h) => h.id)]); }
-    catch (e) { extra = null; q.delete("extra"); log("[page] ignored credential or secret-export options in the URL"); }
+    const link = FreeRDPOptions.fromLink(q.get("extra"));   // only what a link may set
+    if (link.left.length) log("[page] not used from the link: " + link.left.join(" ") + " (a link sets the picture, the sound and the size; type other options into Extra options)");
+    if (link.extra) { extra = link.extra; q.set("extra", extra); known = new Set([HostsUI.selected, ...FreeRDPHosts.load(localStorage).hosts.map((h) => h.id)]); }
+    else q.delete("extra");
   }
   // a host's link (?v=<host:port>, its Copy link): that saved host, or a new one for the address
   if (q.has("v") && !HostsUI.openLink(q.get("v"))) log("[page] ignored the link's address");
@@ -1262,7 +1268,7 @@ function letGo(keep) {
       dispatchToSdl(new PointerEvent("pointerup", { ...init, pointerId: 1, pointerType: "mouse", isPrimary: true }));
       dispatchToSdl(new MouseEvent("mouseup", init));
     }
-    log(`[page] let go on the remote side: ${[...keys.map(([c]) => c), ...buttons.map((b) => "mouse button " + b)].join(", ")}`);
+    log(`[page] let go on the remote side: ${[...keys.map(([c]) => FreeRDPKeyboard.logKey(c)), ...buttons.map((b) => "mouse button " + b)].join(", ")}`);
   });
 }
 function release(why = "Ctrl + Alt", keep = null, { send = true } = {}) {
@@ -1537,7 +1543,7 @@ window.addEventListener("paste", (e) => {
 //    disk as they arrive: one file where the visitor says, several into a folder they pick.
 //    Elsewhere they collect in memory for a download, several as one ZIP (2 GiB at most).
 const CF = FreeRDPClipFiles;
-const filesState = { offered: null, offeredSize: 0, sent: 0, session: null, saving: false, stream: 0, waits: new Map(), shown: 0, hide: 0, drag: 0 };
+const filesState = { offered: null, offeredSize: 0, sent: 0, session: null, saving: false, stream: 0, waits: new Map(), shown: 0, hide: 0, drag: 0, refusing: false };
 const FILE_PIECE = 1024 * 1024, FILE_WAIT_MS = 30000, MEMORY_SAVE_MAX = 2 * 2 ** 30;
 const filesSupported = () => CF.allowed(Module);
 // the server's answer comes after the session starts, and may change on a reconnect
@@ -1732,14 +1738,23 @@ $("filesSave").onclick = filesSave;
 $("filesClose").onclick = () => { filesHide(); backToCanvas(); };
 $("tbFiles").onclick = () => { $("filesPick").value = ""; $("filesPick").click(); };
 $("filesPick").onchange = () => { filesOffer(CF.fromFiles($("filesPick").files)).catch((e) => filesFail(e.message, "files.notReady")); backToCanvas(); };
-// A drag of files over a session, on the page or the canvas. Anything else stays as it is.
-const dragHasFiles = (e) => document.body.classList.contains("session") && clipboardOn && filesSupported() && !!e.dataTransfer?.types?.includes("Files");
-// A drag over the page keeps sending dragover: when they stop, it was cancelled or left.
-const dropHide = () => { clearTimeout(filesState.drag); $("filesDrop").hidden = true; };
+// A drag over the page or the canvas, files, a link, text. The browser never gets it: it would open a file or a
+// link here, in place of the session (2026-12-23). Two things keep their own drag: a field takes text, and the codec
+// list its rows. Where the session takes no files, the page says so before they are let go.
+const dragFiles = (e) => !!e.dataTransfer?.types?.includes("Files");
+const dragTheirs = (e) => !dragFiles(e) && (dragged !== null || !!e.target?.closest?.(":read-write"));
+const filesRefusal = () => !clipboardOn ? ["Files are sent through the clipboard, which is off in this session's settings.", "files.clipboardOff"]
+  : !filesSupported() ? ["This server takes no files.", "files.serverNo"] : null;
+// A drag over the page keeps sending dragover: when they stop, it was cancelled or left. What was said of it goes
+// too. "copy" also where files are refused: with "none" there is no drop, only the same dragleave as on leaving.
+const dropHide = () => { clearTimeout(filesState.drag); $("filesDrop").hidden = true; if (filesState.refusing) { filesState.refusing = false; filesHide(); } };
 const dragOver = (e) => {
-  if (!dragHasFiles(e)) return;
-  e.preventDefault(); e.dataTransfer.dropEffect = "copy";
-  $("filesDrop").hidden = false;
+  if (dragTheirs(e)) return;
+  e.preventDefault();
+  const files = dragFiles(e) && document.body.classList.contains("session"), no = files && filesRefusal();
+  if (e.dataTransfer) e.dataTransfer.dropEffect = files ? "copy" : "none";
+  if (!files) return;
+  if (no) { filesState.refusing = true; filesShow(...no); } else $("filesDrop").hidden = false;
   clearTimeout(filesState.drag); filesState.drag = setTimeout(dropHide, 1000);
 };
 window.addEventListener("dragenter", dragOver, true);
@@ -1747,9 +1762,12 @@ window.addEventListener("dragover", dragOver, true);
 window.addEventListener("dragleave", (e) => { if (!e.relatedTarget) dropHide(); }, true);
 window.addEventListener("drop", (e) => {
   dropHide();
-  if (!dragHasFiles(e)) return;
+  if (dragTheirs(e)) return;
   e.preventDefault(); e.stopPropagation();
-  CF.fromItems(e.dataTransfer.items).then(filesOffer).catch((err) => filesFail(err.message, "files.notReady"));
+  if (!dragFiles(e) || !document.body.classList.contains("session")) return;
+  const no = filesRefusal();
+  if (no) filesDone(...no);
+  else CF.fromItems(e.dataTransfer.items).then(filesOffer).catch((err) => filesFail(err.message, "files.notReady"));
   backToCanvas();
 }, true);
 window.addEventListener("paste", (e) => {
@@ -1982,6 +2000,8 @@ window.freerdpScreens = {
     // grabbed: the user's grab is on (its window takes Keyboard Lock in full screen only then)
     return { canvas: c, readable: screensReadable, stream: multi.stream, cursor: c.style.cursor, locked, grabbed: grab.on, label: s.label, ...FreeRDPScreens.slice(s, multi.box, c.width, c.height) };
   },
+  // what window n says to files dragged onto it: why this session takes none, or where they go
+  filesLine() { const [text, key] = filesRefusal() ?? ["Drop files on the session's first window.", "files.firstWindow"]; return t(key, text); },
   // a mouse event (at fx, fy: fractions of its screen) or a key event of window n, to SDL
   input(n, type, init) {
     if (!multiOn() || !multi.wins.has(n) || !document.body.classList.contains("session")) return;
@@ -2891,7 +2911,7 @@ function showEnd(text, canReconnect, local = null) {
   $("endText").textContent = text;
   $("endLocal").hidden = !local; if (local) $("endLocal").href = local;
   $("endReconnect").hidden = !canReconnect;
-  $("endTrust").hidden = true; certOffer = null;
+  $("endTrust").hidden = true; certOffer = null; $("endFix").hidden = true;
   $("endReconnect").textContent = modularClient() && again.has(HostsUI.selected) ? t("tb.reconnect", "Reconnect") : t("end.reload", "Reload and connect");
   $("endBar").hidden = false;
 }
@@ -2916,6 +2936,16 @@ function sessionEnded(unexpected, why = "") {
     showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
       ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed })
       : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed }), false);
+    return;
+  }
+  // FreeRDP refused a server that offers no safe encryption, before the password was sent. The same answer
+  // comes the next time: no retry, also in the middle of one. Reconnect is for once the server is put right; what
+  // was typed or saved stays, and the page never adds an option by itself. Before the transport's reasons below:
+  // such a connection never gets as far as UDP
+  if (connLog.some((l) => /\bERRCONNECT_NO_SAFE_ENCRYPTION\b/.test(l))) {
+    retry.count = 0; endCapture();
+    showEnd(t("end.noSafe", "Not connected: this server offers no safe encryption. Your password was not sent. If it is a Linux computer with xrdp, for example Ubuntu 24.04, xrdp may be unable to read its own key. Run these two commands on the server, then connect again:"), true);
+    $("endFix").hidden = false;
     return;
   }
   // FreeRDP refused the named mode, in its own words (English, as FreeRDP's are): the same next time, no retry
@@ -3017,12 +3047,17 @@ async function reconnect(automatic = false) {
     for (const s of sockets) try { s.close(); } catch (e) { /* closed */ }
     sockets.clear(); return;
   }
-  $("endText").textContent = t("end.reconnecting", "Reconnecting…"); $("endReconnect").hidden = true;
+  $("endText").textContent = t("end.reconnecting", "Reconnecting…"); $("endReconnect").hidden = true; $("endFix").hidden = true;
   const password = await again.take(HostsUI.selected);
   await connect(password ?? "", automatic);
   if (crash.running) { $("endBar").hidden = true; }
 }
 $("endReconnect").onclick = () => reconnect();
+$("endCopy").onclick = () => {   // the two commands for the server (end.noSafe)
+  const said = (text) => { $("endCopy").textContent = text; setTimeout(() => { $("endCopy").textContent = t("copy", "Copy"); }, 1500); };
+  navigator.clipboard.writeText($("endCommands").textContent).then(() => said(t("copied", "Copied")),
+    () => { getSelection().selectAllChildren($("endCommands")); said(t("copyPress", "Press Ctrl+C")); });
+};
 $("endClose").onclick = () => { clearTimeout(retry.timer); again.forget(); location.reload(); };
 // a session that came back (FreeRDP's own reconnect, or a new client) resets the count
 const drop = { timer: 0 };
@@ -3222,8 +3257,8 @@ globalThis.FreeRDPi18n?.onChange(() => {
 });
 
 // Input diagnostics, OFF by default because keys typed into the remote side can be passwords.
-// Enable with ?debugkeys=1; even then only the physical key position is logged, never the
-// character, and only for the first few events.
+// Enable with ?debugkeys=1; even then the line only says that a key went down and where it went, never
+// which character: no key, no code, no keyCode (a letter's is the letter), and only for the first few.
 const debugKeys = new URLSearchParams(location.search).get("debugkeys") === "1";
 let keyLogs = 0, mouseLogs = 0;
 if (debugKeys) {
@@ -3231,7 +3266,7 @@ if (debugKeys) {
     if (!$("go").disabled || keyLogs >= 8) return;
     keyLogs++;
     const named = e.key.length > 1 ? e.key : "(character)";   // "Shift", "Enter", "Process"...
-    log(`[input] keydown ${named} keyCode=${e.keyCode} composing=${e.isComposing} target=${e.target.tagName}${e.target.id ? "#" + e.target.id : ""}`);
+    log(`[input] keydown ${named} composing=${e.isComposing} target=${e.target.tagName}${e.target.id ? "#" + e.target.id : ""}`);
   }, true);
   window.addEventListener("mousedown", (e) => {
     if (!$("go").disabled || mouseLogs >= 3) return;

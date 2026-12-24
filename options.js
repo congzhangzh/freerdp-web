@@ -162,13 +162,29 @@
     const w = words(extra);
     return Object.keys(KINDS).filter((k) => w.some((a) => KINDS[k].test(a)));
   }
+  // What a link (?extra=) may set: the picture, the sound and the size, the clipboard off, and the debug lines
+  // of two channels (screen sizes, USB) our own tests read. A short list of what it may, each option whole: a list of what it may not always misses a
+  // spelling. What a person types into Extra options themselves is theirs, and is not read here.
+  const FROM_LINK = [
+    /^[/+-]gfx(?::[\w:,-]+)?$/, /^\/bpp:\d+$/, /^[/+-](?:rfx|nsc|jpeg|gfx-progressive|gfx-h264|gfx-thin-client|gfx-small-cache)(?::[\w,]+)?$/,
+    /^\/network:[\w,-]+$/, /^[/+-]compression$/, /^\/compression-level:\d+$/, /^\/frame-ack:\d+$/,
+    /^[/+-](?:aero|fonts|menu-anims|themes|wallpaper|window-drag)$/,
+    /^\/sound(?::[\w:,-]+)?$/, /^\/audio-mode:\d$/,
+    /^\/size:(?:\d+x\d+|\d+%[wh]?)$/, /^\/[wh]:\d+$/, /^\/scale(?:-desktop|-device)?:\d+$/, /^\/smart-sizing(?::\d+x\d+)?$/, /^[+-](?:smart-sizing|dynamic-resolution)$/, /^\/dynamic-resolution$/,
+    /^-clipboard$/, /^\/log-filters:com\.freerdp\.channels\.(?:disp|urbdrc)\.client:DEBUG$/,
+  ];
+  // { extra: what the link may set, left: the names of the rest }; never a value: it may be a secret
+  function fromLink(extra) {
+    const w = words(extra), may = (a) => FROM_LINK.some((r) => r.test(a));
+    return { extra: w.filter(may).join(" "), left: [...new Set(w.filter((a) => !may(a)).map((a) => /^[/+-]{0,2}[\w-]{1,40}(?=[:=]|$)/.exec(a)?.[0] ?? "?"))] };
+  }
   // the options for a session: generated ones the Extra options do not override, then Extra options
   function resolve(settings, extra, env) {
     const taken = new Set(overridden(extra));
     return [...generated(settings, env).filter(([k]) => !taken.has(k)).map(([, o]) => o), ...words(extra)];
   }
   const isDefault = (settings) => { const s = normalize(settings); return Object.keys(DEFAULTS).every((k) => s[k] === DEFAULTS[k]); };
-  const api = { DEFAULTS, SCALES, SCREENS, VIDEO, BITS, PRESETS, hevcSays, hevcDecodes, normalize, codecList, listOf, offered, gfx, noCodec, generated, overridden, resolve, isDefault };
+  const api = { DEFAULTS, SCALES, SCREENS, VIDEO, BITS, PRESETS, hevcSays, hevcDecodes, normalize, codecList, listOf, offered, gfx, noCodec, generated, overridden, fromLink, resolve, isDefault };
   root.FreeRDPOptions = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(globalThis);
