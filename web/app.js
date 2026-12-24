@@ -745,6 +745,9 @@ const modularClient = () => typeof window.createFreeRDP === "function";
 function moduleConfig() {
   const m = {
   canvas: $("canvas"),
+  // sdl-freerdp.wasm with the page's ?v=<version> (engine.js), as its script has it: without one a browser
+  // may start the last release's binary for as long as its cache keeps it (ten minutes on GitHub Pages)
+  locateFile: (file, dir) => dir + file + (window.freerdpClientQuery ?? ""),
   // the client's sockets: ws:// or wss:// (Connect sets url, gatewayRoute). Emscripten's socket layer
   // takes this object when it starts, so it has to exist before that
   websocket: {},
