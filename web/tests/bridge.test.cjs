@@ -175,3 +175,16 @@ test("a server without safe encryption: said at once with the two commands, no r
   assert.match(lost.text,/^Connection lost\. Reconnecting in 2 s \(try 1 of 8\)/);
   assert.deepEqual([lost.fix,lost.retry.count,lost.retry.timer],[false,1,1]);
 });
+test("a server without safe encryption at FreeRDP's own reconnect: the client stays, so the page ends the session and says it",async()=>{
+  const f=fixture(),pending=f.context.connect();f.context.Module.onRuntimeInitialized();await pending;
+  const due=[];f.context.setTimeout=(fn,ms)=>{due.push({fn,ms});return due.length;};f.context.createFreeRDP=()=>{};
+  vm.runInContext("again.has = () => true; newClient = () => {};",f.context);
+  const watch=()=>due.filter((d)=>d.fn===f.context.clientStuck).map((d)=>d.ms),el=(id)=>f.elements.get(id);
+  f.context.Module.print("[ERROR][com.freerdp.core] - [nego_connect]: ERRCONNECT_NO_SAFE_ENCRYPTION [0x00020021]");
+  assert.deepEqual(watch(),[]);   // a first connection's client exits by itself
+  f.context.Module.print("[WARN][com.freerdp.client.common] - [client_auto_reconnect_do]: Autoreconnect aborted: no safe encryption with this server");
+  assert.deepEqual(watch(),[1000]);
+  f.context.clientStuck();
+  assert.match(el("endText").textContent,/^Not connected: this server offers no safe encryption\. Your password was not sent\./);
+  assert.deepEqual([el("endFix").hidden,el("endReconnect").hidden,vm.runInContext("retry.count + ' ' + crash.running",f.context),f.calls.length],[false,false,"0 false",1]);
+});

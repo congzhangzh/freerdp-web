@@ -100,6 +100,9 @@ const CRASH_KEY = "freerdp-web-lastlog", CRASH_LINES = 300;
 const crash = { lines: [], running: false, userEnded: false, timer: 0, endWatch: 0 };
 // the log lines of a session that ended cleanly (clientStuck(), below)
 const CLEAN_END = /treat this as a user logoff|ERRINFO_LOGOFF_BY_(USER|SERVER)|ERRINFO_RPC_INITIATED_(DISCONNECT|LOGOFF)/;
+// FreeRDP gave up its own reconnect inside a running session: the server offers no safe encryption any more. The
+// client doesn't exit after that either (clientStuck, below), so "Reconnecting…" stayed on the page
+const GAVE_UP = /Autoreconnect aborted: no safe encryption/;
 // FreeRDP's SDL client's exit codes that say the session itself is over (client/SDL/SDL3/
 // sdl_utils.hpp): the server or the user disconnected or logged it off, a timeout, another
 // connection took it over, the server refused it, licensing. Reconnecting on its own would not
@@ -153,6 +156,7 @@ const log = (s) => {
   // FreeRDP's disconnect hotkey: the same as the toolbar's Disconnect, at once (the mouse and the
   // keys come back too): the client does not exit after it in a browser, see below
   if (/pressed, disconnecting RDP session/.test(s)) { endCapture(); disconnect(); }
+  else if (GAVE_UP.test(s) && crash.running) { clearTimeout(crash.endWatch); crash.endWatch = setTimeout(clientStuck, 1000); }
   else if (CLEAN_END.test(s) && crash.running && !crash.endWatch) crash.endWatch = setTimeout(clientStuck, 5000);
   logLine(s); console.log(s);
   const m = /AV1 decoder: ([^,\n]+)/.exec(s);
