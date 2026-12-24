@@ -115,8 +115,10 @@
   $("splash").addEventListener("click", (e) => { if (e.target === $("splash")) close(); });
   $("splash").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
   $("demoOpen").onclick = () => open();
-  // connecting closes it (the remote desktop takes the window)
-  $("connectForm").addEventListener("submit", () => { if (!$("splash").hidden) close(); });
+  // connecting closes it (the remote desktop takes the window), and it doesn't open by itself after that:
+  // on a slow line Connect can come before the list of demos
+  let connected = false;
+  $("connectForm").addEventListener("submit", () => { connected = true; if (!$("splash").hidden) close(); });
   // a demo's address typed or followed while the page is open
   addEventListener("hashchange", () => { const i = indexOf(location.hash); if (videos.length && i >= 0) open(i); });
   fetch("demo/demo.json").then((r) => (r.ok ? r.json() : null)).then((d) => {
@@ -134,6 +136,7 @@
       return a;
     }));
     $("demoOpen").hidden = false;
+    if (connected) return;
     let seen = false;
     try { seen = localStorage.getItem(KEY) === "seen"; } catch (e) {}
     // index.html#intro (the help pages' ▶ Intro) or a demo's address opens it as well
