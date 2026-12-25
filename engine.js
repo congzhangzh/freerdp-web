@@ -13,7 +13,7 @@
   const jspi = want ? want === "jspi" : typeof WebAssembly === "object" && "Suspending" in WebAssembly;
   // deploy-web.sh loads this file as engine.js?v=<version>: the client gets the same
   // query (its workers inherit the URL), so a new version is never served from the cache
-  const query = new URL(document.currentScript.src).search;
+  const query = window.freerdpClientQuery = new URL(document.currentScript.src).search;
   const load = (dir) => new Promise((resolve, reject) => {
     const s = document.createElement("script");
     s.src = dir + "sdl-freerdp.js" + query;

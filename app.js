@@ -745,6 +745,9 @@ const modularClient = () => typeof window.createFreeRDP === "function";
 function moduleConfig() {
   const m = {
   canvas: $("canvas"),
+  // sdl-freerdp.wasm with the page's ?v=<version> (engine.js), as its script has it: without one a browser
+  // may start the last release's binary for as long as its cache keeps it (ten minutes on GitHub Pages)
+  locateFile: (file, dir) => dir + file + (window.freerdpClientQuery ?? ""),
   // the client's sockets: ws:// or wss:// (Connect sets url, gatewayRoute). Emscripten's socket layer
   // takes this object when it starts, so it has to exist before that
   websocket: {},
@@ -1353,7 +1356,7 @@ $("tbCapture").onclick = () => { if (grab.on) release("Capture"); else { capture
 //  - local -> remote: on focus and every 1.5 s while focused, read the browser clipboard; if it
 //    changed, offer its text and image (converted to a 32 bit bottom-up CF_DIB) to the server.
 //    What we wrote ourselves is not offered back, so nothing ping-pongs.
-const clip = { lastSig: null, wrote: null, pending: null, out: null, outTimer: 0, warned: false, poll: null };
+const clip = { lastSig: null, wrote: null, pending: null, out: null, outTimer: 0, warned: false, poll: null, here: null, left: false, writing: 0, note: "", offer: null };
 async function dibToPng(dib) {
   const h = new DataView(dib.buffer, dib.byteOffset, dib.byteLength);
   const biSize = h.getUint32(0, true), bits = h.getUint16(14, true), compression = h.getUint32(16, true);
@@ -1395,13 +1398,44 @@ async function writeOut() {
   const data = {};
   if (o.text) data["text/plain"] = new Blob([o.text], { type: "text/plain" });
   if (o.png) data["image/png"] = o.png;
-  clip.lastSig = await signature(o.text, o.png);
-  clip.wrote = { text: o.text || "", png: o.png || null };
-  try { await navigator.clipboard.write([new ClipboardItem(data)]); clip.pending = null; }
-  catch (e) { clip.pending = o; }
+  const sig = await signature(o.text, o.png), own = { text: o.text || "", png: o.png || null };
+  clip.lastSig = sig; clip.wrote = own;
+  if (++clip.writing === 1) lookWhileWriting();
+  // The write may end late, after a newer copy was handled (clip.wrote is another one, or null: the person's own).
+  // Refused: only the newest is held back. Written over a newer one of the session: that one is written again.
+  try {
+    await navigator.clipboard.write([new ClipboardItem(data)]); clip.here = { sig, own };
+    clip.pending = clip.wrote === own ? null : clip.wrote;
+  } catch (e) { if (clip.wrote === own) { clip.pending = own; clip.left ||= !document.hasFocus(); } }
+  finally { clip.writing--; }
 }
+// While the browser writes (a large picture takes up to 0.8 s here), something copied here is gone from the clipboard
+// as soon as the write lands: a look every 1.5 s can miss it. So look every 250 ms until then, one look after the
+// other; only where the page reads on its own (never in Firefox and Safari, which would ask each time).
+function lookWhileWriting() {
+  setTimeout(async () => {
+    if (!clip.writing || clip.poll !== true) return;
+    await syncClipboard().catch(() => {});
+    if (clip.writing) lookWhileWriting();
+  }, 250);
+}
+// Again, once the browser allows it. sure: the page has just seen that nothing newer is on the clipboard here.
+// Not sure, and the person was away since: they may have copied something newer. A copy of the session can be
+// made again, theirs would be lost (2026-12-23).
+async function writePending(sure) {
+  if (!clip.pending) return;
+  if (!sure && clip.left) {
+    clip.pending = null; log("[page] clipboard: the session's last copy was not written here: the browser refused it, and you were away from the page since");
+    screensSay("Your last copy in the session isn't on this computer. If you need it, copy it again in the session.", "clip.notHere"); clip.note = $("screensToast").textContent;
+    return;
+  }
+  clip.out = clip.pending; clip.pending = null; await writeOut();
+}
+window.addEventListener("blur", () => { clip.left = true; });
 const queueOut = (part) => {
   if (!clipboardOn) return;   // text and image of one copy arrive separately: write them together
+  clip.pending = null; clip.left = false;   // a new copy of the session: the last one, held back, is over, and what was said of it
+  if (clip.note && $("screensToast").textContent === clip.note) $("screensToast").hidden = true;
   clip.out = Object.assign(clip.out || {}, part);
   clearTimeout(clip.outTimer); clip.outTimer = setTimeout(writeOut, 200);
 };
@@ -1452,23 +1486,39 @@ async function wroteItself(w, text, dib) {
   try { own = await blobToDib(w.png); } catch (e) { return false; }
   return own.length === dib.length && own.every((b, i) => b === dib[i]);
 }
+// clip.here: what the page last knew to be on this computer's clipboard, { sig, own: what it wrote itself }.
+// It changes only when the browser HAS written the session's copy: until then (or when it refused to) a read
+// still gives the copy before that one. Taken for a new copy, the old one went to the session over its own
+// newer one (2026-12-23). Known is not new; what is not known, the person copied after it.
+async function knownHere(h, sig, text, png) {
+  if (!h || h.sig === sig) return !!h;
+  if (!png || !h.own?.png || !await wroteItself(h.own, text, await blobToDib(png).catch(() => null))) return false;
+  h.sig = sig; return true;
+}
 // the local clipboard's text and image to the session, unless it is what was last offered (or
 // written out by the session itself). Not offered (no session up yet, or the clipboard channel not
-// open yet): the next poll offers it again, while a session is up.
+// open yet): the next poll offers it again, while a session is up. True: the session has it.
 async function offerLocal(text, png) {
-  if (!text && !png) return;
+  if (!text && !png) return false;
   const m = Module;
-  if (!clipSessionUp(m) || !clipBridge(m)) return;
+  if (!clipSessionUp(m) || !clipBridge(m)) return false;
   const sig = await signature(text, png);
-  if (sig === clip.lastSig) return;
+  if (sig === clip.lastSig) return true;
+  // two looks at once (back on the page, and the 1.5 s one): a picture takes a while to convert, both took it
+  // for new and it went to the session twice (2026-12-23). The second one waits for the first one's answer.
+  if (clip.offer?.sig === sig && clip.offer.m === m) return clip.offer.done;
+  const offer = clip.offer = { sig, m, done: offerNow(m, sig, text, png) };
+  try { return await offer.done; } finally { if (clip.offer === offer) clip.offer = null; }
+}
+async function offerNow(m, sig, text, png) {
   const wrote = clip.wrote;   // a newer copy from the session may come while this one is converted: it stays
   let dib = null;
   if (png) {
     try { dib = await blobToDib(png); }
     catch (e) { log("[page] clipboard image not decodable: " + e.message); }
   }
-  if (await wroteItself(wrote, text, dib)) { if (clip.wrote === wrote) clip.lastSig = sig; return; }
-  if (!clipSessionUp(m)) return;   // it ended while the image was converted
+  if (await wroteItself(wrote, text, dib)) { if (clip.wrote === wrote) clip.lastSig = sig; return true; }
+  if (!clipSessionUp(m)) return false;   // it ended while the image was converted
   let ptr = 0, ok = 0;
   try {
     if (dib) { ptr = m._malloc(dib.length); (m.HEAPU8 ?? globalThis.HEAPU8).set(dib, ptr); }
@@ -1477,23 +1527,36 @@ async function offerLocal(text, png) {
     if (!clip.offerFailed) { clip.offerFailed = true; log("[page] clipboard: the offer to the session failed: " + e.message); }
   } finally { if (ptr) try { m._free(ptr); } catch (e) { /* the runtime is gone */ } }
   if (ok) { clip.lastSig = sig; if (clip.wrote === wrote) clip.wrote = null; }   // a copy made here: the session's last one no longer counts
+  return !!ok;
 }
 async function syncClipboard() {
   if (!clipboardOn || !document.body.classList.contains("session") || !document.hasFocus()) return;
-  if (clip.pending) { clip.out = clip.pending; clip.pending = null; await writeOut(); return; }
-  if (clip.poll !== true || !clipSessionUp(Module)) return;   // no session up: the poll reads nothing
-  let text = "", png = null;
-  try {
-    for (const item of await navigator.clipboard.read()) {
-      if (item.types.includes("text/plain")) text = await (await item.getType("text/plain")).text();
-      const img = item.types.find((t) => t.startsWith("image/"));
-      if (img) png = await item.getType(img);
+  if (clip.poll !== true || !clipSessionUp(Module)) return writePending(false);   // no permission, or no session up: the poll reads nothing
+  let here, pending, text, png;
+  for (let look = 1; ; look++) {
+    here = clip.here; pending = clip.pending; text = ""; png = null;   // before the read: the browser may finish a write meanwhile
+    try {
+      for (const item of await navigator.clipboard.read()) {
+        if (item.types.includes("text/plain")) text = await (await item.getType("text/plain")).text();
+        const img = item.types.find((t) => t.startsWith("image/"));
+        if (img) png = await item.getType(img);
+      }
+      break;
+    } catch (e) {
+      // the clipboard changed under the read: nothing is known of it yet, and it isn't "neither text nor picture"
+      if (e.name === "InvalidStateError") { if (look < 3) continue; return; }
+      try { text = await navigator.clipboard.readText(); break; }     // e.g. only text permission
+      catch (e2) { if (!clip.warned) { clip.warned = true; log("[page] clipboard read not allowed: " + e2.message); } return; }
     }
-  } catch (e) {
-    try { text = await navigator.clipboard.readText(); }            // e.g. only text permission
-    catch (e2) { if (!clip.warned) { clip.warned = true; log("[page] clipboard read not allowed: " + e2.message); } return; }
   }
-  await offerLocal(text, png);
+  const sig = await signature(text, png);
+  if (await knownHere(here, sig, text, png) || await knownHere(clip.here, sig, text, png)) return writePending(true);
+  if (!here && clip.wrote) return writePending(false);   // the session's copy came before the first read
+  // copied here after what the page knew: the newest. Neither text nor picture (files): nothing to offer, but newer too
+  if ((!text && !png) || await offerLocal(text, png)) {
+    if (clip.here === here) clip.here = { sig };
+    if (clip.pending === pending) clip.pending = null;
+  }
 }
 window.addEventListener("focus", syncClipboard);
 setInterval(syncClipboard, 1500);
@@ -1529,6 +1592,7 @@ window.addEventListener("paste", (e) => {
   const d = e.clipboardData;
   if (d?.files?.length && filesSupported()) { pasteRelease(); return; }   // the Files code's (below)
   e.preventDefault();
+  if (clip.writing) { pasteRelease(); return; }   // the session's copy is on its way here: this is the one before it, the session has the newer
   const item = [...(d?.items ?? [])].find((i) => i.kind === "file" && i.type.startsWith("image/"));
   offerLocal(d?.getData("text/plain") || "", item?.getAsFile() ?? null)
     .catch((err) => log("[page] clipboard paste not offered: " + err.message)).finally(pasteRelease);

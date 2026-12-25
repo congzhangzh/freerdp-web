@@ -26,15 +26,18 @@
   // service worker is active (coi-serviceworker.js), maybe after the link was read and taken off the URL: the
   // words are kept for this tab until the page that stays, with the host they are about.
   const LINK_SAID = "freerdp-web-link-said", staying = () => globalThis.crossOriginIsolated !== false;
+  let linkSaid = null;
   function sayLink(h, ...words) {
-    say(...words);
+    say(...words); linkSaid = { id: h.id, words };
     try { if (staying()) sessionStorage.removeItem(LINK_SAID); else sessionStorage.setItem(LINK_SAID, JSON.stringify({ id: h.id, words })); } catch (e) { /* no storage: said here only */ }
   }
+  // the button of load-watch.js: the link is off the URL by then, its host is kept, and so is the warning
+  globalThis.freerdpBeforeLoadAgain = () => { try { if (linkSaid) sessionStorage.setItem(LINK_SAID, JSON.stringify(linkSaid)); } catch (e) { /* no storage */ } };
   function sayLinkAgain() {
     try {
       const kept = JSON.parse(sessionStorage.getItem(LINK_SAID) || "null");
       if (staying()) sessionStorage.removeItem(LINK_SAID);
-      if (kept?.id === state.selected && Array.isArray(kept.words)) say(...kept.words);
+      if (kept?.id === state.selected && Array.isArray(kept.words)) { say(...kept.words); linkSaid = kept; }
     } catch (e) { /* nothing kept */ }
   }
 

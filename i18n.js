@@ -132,6 +132,9 @@
     "status.exited": "已退出：{code}",
     "status.noClient": "客户端未能加载",
     "form.failed": "无法启动",
+    "load.missing": "页面有一部分没有加载成功。请重新加载页面；如果仍然这样，请检查网络连接。",
+    "load.slow": "仍在加载。网络较慢时可能需要一些时间。",
+    "load.again": "重新加载页面",
     "status.noStart": "客户端未能启动：{what}",
     "status.fixHost": "请先修正主机设置。",
     "status.hostChanged": "所选主机已变更。请重新连接，以使用当前选中的主机。",
@@ -420,6 +423,7 @@
     "files.saving": "正在保存：{percent} %",
     "files.saved": "已保存",
     "files.notSaved": "未能保存，请在会话中重新复制后再试。",
+    "clip.notHere": "你最后在会话中复制的内容不在这台电脑上。如果需要，请在会话中再复制一次。",
     "files.notReady": "会话尚未准备好接收文件",
     "files.serverNo": "这台服务器不接收文件。",
     "files.clipboardOff": "文件通过剪贴板传送，而此会话的设置中关闭了剪贴板。",
@@ -1036,6 +1040,9 @@
     "status.exited": "終了：{code}",
     "status.noClient": "クライアントを読み込めませんでした",
     "form.failed": "起動できません",
+    "load.missing": "ページの一部を読み込めませんでした。ページを再読み込みしてください。繰り返す場合は、インターネット接続を確認してください。",
+    "load.slow": "まだ読み込み中です。接続が遅い場合は時間がかかることがあります。",
+    "load.again": "ページを再読み込み",
     "status.noStart": "クライアントを起動できませんでした：{what}",
     "status.fixHost": "先にホストの設定を直してください。",
     "status.hostChanged": "選択中のホストが変わりました。現在の選択を使うには、もう一度接続してください。",
@@ -1324,6 +1331,7 @@
     "files.saving": "保存中：{percent} %",
     "files.saved": "保存しました",
     "files.notSaved": "保存できませんでした。セッションでもう一度コピーしてください。",
+    "clip.notHere": "セッションで最後にコピーした内容は、このコンピューターにはありません。必要な場合は、セッションでもう一度コピーしてください。",
     "files.notReady": "セッションはまだファイルを受け取れません",
     "files.serverNo": "このサーバーはファイルを受け取りません。",
     "files.clipboardOff": "ファイルはクリップボード経由で送りますが、このセッションの設定ではオフになっています。",
@@ -1940,6 +1948,9 @@
     "status.exited": "terminé : {code}",
     "status.noClient": "le client n’a pas pu se charger",
     "form.failed": "Démarrage impossible",
+    "load.missing": "Une partie de cette page ne s’est pas chargée. Rechargez la page. Si cela se reproduit, vérifiez votre connexion Internet.",
+    "load.slow": "Chargement en cours. Avec une connexion lente, cela peut prendre un moment.",
+    "load.again": "Recharger la page",
     "status.noStart": "le client n’a pas pu démarrer : {what}",
     "status.fixHost": "Corrigez d’abord les paramètres de l’hôte.",
     "status.hostChanged": "L’hôte sélectionné a changé. Reconnectez-vous pour utiliser la sélection actuelle.",
@@ -2228,6 +2239,7 @@
     "files.saving": "Enregistrement : {percent} %",
     "files.saved": "Enregistré",
     "files.notSaved": "Non enregistré. Copiez de nouveau dans la session.",
+    "clip.notHere": "Votre dernière copie dans la session n'est pas sur cet ordinateur. Si vous en avez besoin, refaites la copie dans la session.",
     "files.notReady": "La session n'est pas prête pour les fichiers",
     "files.serverNo": "Ce serveur n'accepte pas de fichiers.",
     "files.clipboardOff": "Les fichiers passent par le presse-papiers, qui est désactivé dans les réglages de cette session.",
@@ -2803,6 +2815,12 @@
     KEY, ZH, JA, FR, TABLES, LANGS, pick, translate, t, kit, set,
     get lang() { return lang; },
     get choice() { return choice; },
+    // one part of the page before the rest: while a script still loads, DOMContentLoaded (below) hasn't come.
+    // Not the whole page then: scripts that run later read the HTML's own words
+    early(el, c) {
+      if (c !== undefined) { choice = valid(c); try { localStorage.setItem(KEY, choice); } catch (e) {} lang = pick(choice, browserLanguages()); }
+      apply(el);
+    },
     // fn(lang) once the page is in a new language (its HTML already is)
     onChange(fn) { listeners.push(fn); },
   };
