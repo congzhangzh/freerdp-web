@@ -303,11 +303,16 @@
     while (own && !Object.getOwnPropertyDescriptor(own, "readyState")?.get) own = Object.getPrototypeOf(own);
     if (!own) return Native;   // no browser's WebSocket
     return class extends Native {
-      #last; #opened = false; #mine = false; #told = false; #waits = false; #end = null;
+      #last; #opened = false; #mine = false; #told = false; #waits = false; #end = null; #error = false;
       constructor(...a) {
         super(...a);
         this.addEventListener("open", () => { this.#opened = true; });
         this.addEventListener("message", () => { this.#last = Date.now(); }, { capture: true });
+        // a connection that breaks: the browser's order, "error", then "close", is kept, after the reading
+        this.addEventListener("error", (e) => {
+          if (this.#told || this.#mine || !this.#opened) return;
+          this.#wait(); if (!this.#told) { e.stopImmediatePropagation(); this.#error = true; }
+        }, { capture: true });
         this.addEventListener("close", (e) => {   // the first listener: nobody hears it too early
           this.#wait();
           if (this.#told || this.#mine || !this.#opened) return;
@@ -319,6 +324,7 @@
         this.#waits = true;
         afterReading(() => this.#last, () => unread(this), () => this.#mine, () => {
           this.#told = true; const e = this.#end; this.#end = null;
+          if (this.#error) this.dispatchEvent(new Event("error"));
           if (e) this.dispatchEvent(new CloseEvent("close", { code: e.code, reason: e.reason, wasClean: e.wasClean }));
         });
       }
@@ -459,8 +465,8 @@
         ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.freerdpTransport = ws.freerdpTransport || "";
           this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
         ws.onmessage = (e) => { this._lastBytes = Date.now(); this.dispatchEvent(new MessageEvent("message", { data: e.data })); };
-        ws.onerror = () => this.dispatchEvent(new Event("error"));
-        ws.onclose = (e) => afterReading(() => this._lastBytes, () => hooks?.unread?.(this), () => this.readyState >= this.CLOSING, () => this._closed(e.code, e.reason, e.wasClean));
+        let broke = false; ws.onerror = () => { if (this.readyState === this.CONNECTING) this.dispatchEvent(new Event("error")); else broke = true; };
+        ws.onclose = (e) => afterReading(() => this._lastBytes, () => hooks?.unread?.(this), () => this.readyState >= this.CLOSING, () => { if (broke) this.dispatchEvent(new Event("error")); this._closed(e.code, e.reason, e.wasClean); });
       }
 
       _fail(why, silent = false) {   // silent: no answer at all over UDP, not a refusal

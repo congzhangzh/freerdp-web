@@ -39,6 +39,15 @@ test("one close only, with the browser's own code, for every listener", { timeou
   const c = client(), heard = []; c.s.addEventListener("close", (e) => heard.push([e.code, e.reason, e.wasClean]), { capture: true });
   c.s.opens(); c.s.gets(5); c.s.ends(1006); c.queue.length = 0; await tick(300); assert.deepEqual(c.closed, [1006]); assert.deepEqual(heard, [[1006, "Target closed", true]]);
 });
+test("a gateway that dies (1006): its error, too, waits until FreeRDP has read, and comes before the close", { timeout: 5000 }, async () => {
+  const c = client(), heard = []; c.s.onerror = () => heard.push("error"); c.s.addEventListener("close", () => heard.push("close"));
+  c.s.opens(); c.s.gets(37); c.s.closing(); c.s.dispatchEvent(new Event("error")); c.s.ends(1006); assert.deepEqual(heard, []); assert.equal(c.write(), 0);
+  await tick(300); assert.deepEqual(heard, []); c.queue.length = 0; await tick(300); assert.deepEqual(heard, ["error", "close"]); assert.deepEqual(c.closed, [1006]);
+});
+test("an error before it ever opened, or after FreeRDP's own close: at once", () => {
+  const c = client(), heard = []; c.s.onerror = () => heard.push("error"); c.s.dispatchEvent(new Event("error")); assert.deepEqual(heard, ["error"]);
+  const d = client(); d.s.onerror = () => heard.push("late"); d.s.opens(); d.s.gets(1); d.s.close(); d.s.dispatchEvent(new Event("error")); assert.deepEqual(heard, ["error", "late"]);
+});
 test("nothing unread, nothing lately: the end is told at once", { timeout: 5000 }, async () => {
   const c = client(); c.s.opens(); c.s.gets(5); c.queue.length = 0; await tick(140); c.s.ends(); assert.deepEqual(c.closed, [1000]); assert.equal(c.s.readyState, 3);
 });
@@ -55,6 +64,16 @@ test("FreeRDP or the page closes it: at once, unread bytes or not", { timeout: 5
 });
 test("a client that stands: 5 s at the most", { timeout: 9000 }, async () => {
   const c = client(); c.s.opens(); c.s.gets(5); c.s.ends(); await tick(4500); assert.deepEqual(c.closed, []); await tick(800); assert.deepEqual(c.closed, [1000]);
+});
+test("Automatic, QUIC refused, the gateway inside the same socket: the same order, with its error and its close", { timeout: 9000 }, async () => {
+  globalThis.WebTransport = class { constructor() { this.ready = Promise.reject(new Error("Opening handshake failed.")); this.closed = this.ready; this.closed.catch(() => {}); } close() {} };
+  const made = [], heard = [], queue = []; class Gateway extends Browser { constructor(...a) { super(...a); made.push(this); } }
+  const Cls = W.socketClass(Gateway, { url: "https://192.0.2.1:3388/rdp", hashes: W.parseHashes(Array(32).fill("ab").join(":")), fallback: true, gatewayUrl: "ws://192.0.2.1:3390/" }, { unread: (x) => { assert.equal(x, s); return queue.length; } });
+  const s = new Cls("ws://192.0.2.1:3388/", ["binary"]); s.onmessage = (e) => queue.push(e.data.byteLength); s.onerror = () => heard.push("error"); s.onclose = (e) => heard.push(e.code);
+  const write = () => { if (s.readyState === 2 || s.readyState === 3) return 53; s.send(new Uint8Array(4)); return 0; };
+  for (let i = 0; i < 200 && !made.length; i++) await tick(5); const ws = made[0]; ws.opens(); assert.equal(s.readyState, 1); assert.equal(write(), 0);
+  ws.gets(37); ws.closing(); ws.dispatchEvent(new Event("error")); ws.ends(1006); assert.equal(write(), 0); await tick(700); assert.deepEqual(heard, []); assert.deepEqual(queue, [37]);
+  queue.length = 0; await tick(300); assert.deepEqual(heard, ["error", 1006]); assert.equal(write(), 53); delete globalThis.WebTransport;
 });
 test("the browser's WebSocket inside another class; a class without a state of its own stays as it is", () => {
   class Wrapped extends Browser {} assert.notEqual(W.readFirst(Wrapped, () => 0), Wrapped);
