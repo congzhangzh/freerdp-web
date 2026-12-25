@@ -36,6 +36,12 @@
   const loading = () => !shown && !window.freerdpPageReady && !window.freerdpNoStart;
   setTimeout(() => {
     if (!loading() || !line("loadSlow", true)) return;
+    // the page's words are put in the visitor's language once every script has run; this line comes before that
+    if (document.readyState === "loading") {
+      const p = document.getElementById("loadSlow"), select = document.getElementById("lang");
+      window.FreeRDPi18n?.early(p);
+      select?.addEventListener("change", () => { if (document.readyState === "loading") window.FreeRDPi18n?.early(p, select.value); });
+    }
     const timer = setInterval(() => { if (!loading()) { clearInterval(timer); line("loadSlow", false); } }, 500);
   }, SLOW_MS);
 })();

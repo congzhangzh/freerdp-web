@@ -4,7 +4,7 @@
 // Loading…, and its button, the file there again, brings a ready page. With all files, and without the JSPI
 // build (the loader takes the other one), it says nothing. The same from a server's ready link: the form and the
 // warning are there again. A file that hangs: "Still loading" after 30 s, gone once the page is ready. Both lines
-// change with the language.
+// are in the visitor's language and change with it, the second one while the page still loads.
 //   PART=2/3 node test-missing.mjs …: only the second third of the cases, so that three can run side by side
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -76,8 +76,9 @@ const LANGS = { zh: [/没有加载成功/, /仍在加载/, /重新加载页面/]
 const speaks = async (which, i) => { const bad = []; for (const [l, w] of Object.entries(LANGS)) { await ev(`(() => { const s = document.getElementById("lang"); s.value = "${l}"; s.dispatchEvent(new Event("change")); })()`); await sleep(200); const t = (await look())[which]; if (!w[i].test(t) || !w[2].test(t)) bad.push(l + ": " + t); } return bad; };
 if (mine()) {
 refused = "/engine.js"; await open(); await until((x) => x.note, 10000); let bad = await speaks("words", 0); check("the first line changes with the language", !bad.length, bad.join(" | "));
-refused = null; held = "/engine.js"; const t0 = Date.now(); await open(); [ok, g] = await until((x) => x.slow, 40000); const after = Date.now() - t0;
+refused = null; held = "/engine.js"; await ev('localStorage.setItem("freerdp-web-lang", "zh")'); const t0 = Date.now(); await open(); [ok, g] = await until((x) => x.slow, 40000); const after = Date.now() - t0;
 check("a file that hangs: Still loading after 30 s, no word of a failure", ok && !g.note && after > 29000 && /^Loading/.test(g.go), `${after} ms ${JSON.stringify(g)}`);
+check("…in the visitor's own language, though the page's other words wait for the file", LANGS.zh[1].test(g.slow) && LANGS.zh[2].test(g.slow), g.slow);
 { const p = await send("Page.captureScreenshot", { format: "png" }); if (p.data) writeFileSync(join(out, "slow.png"), Buffer.from(p.data, "base64")); }
 bad = await speaks("slow", 1); check("the second line changes with the language", !bad.length, bad.join(" | "));
 await let_go?.(); [ok, g] = await until((x) => ready(x) && !x.slow, 60000); check("the file comes after all: ready, and the line is gone", ok && !g.note, JSON.stringify(g));

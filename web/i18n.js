@@ -2815,6 +2815,12 @@
     KEY, ZH, JA, FR, TABLES, LANGS, pick, translate, t, kit, set,
     get lang() { return lang; },
     get choice() { return choice; },
+    // one part of the page before the rest: while a script still loads, DOMContentLoaded (below) hasn't come.
+    // Not the whole page then: scripts that run later read the HTML's own words
+    early(el, c) {
+      if (c !== undefined) { choice = valid(c); try { localStorage.setItem(KEY, choice); } catch (e) {} lang = pick(choice, browserLanguages()); }
+      apply(el);
+    },
     // fn(lang) once the page is in a new language (its HTML already is)
     onChange(fn) { listeners.push(fn); },
   };
