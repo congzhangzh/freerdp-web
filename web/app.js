@@ -96,6 +96,7 @@ const info = { started: 0, decoder: "–", transport: "–", server: "–", netB
 // (wasm abort, connection lost, tab crash or reload) leaves "running" or "crashed", and the next
 // start offers the log. Either way the Log's Last session tab holds it. Only the page log is kept: it never contains the password (/p:***), the
 // user (/u:***) or clipboard content.
+const ASK_KEY = "freerdp-web-ask";   // sessionStorage: this tab's next page asks for the password (letGo, below)
 const CRASH_KEY = "freerdp-web-lastlog", CRASH_LINES = 300;
 const crash = { lines: [], running: false, userEnded: false, timer: 0, endWatch: 0 };
 // the log lines of a session that ended cleanly (clientStuck(), below)
@@ -115,6 +116,16 @@ const SESSION_OVER = { 1: { i18n: "over.server", text: "disconnected by the serv
   8: { i18n: "over.fips", text: "the server refused the connection (FIPS)" }, 9: { i18n: "over.denied", text: "no permission to log on" },
   10: { i18n: "over.password", text: "the server wants the password again" }, 11: { i18n: "over.disconnected", text: "disconnected" },
   145: { i18n: "over.cancelled", text: "cancelled" } };
+// The client has one exit code, 11, for two of the server's reasons (sdl_utils.cpp), so the page reads the reason in its log
+const REASON = /\bERRINFO_[A-Z_]+|treat this as a user logoff/, LOGGED_OFF = /LOGOFF|user logoff/;
+function sessionOver(code) {
+  const reason = connLog.findLast((l) => REASON.test(l));
+  if ((code === undefined || code === 11) && reason && LOGGED_OFF.test(reason)) return SESSION_OVER[2];
+  return SESSION_OVER[code === undefined && /ERRINFO_RPC_INITIATED_DISCONNECT_BY_USER/.test(reason ?? "") ? 11 : code];
+}
+// The ends after which nobody may come back in without the password: the page lets go of it (letGo, below). 11 also when
+// the log doesn't say which of the two it was
+const ASKS_AGAIN = new Set([SESSION_OVER[2], SESSION_OVER[10], SESSION_OVER[11]]);
 for (let c = 16; c <= 26; c++) SESSION_OVER[c] = { i18n: "over.licensing", text: "a licensing error on the server" };
 const connLog = [];
 function crashStore(state, reason) {
@@ -731,6 +742,9 @@ $("direct").addEventListener("change", () => {
 });
 
 let autoconnect = loadSettings();
+// the page was loaded anew after an end that wants the password again (letGo): the form as it was, the cursor in the empty
+// field, and no connecting by itself
+try { if (sessionStorage.getItem(ASK_KEY)) { autoconnect = false; setTimeout(() => $("pass").focus(), 0); } sessionStorage.removeItem(ASK_KEY); } catch (e) { /* no storage */ }
 updateRoute();
 $("canvas").addEventListener("contextmenu", (e) => e.preventDefault());
 $("canvas").addEventListener("mousedown", () => $("canvas").focus());
@@ -793,7 +807,7 @@ function moduleConfig() {
     if (crash.abandoned === m) { log("[page] the client the page had ended exited now: " + code); return; }
     status("exited: " + code, "status.exited", { code }); log("[page] exit code " + code); window.__freerdpExit = code;
     conn.refused = refusedBeforePicture();   // read here: the next client brings its own counters
-    const over = SESSION_OVER[code];   // the session itself ended: no reconnecting on its own
+    const over = sessionOver(code);   // the session itself ended: no reconnecting on its own
     if (code !== 0 && !over && !conn.refused) $("logPanel").open = true;   // show the reason
     // exit code 0 also follows a lost connection: look at the log, not only at the code
     const lost = !over && connLog.some((l) => /ERRCONNECT_|Network disconnect|\[tcp-shim\].*(Error|abort)/i.test(l));
@@ -843,7 +857,7 @@ function clientStuck() {
   log("[page] the session ended, the client did not exit: the page ends it");
   crash.abandoned = Module;   // should it exit after all, its onExit changes nothing
   crashEnd(false, "");
-  sessionEnded(false);
+  sessionEnded(false, sessionOver());
 }
 window.addEventListener("error", (e) => { if (crash.running) log("[page] error: " + (e.message || e.error)); });
 window.addEventListener("unhandledrejection", (e) => { if (crash.running) log("[page] unhandled rejection: " + (e.reason?.message || e.reason)); });
@@ -3027,6 +3041,25 @@ function showEnd(text, canReconnect, local = null) {
   $("endReconnect").textContent = modularClient() && again.has(HostsUI.selected) ? t("tb.reconnect", "Reconnect") : t("end.reload", "Reload and connect");
   $("endBar").hidden = false;
 }
+// Everything in this page that holds the session's password: what Reconnect uses, the field, the offer to save it, the ended
+// client's own memory (FreeRDP's settings). The button then loads the page anew, with the cursor in the password's field
+function letGo(client) {
+  const password = again.take(HostsUI.selected);   // for the client's memory only
+  again.forget(); clearTimeout(retry.timer); retry.count = 0; sessionPassword = "";
+  $("pass").value = ""; HostsUI.declineSave(false); closeSaveBar();
+  try { sessionStorage.setItem(ASK_KEY, "1"); } catch (e) { /* no storage: the form comes without the cursor */ }
+  password.then((p) => wipe(client, p)).catch((e) => log("[page] the ended client's memory not cleared: " + e.message));
+}
+// text in a client's memory, as UTF-8 and as UTF-16, overwritten
+function wipe(client, text) {
+  const memory = client?.wasmMemory?.buffer ?? client?.HEAPU8?.buffer; if (!memory || !text) return;
+  const heap = new Uint8Array(memory), wide = new Uint8Array(text.length * 2), view = new DataView(wide.buffer);
+  for (let i = 0; i < text.length; i++) view.setUint16(i * 2, text.charCodeAt(i), true);
+  for (const bytes of [new TextEncoder().encode(text), wide])
+    for (let i = heap.indexOf(bytes[0]); i >= 0; i = heap.indexOf(bytes[0], i + 1))
+      if (bytes.every((b, k) => heap[i + k] === b)) heap.fill(0, i, i + bytes.length);
+  wide.fill(0);
+}
 function sessionEnded(unexpected, why = "") {
   const named = document.title; document.title = ownTitle;
   dropOver(); lnaBar("");
@@ -3034,6 +3067,7 @@ function sessionEnded(unexpected, why = "") {
   clearInterval(certTimer); certKeep = null;
   if (modularClient()) connectStarted = false;   // an older client runs once
   if (crash.userEnded) { endCapture(); return; }
+  if (ASKS_AGAIN.has(why)) letGo(Module);
   if (modularClient()) newClient();   // ready for Reconnect, while the bar says what happened
   // the browser itself says that this page may not reach this computer (the SSH tunnel's end, or a server here): the
   // same next time, no retry. Only on its own word: a tunnel that isn't running looks much the same otherwise
