@@ -15,6 +15,29 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261225.6
+
+- The page says what the server does today: port 3388, and straight from the browser to a Linux computer (WebTransport);
+  Windows computers, Macs and xrdp through a gateway. The form's hints, "Safety and tunnels" and "Get a server", in en,
+  zh, ja and fr.
+- The browser's question about the local network is announced beside "Connecting…", and the connection waits for the
+  answer. After Block, the page says what is blocked and where to allow it.
+- A server that doesn't answer over QUIC is named: address, UDP port, and the command that checks it. In Automatic, with
+  a gateway set, the page connects through that, as before.
+- Nothing listening at the SSH tunnel's end is said at once, with Reconnect.
+- The addresses private mesh networks use (100.64.0.0/10) count as local, as Chrome counts them.
+- The demos stand in the kit's groups, with "Web page" and "Desktop app" beside them; one without a recording is grey,
+  and its address says so. Without groups in `demo.json` the list is flat, as before.
+- "Copy link" in the demo window follows the language.
+- The tab says "FreeRDP Web" while connecting, the server's name while the session lives (also while the page reconnects
+  by itself), and "FreeRDP Web" again once it is over. The half for connecting is in the client since 20261225.5.
+- Letters no longer wait while the page compares a large picture on this computer's clipboard with its own copy: the
+  slowest one 38 ms late, before 109 ms (headless Chrome on Linux, a played session, a full-HD picture).
+- `docs/facts.json` holds ports, commands and names; a test fails when the README or a page says something else.
+- Tests: Chrome; and one run each against FreeRDP's own server on Linux: a login by its link, one through SSH and a
+  gateway, a silent server, an empty tunnel, and the browser's question, answered with Allow and with Block (Chromium).
+  Firefox, Safari and Edge not tried.
+
 ## 20261225.3
 
 - The newest copy wins: the page no longer writes the session's older copy over a newer one, here or there, also when
