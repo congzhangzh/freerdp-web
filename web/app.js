@@ -76,7 +76,19 @@ for (const pre of [logEl, $("logLast")]) pre.addEventListener("keydown", (e) => 
   }
 });
 $("logLastTab").onclick = () => showLastLog(!logView.last);
-$("logPanel").addEventListener("toggle", () => { if ($("logPanel").open && logView.following && !logView.last) logEl.scrollTop = logEl.scrollHeight; });
+// The Log opens by itself for what went wrong, but not over a desktop that is coming back (the product owner, 2026-12-23): while
+// FreeRDP or the page connects again the reason is only owed, shown when the page gives up, forgotten once the desktop is there.
+// What the page opened it closes again for a new try; a Log that the person opened stays open
+const ownLog = { shown: false, owed: false, opened: false, byHand: false };
+function openLog() { ownLog.owed = false; if (!$("logPanel").open) { ownLog.opened = true; $("logPanel").open = true; } }
+function oweLog() { ownLog.owed = true; if (!ownLog.shown && !retry.count) openLog(); }
+function closeOwnLog() { if (ownLog.opened) { ownLog.opened = false; $("logPanel").open = false; } }
+function logToggled() {
+  const open = $("logPanel").open;
+  if (open && logView.following && !logView.last) logEl.scrollTop = logEl.scrollHeight;
+  ownLog.byHand = open && !ownLog.opened; if (!open) ownLog.opened = false;
+}
+$("logPanel").addEventListener("toggle", logToggled);
 $("logFollow").onchange = () => {
   if ($("logFollow").checked) { followLog(); if (document.body.classList.contains("session")) backToCanvas(); }
   else { stopLog(true); logEl.focus(); }
@@ -173,7 +185,7 @@ const log = (s) => {
   const m = /AV1 decoder: ([^,\n]+)/.exec(s);
   if (m) info.decoder = m[1].trim();
   if (/WebCodecs AV1 decode failed|using dav1d/.test(s)) info.decoder = "dav1d (fallback)";
-  if (/The connection failed|ERRCONNECT_|tcp-shim\]/.test(s)) { $("logPanel").open = true; saveOffer.failed = true; }
+  if (/The connection failed|ERRCONNECT_|tcp-shim\]/.test(s)) { oweLog(); saveOffer.failed = true; }
   if (rdpUdp.offered) udpWatch(s);
   // FreeRDP refused the named mode (/transport, release .8): its own words, at the end bar too
   if (rdpUdp.forced && !rdpUdp.refusal) {
@@ -189,7 +201,7 @@ const log = (s) => {
   if (!saveOffer.due && /\[gdi_init_ex\]: Remote framebuffer format/.test(s)) { saveOffer.due = true; setTimeout(offerSave, 2000); }
   // this connection's own log, for how it ended (crash.lines spans reconnections)
   connLog.push(s); if (connLog.length > CRASH_LINES) connLog.shift();
-  if (/\[gdi_init_ex\]: Remote framebuffer format|client_auto_reconnect.*(succeeded|success)/i.test(s)) reconnected();
+  if (/\[gdi_init_ex\]: Remote framebuffer format|client_auto_reconnect.*(succeeded|success)/i.test(s)) { ownLog.shown = true; reconnected(); }
   // FreeRDP's own reconnect is silent: say so, or the last picture looks like a session that hung (whatever its function is called)
   if (/\[com\.freerdp\.client\.common\] - \[\w+\]: Network disconnect/.test(s)) droppedNow();
 };
@@ -808,11 +820,11 @@ function moduleConfig() {
     status("exited: " + code, "status.exited", { code }); log("[page] exit code " + code); window.__freerdpExit = code;
     conn.refused = refusedBeforePicture();   // read here: the next client brings its own counters
     const over = sessionOver(code);   // the session itself ended: no reconnecting on its own
-    if (code !== 0 && !over && !conn.refused) $("logPanel").open = true;   // show the reason
+    if (code !== 0 && !over && !conn.refused) ownLog.owed = true;   // show the reason, unless the page connects again
     // exit code 0 also follows a lost connection: look at the log, not only at the code
     const lost = !over && connLog.some((l) => /ERRCONNECT_|Network disconnect|\[tcp-shim\].*(Error|abort)/i.test(l));
     crashEnd(!crash.userEnded && !over && !conn.refused && (code !== 0 || lost), over ? "" : code !== 0 ? "exit code " + code : lost ? "connection lost" : "");
-    setTimeout(() => sessionEnded(!over && (lost || code !== 0), over), 0);   // after this client's exit is done
+    setTimeout(() => { sessionEnded(!over && (lost || code !== 0), over); if (ownLog.owed && !retry.waits) openLog(); }, 0);   // after this client's exit is done
   },
   onAbort(what) {
     if (crash.abandoned === m) { log("[page] the client the page had ended aborted now: " + what); return; }
@@ -859,7 +871,7 @@ function clientStuck() {
   log("[page] the session ended, the client did not exit: the page ends it");
   crash.abandoned = Module;   // should it exit after all, its onExit changes nothing
   crashEnd(false, "");
-  sessionEnded(false, sessionOver());
+  sessionEnded(false, sessionOver()); if (ownLog.owed) openLog();
 }
 window.addEventListener("error", (e) => { if (crash.running) log("[page] error: " + (e.message || e.error)); });
 window.addEventListener("unhandledrejection", (e) => { if (crash.running) log("[page] unhandled rejection: " + (e.reason?.message || e.reason)); });
@@ -2779,7 +2791,8 @@ async function connect(againPassword = null, retrying = false) {
     $("pass").value = "";
     placeToolbar();
     // the page's own retry leaves someone reading the Log alone: a drop is when it matters most
-    if (!retrying || logView.following) { $("logPanel").open = false; $("canvas").focus(); }
+    if (!retrying || logView.following) { if (!retrying || !ownLog.byHand) $("logPanel").open = false; $("canvas").focus(); }
+    Object.assign(ownLog, { shown: false, owed: false });
     crash.running = true; crash.userEnded = false; crashStore("running"); connLog.length = 0; conn.began = Date.now(); conn.paints = codecReading(); conn.refused = false; conn.mixed = null; conn.opened = false;
     crash.timer = setInterval(() => crashStore("running"), 5000);
     // callMain is one-shot. FreeRDP copies argv into its runtime settings; JS drops its copies.
@@ -2984,7 +2997,7 @@ function deadTick() {
 setInterval(deadTick, 1000);
 // FreeRDP itself retries a dropped network (+auto-reconnect, vault.js) within the same client;
 // when that client gives up and ends, the page starts a new one: after 2, 4, 8… s, up to 8 times
-const retry = { count: 0, timer: 0, max: 8 };
+const retry = { count: 0, timer: 0, max: 8, waits: false };
 // A server that checks the password after the connection sequence (FreeRDP's shadow server, over
 // TLS) cannot say why: FreeRDP's clients don't announce Set Error Info, so a wrong password only
 // shows as this disconnect, and exit code 131 would read as a drop. What tells it from a drop is
@@ -3074,6 +3087,7 @@ async function wipe(client, text) {
   }
 }
 function sessionEnded(unexpected, why = "") {
+  retry.waits = false;
   const named = document.title; document.title = ownTitle;
   dropOver(); lnaBar("");
   try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
@@ -3185,6 +3199,7 @@ function sessionEnded(unexpected, why = "") {
   if (unexpected && canAgain && retry.count < retry.max) {
     const wait = Math.min(30, 2 ** ++retry.count);
     showEnd(t("end.retry", `Connection lost. Reconnecting in ${wait} s (try ${retry.count} of ${retry.max})…`, { wait, n: retry.count, max: retry.max }), true);
+    retry.waits = true; closeOwnLog();
     retry.timer = setTimeout(() => reconnect(true), wait * 1000); document.title = named;
     return;
   }
@@ -3246,7 +3261,7 @@ $("endClose").onclick = () => { clearTimeout(retry.timer); again.forget(); locat
 // a session that came back (FreeRDP's own reconnect, or a new client) resets the count
 const drop = { timer: 0 };
 const dropOver = () => { clearInterval(drop.timer); drop.timer = 0; };
-const reconnected = () => { dropOver(); retry.count = 0; $("endBar").hidden = true; };
+const reconnected = () => { ownLog.owed = false; dropOver(); retry.count = 0; $("endBar").hidden = true; };
 // the picture coming back is what ends a drop (FreeRDP says nothing when its reconnect works);
 // a client without the counters keeps the bar until its next log line says so
 function droppedNow() {
