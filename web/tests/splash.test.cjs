@@ -2,7 +2,10 @@
 // a stand-in page: at a first visit, but not once Connect was pressed, also when the list of demos comes later.
 "use strict";
 const test = require("node:test"), assert = require("node:assert/strict"), fs = require("node:fs"), path = require("node:path"), vm = require("node:vm");
-const code = fs.readFileSync(path.join(__dirname, "..", "splash.js"), "utf8");
+const web = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+// splash.js, and whatever other script of the demos index.html loads before it
+const code = [...web("index.html").matchAll(/<script src="(demo[\w-]*\.js|splash\.js)"/g)].map(([, f]) => web(f)).join("\n");
+assert.ok(code.includes("splash"));
 const list = { videos: [{ id: "one", title: "One", caption: "", src: "demo/one.mp4", poster: "demo/one.webp" }] };
 
 function page({ search = "", hash = "", seen = false } = {}) {
