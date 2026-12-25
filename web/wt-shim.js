@@ -284,6 +284,53 @@
     return null;
   }
 
+  // end() once FreeRDP has taken what came before the end (GIVEN_MS, above); not at all when gone() says it closed itself
+  function afterReading(last, unread, gone, end) {
+    const began = Date.now(); let taken = -Infinity;
+    const look = () => {
+      if (gone()) return;
+      const now = Date.now(), n = unread() ?? -1;
+      taken = Math.max(taken, n > 0 ? now : last() ?? -Infinity);
+      if (now - began < READ_MAX_MS && now - taken < (n < 0 ? READ_MS : GIVEN_MS)) setTimeout(look, 20); else end();
+    };
+    look();
+  }
+
+  // The browser's own WebSocket (the gateway) with the same order: SOCKFS sees it closed, or closing, only after
+  // FreeRDP has read what came before. unread(socket): how much it hasn't
+  function readFirst(Native, unread) {
+    if (!Object.getOwnPropertyDescriptor(Native?.prototype ?? {}, "readyState")?.get) return Native;   // no browser's WebSocket
+    return class extends Native {
+      #last; #opened = false; #mine = false; #told = false; #waits = false; #end = null;
+      constructor(...a) {
+        super(...a);
+        this.addEventListener("open", () => { this.#opened = true; });
+        this.addEventListener("message", () => { this.#last = Date.now(); }, { capture: true });
+        this.addEventListener("close", (e) => {   // the first listener: nobody hears it too early
+          this.#wait();
+          if (this.#told || this.#mine || !this.#opened) return;
+          e.stopImmediatePropagation(); this.#end = e;
+        }, { capture: true });
+      }
+      #wait() {
+        if (this.#waits || this.#mine || !this.#opened) return;
+        this.#waits = true;
+        afterReading(() => this.#last, () => unread(this), () => this.#mine, () => {
+          this.#told = true; const e = this.#end; this.#end = null;
+          if (e) this.dispatchEvent(new CloseEvent("close", { code: e.code, reason: e.reason, wasClean: e.wasClean }));
+        });
+      }
+      get readyState() {
+        const now = super.readyState;
+        if (now < 2 || this.#mine || !this.#opened) return now;
+        this.#wait();
+        return this.#told ? now : 1;
+      }
+      send(d) { if (super.readyState < 2) super.send(d); }   // after the server's end: swallowed, as TCP does
+      close(...a) { this.#mine = true; super.close(...a); }
+    };
+  }
+
   // The socket class FreeRDP's SOCKFS constructs. Native: the browser's WebSocket (the gateway, for
   // the fallback). hooks.transport(text) tells the page what is in use, hooks.fallback(reason) and
   // hooks.failed(reason) what happened.
@@ -409,9 +456,9 @@
         // installed app; nothing for the gateway's real WebSocket, which FreeRDP names "WebSocket" itself)
         ws.onopen = () => { if (this.readyState !== this.CONNECTING) return; this.freerdpTransport = ws.freerdpTransport || "";
           this.readyState = this.OPEN; this.dispatchEvent(new Event("open")); };
-        ws.onmessage = (e) => this.dispatchEvent(new MessageEvent("message", { data: e.data }));
+        ws.onmessage = (e) => { this._lastBytes = Date.now(); this.dispatchEvent(new MessageEvent("message", { data: e.data })); };
         ws.onerror = () => this.dispatchEvent(new Event("error"));
-        ws.onclose = (e) => this._closed(e.code, e.reason, e.wasClean);
+        ws.onclose = (e) => afterReading(() => this._lastBytes, () => hooks?.unread?.(this), () => this.readyState >= this.CLOSING, () => this._closed(e.code, e.reason, e.wasClean));
       }
 
       _fail(why, silent = false) {   // silent: no answer at all over UDP, not a refusal
@@ -423,16 +470,10 @@
       _ended(code, why) {
         if (this.readyState === this.CLOSED || this._over) return;
         this._over = true;
-        const began = Date.now();
-        const look = () => {
-          if (this.readyState === this.CLOSED) return;   // FreeRDP or the page has closed it
-          const now = Date.now(), unread = hooks?.unread?.(this) ?? -1;
-          if (unread > 0) this._lastBytes = now;
-          if (now - began < READ_MAX_MS && now - (this._lastBytes ?? -Infinity) < (unread < 0 ? READ_MS : GIVEN_MS)) { setTimeout(look, 20); return; }
+        afterReading(() => this._lastBytes, () => hooks?.unread?.(this), () => this.readyState === this.CLOSED, () => {
           try { this._wt?.close(); } catch (e) { /* already */ }
           this._closed(code, why, code === 1000);
-        };
-        look();
+        });
       }
 
       _closed(code, why, clean) {
@@ -460,7 +501,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, transportRefusal, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, accessTo, mayAsk, askOption, reason, parseTold, learn, socketClass };
+  const api = { readFirst, TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, transportRefusal, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, accessTo, mayAsk, askOption, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);

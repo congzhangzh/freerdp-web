@@ -2737,9 +2737,9 @@ async function connect(againPassword = null, retrying = false) {
       // built again for each connection, from the browser's own WebSocket: a class from the
       // connection before (WebTransport, or Direct TCP in the installed app) never stays under it
       if (wt?.skip) wtHooks.fallback(wt.skip);
-      const Base = wt && !wt.skip ? FreeRDPWebTransport.socketClass(NativeWebSocket, wt, wtHooks) : NativeWebSocket;
+      const Base = wt && !wt.skip ? FreeRDPWebTransport.socketClass(NativeWebSocket, wt, wtHooks) : FreeRDPWebTransport.readFirst(NativeWebSocket, unreadOf);
       if (wt && !wt.skip) log(wt.fail ? `[page] QUIC only (WebTransport), but ${wt.fail}` : `[page] WebTransport to ${wt.url}${wt.fallback ? `, the gateway if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: QUIC only)"}`);
-      const gatewayUrl = Base === NativeWebSocket ? conn.gatewayUrl : null;
+      const gatewayUrl = wt && !wt.skip ? null : conn.gatewayUrl;
       window.WebSocket = class extends Base {
         static counted = true;
         constructor(url, protocols) {
