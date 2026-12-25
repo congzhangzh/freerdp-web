@@ -15,6 +15,17 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261226.1
+
+- The bar says "Reconnecting…" again while FreeRDP itself connects again. The page waited for a log line by the name of
+  the function that wrote it, and that name had changed.
+- The Log no longer opens by itself while a lost desktop comes back, and doesn't stay over it afterwards. One that the
+  person opened stays open. When the page gives up, or a first connection fails, it opens as before.
+- A server that ends each connection right after the login, without a reason: through a gateway, one login at a first
+  connection, at most 3 for a desktop that was there. The page adds no tries of its own (FreeRDP's exit code 164).
+- The page's own tries start over only once a session has lived for 10 seconds.
+- Known: a line that breaks within 10 seconds of the login looks like a server that hung up. Click Reconnect.
+
 ## 20261225.8
 
 - After a logout the page says "logged off", forgets the password and shows "Log in again" (en, zh, ja, fr). The same
