@@ -190,8 +190,8 @@ const log = (s) => {
   // this connection's own log, for how it ended (crash.lines spans reconnections)
   connLog.push(s); if (connLog.length > CRASH_LINES) connLog.shift();
   if (/\[gdi_init_ex\]: Remote framebuffer format|client_auto_reconnect.*(succeeded|success)/i.test(s)) reconnected();
-  // FreeRDP's own reconnect is silent: say so, or the last picture looks like a session that hung
-  if (/\[client_auto_reconnect_ex\]: Network disconnect/.test(s)) droppedNow();
+  // FreeRDP's own reconnect is silent: say so, or the last picture looks like a session that hung (whatever its function is called)
+  if (/\[com\.freerdp\.client\.common\] - \[\w+\]: Network disconnect/.test(s)) droppedNow();
 };
 // "Save the password?" after connecting with a typed one (hosts-ui.js keeps it until answered)
 const saveOffer = { due: false, failed: false, timer: 0 };
