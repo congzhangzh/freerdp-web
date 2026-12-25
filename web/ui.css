@@ -283,10 +283,11 @@ body.captured, body.captured * { cursor:none !important; }
   background:rgba(24,33,43,.92); color:#e3e9ef; font-size:13px; pointer-events:none; }
 /* after connecting: offer to keep the typed password in the passkey vault. It and the capture
    notice sit below the toolbar (--tbtop is 0 in full screen), never over its buttons */
-#saveBar, #endBar { position:fixed; top:calc(var(--tbtop, 8px) + 52px); left:50%; transform:translateX(-50%); z-index:12;
+#saveBar, #endBar, #lnaBar { position:fixed; top:calc(var(--tbtop, 8px) + 52px); left:50%; transform:translateX(-50%); z-index:12;
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; max-width:min(640px, calc(100vw - 32px)); padding:10px 14px;
   border-radius:8px; background:rgba(24,33,43,.95); color:#e3e9ef; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.35); }
-#saveBar[hidden], #endBar[hidden] { display:none; }
+#saveBar[hidden], #endBar[hidden], #lnaBar[hidden] { display:none; }
+#lnaBar { pointer-events:none; }
 /* files on their way, or ready to save: out of the way of the desktop's middle, a toolbar's reach away in full screen */
 #filesBar { position:fixed; right:16px; bottom:16px; z-index:12; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 32px); padding:8px 8px 8px 14px; border-radius:8px; background:#1d2630; color:#fff; font-size:13px; box-shadow:0 2px 12px rgba(0,0,0,.45); }
 #filesBar[hidden] { display:none; }
