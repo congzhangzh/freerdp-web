@@ -88,15 +88,16 @@
     <li class="via" id="hopVia">WebTransport</li>
     <li><b id="hopEndName">FreeRDP's server</b><span id="hopEnd">rdp-server:3388</span></li>
   </ol>
-  <p class="hint" id="routeWt"><span data-i18n="route.wt">No gateway: the page reaches FreeRDP's server on its own port, 3388 (TCP, UDP and QUIC together), by WebTransport.
-    For xrdp, set a WebSocket gateway in Advanced. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+  <p class="hint" id="routeWt"><span data-i18n="route.wt">FreeRDP's server on Linux needs no gateway: the page reaches it on its own port, 3388 (TCP, UDP and QUIC together), by
+    WebTransport. A Windows PC, a Mac and xrdp still need a WebSocket gateway (Advanced). How, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
   <div id="routeSsh" hidden>
   <div class="cmd">
     <code id="sshCmd"></code>
     <button id="copyCmd" type="button" class="small" data-i18n="copy">Copy</button>
   </div>
   <p class="hint"><span data-i18n="route.run">Run it in a terminal on this computer and replace </span><code>user@server</code><span data-i18n="route.ctrlc"> with your user and server; Ctrl-C ends
-    the gateway. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+    the gateway. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span>
+    <span data-i18n="route.sshFor">This line is for xrdp. For FreeRDP's server on a Windows PC or a Mac there are two others: </span><a href="safety.html#gateway" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
   </div>
 </section>
 
@@ -228,7 +229,7 @@
   </details>
 
   <details class="panel" id="advancedPanel">
-    <summary><span data-i18n="adv.title">Advanced</span> <small data-i18n="adv.sub">xrdp gateway, direct TCP, passkey vault, extra options</small></summary>
+    <summary><span data-i18n="adv.title">Advanced</span> <small data-i18n="adv.sub">gateway, direct TCP, passkey vault, extra options</small></summary>
     <fieldset>
       <legend data-i18n="adv.connection">Connection</legend>
       <label id="directLabel" class="check"><input id="direct" type="checkbox"> <span data-i18n="adv.direct">Direct TCP to the RDP server, no gateway</span></label>
@@ -241,7 +242,7 @@
           <option value="tcp" data-i18n="adv.modeTcp">TCP only (WebSocket gateway / Direct TCP)</option>
         </select>
         <small id="transportHint" hidden></small></label>
-      <label><span data-i18n="adv.gateway">WebSocket gateway, the xrdp way (websockify; FreeRDP's server needs none)</span>
+      <label><span data-i18n="adv.gateway">WebSocket gateway (websockify), for a Windows PC, a Mac or xrdp; FreeRDP's server on Linux needs none</span>
         <input id="gateway" name="gateway" placeholder="127.0.0.1:3390" spellcheck="false" autocomplete="off">
         <small id="portHint" hidden></small></label>
       <label><span data-i18n="adv.wtHashes">Certificate SHA-256 (from the server's log; several: comma separated)</span>
@@ -249,7 +250,7 @@
       <label><span data-i18n="adv.certPin">RDP server certificate SHA-256 (optional: then only this certificate is accepted)</span>
         <input id="certPin" placeholder="07:39:f4…" spellcheck="false" autocomplete="off"></label>
       <p class="hint" data-i18n="adv.certHint">Without it, this browser trusts the server's certificate the first time it connects, and refuses to log in if it changes later.</p>
-      <p class="hint" data-i18n="adv.wtHint2">WebTransport reaches FreeRDP's server on its own port (3388: TCP, UDP and QUIC) straight from this browser, no gateway. The server's ready link (rdp-kit-server link) fills the Server, these hashes and the pin. Automatic falls back to the gateway when there is one, and says why.</p>
+      <p class="hint" data-i18n="adv.wtHint2">WebTransport reaches FreeRDP's server on Linux on its own port (3388: TCP, UDP and QUIC) straight from this browser, no gateway. The server's ready link (rdp-kit-server link) fills the Server, these hashes and the pin. The Windows and Mac servers don't take it yet. Automatic falls back to the gateway when there is one, and says why.</p>
     </fieldset>
     <fieldset>
       <legend data-i18n="adv.password">Password</legend>

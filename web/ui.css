@@ -18,6 +18,7 @@
 body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color:var(--signal); text-underline-offset:2px; }
 code, kbd, pre { font-family:var(--mono); font-size:13px; }
+code.opt { white-space:nowrap; }   /* an option stays in one piece: a line may break after its hyphens */
 kbd { padding:0 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; background:var(--panel); }
 :focus-visible { outline:2px solid var(--signal); outline-offset:2px; }
 [hidden] { display:none !important; }

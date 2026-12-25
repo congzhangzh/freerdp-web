@@ -28,6 +28,9 @@ jobs:
           node-version: 24
       - name: Unit tests (vault, hosts, options, keyboard, the connection bridge)
         run: node --test web/tests/*.test.cjs test-ready-link.test.cjs
+      - name: The README's commands were last run with the server and desktop app uvx brings today (docs/facts.json; shown, not failed)
+        continue-on-error: true
+        run: node check-facts.mjs
       - name: Which kit pre-release holds the client (kit-release.sh, for site.sh)
         run: ./test-kit-release.sh
 

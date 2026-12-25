@@ -1,0 +1,20 @@
+{
+  "_": "The facts this repository's README and pages take their words from: web/tests/facts.test.cjs fails when one of them says something else, and check-facts.mjs (CI) says so when uvx would bring a newer server or desktop app than the ones these commands were last run with. Change a fact here first, then the words.",
+  "port": 3388,
+  "gatewayPort": 3390,
+  "xrdpPort": 3389,
+  "exampleAddress": "192.0.2.10",
+  "direct": ["Linux"],
+  "throughGateway": ["Windows", "Mac", "xrdp"],
+  "oldNames": ["freerdp-tk"],
+  "lastRun": { "date": "2026-12-25", "server": "20261224.3", "client": "20261225.3" },
+  "commands": {
+    "install": { "line": "uvx rdp-kit-server install", "in": ["README.md", "web/server.js"] },
+    "installDirect": { "line": "uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic", "in": ["README.md", "web/server.js", "web/safety.html"] },
+    "link": { "line": "uvx rdp-kit-server link", "in": ["README.md", "web/server.js", "web/safety.html"] },
+    "doctor": { "line": "uvx rdp-kit-server doctor", "in": ["README.md", "web/server.js"] },
+    "tunnel": { "line": "ssh -N -L 13388:127.0.0.1:3388 user@server", "in": ["README.md", "web/safety.html"] },
+    "gateway": { "line": "uvx websockify 127.0.0.1:3390 127.0.0.1:13388", "in": ["README.md", "web/safety.html"] },
+    "client": { "line": "uvx rdp-kit-client", "in": ["README.md", "web/safety.html", "web/server.js"] }
+  }
+}

@@ -174,11 +174,29 @@
 
   // rdp-kit-server, at the top of each system's panel (the beginner's way), then "Or step by step"
   // and the panel's own steps, unchanged
+  // a sentence that names an option, the option as code in one piece
+  const withOption = (text, option) => {
+    const p = el("p", {}), [before, ...after] = text.split(option);
+    p.append(before);
+    if (after.length) p.append(el("code", { class: "opt", text: option }), after.join(option));
+    return p;
+  };
+  // straight from a browser: the Linux server only (its QUIC, WebTransport); the Windows and macOS
+  // servers are built without QUIC (the kit's build/quic.sh), so a browser reaches them by a gateway
+  const kitWeb = (system) => system === "linux" ? [
+    withOption(t("srv.kitWeb", "To open it straight from a browser (FreeRDP Web), install it this way instead. 192.0.2.10 is an example: put this computer's address in your private network (a VPN or a mesh), never a public one. If a firewall runs on it, add --open-firewall to the first command."), "--open-firewall"),
+    el("p", { text: t("kit.desktopFirst", "First log in to your desktop on that computer; without a running desktop there is no link yet.") }),
+    copyable("uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic"),
+    el("p", { text: t("srv.kitLink", "Then print the ready link, and open it in your browser:") }),
+    copyable("uvx rdp-kit-server link"),
+  ] : [el("p", {}, t("srv.kitGateway", "From a browser this server still needs a gateway; there is no direct way yet. The two lines are on "),
+    el("a", { href: "safety.html#gateway", text: t("nav.safety", "Safety and tunnels") }), t("punct.period", "."))];
   const kitServer = (system, more) => [
     el("h3", { id: system + "-kit", text: t("srv.kitEasy", "The easy way: rdp-kit-server") }),
     el("p", { text: t("srv.kitWhy", "One command installs FreeRDP's server the way this system expects, on 127.0.0.1:3388. It asks for administrator rights once and says what it adds. You need uv.") }),
     copyable("uvx rdp-kit-server install"),
     ...(more ? [el("p", { text: more })] : []),
+    ...kitWeb(system),
     el("p", { class: "hint", text: t("srv.kitCheck", "Check it any time; a problem comes with its fix:") }),
     copyable("uvx rdp-kit-server doctor"),
     el("p", { class: "hint", text: t("srv.kitRemove", "Remove exactly what it added, nothing else:") }),
@@ -208,14 +226,14 @@
     if (k.linux.length) {
       const first = k.linux[0];
       out.append(el("h3", { id: "linux-shadow", text: t("srv.shadowName", "FreeRDP's shadow server") }),
-        el("p", { text: t("srv.linuxWhy", "It shares this computer's own screen: GNOME on Wayland or X11, and other X11 desktops such as Xfce and MATE. KDE on Wayland and sway are not supported yet. There are two ways to install it, both on 127.0.0.1:3388: install one or the other.") }));
+        el("p", { text: t("srv.linuxWhy", "It shares this computer's own screen: GNOME on Wayland or X11, and other X11 desktops such as Xfce and MATE. KDE Plasma (KWin 6.8 or newer) and sway (1.12 or newer), on Wayland, go through the session manager. There are two ways to install it, both on 127.0.0.1:3388: install one or the other.") }));
       // the session manager first (the main way on GNOME), then the user unit, the way without root
       if (k.sesman) {
         const m = k.sesman;
         const sesmanList = el("div", { class: "distros" });
         for (const p of m.platforms) sesmanList.append(el("section", { class: "distro", "aria-label": "Linux " + p.platform }, el("h5", { text: p.platform }), copyable(p.command)));
         out.append(el("h4", { id: "session-manager", text: t("srv.sesman", "The session manager (as root)") }),
-          el("p", { text: t("srv.sesmanWhy", "The main way on GNOME. One service for every user of this computer, there before anyone logs in, on 127.0.0.1:3388: each connection reaches the GNOME session of the user it names, and the login is that user's own account. GNOME only (Mutter 45 or newer). It runs as root, so it installs in /opt/freerdp-host, owned by root. In a terminal, as an administrator, for your processor:") }),
+          el("p", { text: t("srv.sesmanWhy", "The main way on Wayland: GNOME, KDE Plasma and sway. One service for every user of this computer, there before anyone logs in, on 127.0.0.1:3388: each connection reaches the session of the user it names, and the login is that user's own account. GNOME (Mutter 45 or newer), KDE Plasma (KWin 6.8 or newer) and sway (1.12 or newer). It runs as root, so it installs in /opt/freerdp-host, owned by root. In a terminal, as an administrator, for your processor:") }),
           sesmanList);
         if (m.headless) out.append(el("p", { text: t("srv.sesmanHeadless", "With nobody logged in: a user of the group freerdp-headless gets a GNOME session, started by their first connection. A user with neither a session nor the group is refused with no reason given: the connection just drops.") }), copyable(m.headless));
         out.append(el("p", { class: "warn", text: t("srv.sesmanWarn", "Anyone who can reach the port can start a session for a member of the group, before any password, and it stays running. Keep the group small and the port on 127.0.0.1 or a private network. A session gives no access: the login still happens in the shadow server. A WebSocket gateway in front of the port widens who can reach it to whoever reaches the gateway; an SSH tunnel doesn't.") }));
@@ -285,7 +303,7 @@
         copyable(first.kickstart));
       else if (first.then) out.append(el("p", { text: first.then }));
       if (first.remove) out.append(el("p", { class: "hint", text: t("srv.macRemove", "To remove it:") }), copyable(first.remove));
-      const files = el("p", { class: "hint" }, t("srv.macMore", "After an update, macOS asks for both permissions again (the app is signed ad hoc, so macOS knows only that build): remove freerdp-shadow-agent from both lists, then allow the new one. A Mac restarted with FileVault on shows its disk-unlock screen before macOS starts, and no RDP server can show that screen. Without root, for your own session only, the archive also has the LaunchAgent app. How to reach it through SSH, and the rest: README.txt in the archive, "));
+      const files = el("p", { class: "hint" }, t("srv.macMore", "The app is signed with our Developer ID and notarized by Apple, so later updates should keep both permissions. From an older, unsigned release macOS asks for them once more: remove the old entry from both lists, then allow the new one. A Mac restarted with FileVault on shows its disk-unlock screen before macOS starts, and no RDP server can show that screen. Without root, for your own session only, the archive also has the LaunchAgent app. How to reach it through SSH, and the rest: README.txt in the archive, "));
       k.mac.forEach((m, i) => files.append(i ? t("list.sep", ", ") : "", link(m.url, m.file || m.url)));
       files.append(t("punct.period", "."));
       out.append(files);

@@ -652,8 +652,8 @@ const portOf = (v) => /:(\d{1,5})$/.exec(v.trim())?.[1];
 function portHint() {
   const port = portOf($("gateway").value);
   const text = $("direct").checked ? ""
-    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself (TCP, UDP and QUIC together): put it in Server above, which reaches it by WebTransport. A gateway is only for xrdp.")
-    : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. For xrdp, enter websockify's port (usually 3390); FreeRDP's server needs no gateway.`)
+    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself. On Linux, put it in Server above, which reaches it by WebTransport. For a Windows PC or a Mac, enter websockify's port here (usually 3390).")
+    : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter websockify's port (usually 3390).`)
     : "";
   $("portHint").hidden = !text; $("portHint").textContent = text;
   serverHint();
@@ -661,10 +661,10 @@ function portHint() {
 function serverHint() {
   const h = formHost(), port = portOf($("server").value);
   const text = h.direct ? ""
-    : port === "3390" ? t("form.server3390", "3390 is usually xrdp's WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
+    : port === "3390" ? t("form.server3390", "3390 is usually a WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
     : port === "3389" ? t("form.server3389", "3389 is xrdp's or Windows' own RDP port, which the page reaches only through a WebSocket gateway (Advanced). FreeRDP's server listens on 3388.")
-    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the xrdp way.`, { gateway: h.host })
-    : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server and open the link it prints.")
+    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the way for a Windows PC, a Mac or xrdp.`, { gateway: h.host })
+    : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server (Linux) and open the link it prints. A Windows PC or a Mac needs a gateway (Advanced).")
     : "";
   $("serverHint").hidden = !text; $("serverHint").textContent = text;
 }
