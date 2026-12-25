@@ -88,3 +88,20 @@ test("the offer to save the password ends too, also while the passkey is asked f
   typed(); assert.ok(ui.saveOffer(), "offered while the session runs"); ui.declineSave(false); assert.equal(ui.saveOffer(), null); await assert.rejects(ui.acceptSave(), /Nothing to save any more/);
   typed(); const saving = ui.acceptSave(); await settle(); assert.ok(answer, "the passkey is asked for"); ui.declineSave(false); answer(); await assert.rejects(saving, /Nothing to save any more/); assert.equal(saved.length, 0);
 });
+
+test("the ended client's memory: letters outside ASCII in both spellings, across the edge of two pieces, one letter; the rest stays", async () => {
+  const f = page(), STEP = run(f, "WIPE_STEP"), size = STEP * 2 + 100, wipe = (m, t) => { f.context.__m = m; f.context.__t = t; return run(f, "wipe(__m, __t)"); };
+  for (const text of ["pässwörd-聪-😀", "é", "\u5b57", "1", SECRET]) for (const spelled of [Buffer.from(text), wide(text)]) for (const at of [0, 77, STEP - 1, STEP * 2 - spelled.length + 1, size - spelled.length]) {
+    const b = Buffer.alloc(size, 0x62), m = { HEAPU8: new Uint8Array(new SharedArrayBuffer(size)) }; spelled.copy(b, at); m.HEAPU8.set(b); await wipe(m, text);
+    const now = Buffer.from(m.HEAPU8); assert.ok(now.subarray(at, at + spelled.length).every((x) => x === 0), `${text} at ${at}`); b.fill(0, at, at + spelled.length); assert.ok(now.equals(b), "nothing else"); }
+  await wipe({}, "x"); await wipe(undefined, "x"); await wipe({ HEAPU8: new Uint8Array(4) }, "");
+});
+test("long work gives the page its turns", async () => {
+  const f = page(); let clock = 0, turns = 0; f.context.performance = { now: () => (clock += 5) }; const later = f.context.setTimeout; f.context.setTimeout = (fn, ms) => { turns++; return later(fn, ms); };
+  f.context.__m = { HEAPU8: new Uint8Array(1 << 22) }; await run(f, "wipe(__m, 'x')"); assert.ok(turns >= 8, String(turns));
+});
+test("a client that the page has ended may crash afterwards: nothing of it reaches the page or its next start", async () => {
+  const f = await session(), m = f.client; m.print(OFF); run(f, "clearTimeout(crash.endWatch); clientStuck()"); await settle(); const before = [...f.storage], bar = f.bar();
+  assert.match(f.storage.get("freerdp-web-lastlog"), /"state":"clean"/); m.onAbort("memory access out of bounds"); m.onExit(1); m.printErr("worker sent an error! https://example.org/jspi/sdl-freerdp.js:1: Uncaught RuntimeError: unreachable"); await settle(); await f.later();
+  assert.equal(f.bar(), bar); assert.equal(f.button(), "Reload and connect"); assert.deepEqual([...f.storage], before); assert.equal(run(f, "runtimeFailed"), false); assert.ok(!f.reloaded);
+});

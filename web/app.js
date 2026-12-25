@@ -814,7 +814,9 @@ function moduleConfig() {
     crashEnd(!crash.userEnded && !over && !conn.refused && (code !== 0 || lost), over ? "" : code !== 0 ? "exit code " + code : lost ? "connection lost" : "");
     setTimeout(() => sessionEnded(!over && (lost || code !== 0), over), 0);   // after this client's exit is done
   },
-  onAbort(what) { runtimeFailed = true; resolveRuntime(false); HostsUI.lock(); log("[page] aborted: " + what); crashEnd(true, "wasm abort: " + what);
+  onAbort(what) {
+    if (crash.abandoned === m) { log("[page] the client the page had ended aborted now: " + what); return; }
+    runtimeFailed = true; resolveRuntime(false); HostsUI.lock(); log("[page] aborted: " + what); crashEnd(true, "wasm abort: " + what);
     // a client that never got ready: say so, or the button says "Loading…" for good (#368)
     // (not isolated on a first visit: once coi-serviceworker's reload has had its chance, tt-policy.js)
     if (!goReady) (window.freerdpAfterReloadChance ?? ((f) => f()))(() => {
@@ -3050,15 +3052,23 @@ function letGo(client) {
   try { sessionStorage.setItem(ASK_KEY, "1"); } catch (e) { /* no storage: the form comes without the cursor */ }
   password.then((p) => wipe(client, p)).catch((e) => log("[page] the ended client's memory not cleared: " + e.message));
 }
-// text in a client's memory, as UTF-8 and as UTF-16, overwritten
-function wipe(client, text) {
-  const memory = client?.wasmMemory?.buffer ?? client?.HEAPU8?.buffer; if (!memory || !text) return;
-  const heap = new Uint8Array(memory), wide = new Uint8Array(text.length * 2), view = new DataView(wide.buffer);
+// text in a client's memory, as UTF-8 and as UTF-16, overwritten: in small pieces, so that the page stays alive. The client
+// may still run (clientStuck) and a short password fits many places: whatever then happens to it no longer concerns the page
+const WIPE_STEP = 1 << 18, WIPE_MS = 8;
+async function wipe(client, text) {
+  const heap = client?.HEAPU8; if (!heap || !text) return;
+  const wide = new Uint8Array(text.length * 2), view = new DataView(wide.buffer);
   for (let i = 0; i < text.length; i++) view.setUint16(i * 2, text.charCodeAt(i), true);
-  for (const bytes of [new TextEncoder().encode(text), wide])
-    for (let i = heap.indexOf(bytes[0]); i >= 0; i = heap.indexOf(bytes[0], i + 1))
-      if (bytes.every((b, k) => heap[i + k] === b)) heap.fill(0, i, i + bytes.length);
-  wide.fill(0);
+  let since = performance.now();
+  for (const bytes of [new TextEncoder().encode(text), wide]) {
+    for (let from = 0; from < heap.length; from += WIPE_STEP) {
+      const part = heap.subarray(from, from + WIPE_STEP + bytes.length - 1);   // over the edge: a text may lie across it
+      for (let i = part.indexOf(bytes[0]); i >= 0; i = part.indexOf(bytes[0], i + 1))
+        if (bytes.every((b, k) => part[i + k] === b)) part.fill(0, i, i + bytes.length);
+      if (performance.now() - since > WIPE_MS) { await new Promise((r) => setTimeout(r, 0)); since = performance.now(); }
+    }
+    bytes.fill(0);
+  }
 }
 function sessionEnded(unexpected, why = "") {
   const named = document.title; document.title = ownTitle;
