@@ -299,7 +299,9 @@
   // The browser's own WebSocket (the gateway) with the same order: SOCKFS sees it closed, or closing, only after
   // FreeRDP has read what came before. unread(socket): how much it hasn't
   function readFirst(Native, unread) {
-    if (!Object.getOwnPropertyDescriptor(Native?.prototype ?? {}, "readyState")?.get) return Native;   // no browser's WebSocket
+    let own = Native?.prototype;   // a browser extension may have put its own class around the browser's
+    while (own && !Object.getOwnPropertyDescriptor(own, "readyState")?.get) own = Object.getPrototypeOf(own);
+    if (!own) return Native;   // no browser's WebSocket
     return class extends Native {
       #last; #opened = false; #mine = false; #told = false; #waits = false; #end = null;
       constructor(...a) {

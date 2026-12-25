@@ -56,6 +56,10 @@ test("FreeRDP or the page closes it: at once, unread bytes or not", { timeout: 5
 test("a client that stands: 5 s at the most", { timeout: 9000 }, async () => {
   const c = client(); c.s.opens(); c.s.gets(5); c.s.ends(); await tick(4500); assert.deepEqual(c.closed, []); await tick(800); assert.deepEqual(c.closed, [1000]);
 });
+test("the browser's WebSocket inside another class; a class without a state of its own stays as it is", () => {
+  class Wrapped extends Browser {} assert.notEqual(W.readFirst(Wrapped, () => 0), Wrapped);
+  class Plain { constructor() { this.readyState = 0; } } assert.equal(W.readFirst(Plain, () => 0), Plain);
+});
 test("the page's gateway socket is this one", () => {
   const src = fs.readFileSync(path.join(__dirname, "../app.js"), "utf8"); assert.match(src, /: FreeRDPWebTransport\.readFirst\(NativeWebSocket, unreadOf\);/);
 });
