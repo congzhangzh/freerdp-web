@@ -82,6 +82,9 @@ jobs:
           for i in 1 2 3; do PART=$i/3 node test-missing.mjs dist/site "$RUNNER_TEMP/missing-$i" > "$RUNNER_TEMP/missing-$i.log" 2>&1 & p[$i]=$!; done
           r=0; for i in 1 2 3; do wait ${p[$i]} || r=1; cat "$RUNNER_TEMP/missing-$i.log"; done; exit $r
         if: success() || failure()
+      - name: The demo window, its groups and a demo without a recording (test-demos.mjs)
+        run: node test-demos.mjs web "$RUNNER_TEMP/demos"
+        if: success() || failure()
       - name: The same with the click by script, test-page.mjs of 20261113.5 (shown, not failed)
         continue-on-error: true
         if: success() || failure()

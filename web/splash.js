@@ -10,8 +10,8 @@
 // in demo.json (the kit's build/site-anchors.json, stamped in when the site is made, keeps it
 // for good), or
 // else its file name without the extension. Its file name and "aliases" (earlier addresses)
-// lead to it too, and so does any other anchor: #intro, or one no demo has any more, opens the
-// first. While the splash is open the address bar follows the tab; closing it drops the
+// lead to it too. The address of a demo the kit's list names but that has no recording here says
+// so and shows the list; any other anchor, #intro or one no demo has any more, opens the first. While the splash is open the address bar follows the tab; closing it drops the
 // anchor, so a reload gives the client.
 (function () {
   "use strict";
@@ -22,7 +22,8 @@
   const KEY = "freerdp-web-splash", SOUND_KEY = "freerdp-web-splash-sound";
   const G = globalThis.FreeRDPDemoGroups;
   // groups: demo-groups.js's layout, or null (a flat list); side: the visitor's choice, kept from group to group
-  let videos = [], current = 0, opener = null, groups = null, group = 0, side = "web";
+  // current: the open demo's place in videos; null: the address asked for one without a recording
+  let list = null, videos = [], current = 0, opener = null, groups = null, group = 0, side = "web";
   // the demos' sound is part of the show: on, unless the viewer turned it off once
   let wantSound = true;
   try { wantSound = localStorage.getItem(SOUND_KEY) !== "off"; } catch (e) {}
@@ -31,13 +32,13 @@
   const names = (v) => [idOf(v), fileId(v), ...(Array.isArray(v.aliases) ? v.aliases : [])];
   // the first demo to show: the first group's first, or the list's
   const firstDemo = () => Math.max(0, groups ? G.first(groups[0], G.sideOf(groups[0], "web")) : 0);
-  // the demo an anchor asks for; -1 without one
+  const asks = (hash) => { const id = hash.replace(/^#/, ""); try { return decodeURIComponent(id); } catch (e) { return id; } };
+  // the demo an anchor asks for: -1 without an anchor, null for one that has no recording here
   const indexOf = (hash) => {
-    let id = hash.replace(/^#/, "");
-    try { id = decodeURIComponent(id); } catch (e) {}
+    const id = asks(hash);
     if (!id) return -1;
     const i = videos.findIndex((v) => names(v).includes(id));
-    return i < 0 ? firstDemo() : i;
+    return i >= 0 ? i : G.unrecorded(list, groups, id) ? null : firstDemo();
   };
   const setHash = (hash) => history.replaceState(history.state, "", location.pathname + location.search + hash);
   function setMuted(muted) {
@@ -57,8 +58,21 @@
       video.play().catch(() => {});
     });
   }
+  // the address asks for a demo without a recording: that is said, over the list to choose from
+  function sayMissing() {
+    const at = G.unrecorded(list, groups, asks(location.hash)), video = $("splashVideo");
+    current = null;
+    if (at && groups) ({ group, side } = at);
+    draw();
+    video.pause(); video.removeAttribute("src"); video.removeAttribute("poster"); video.load();
+    withDemo(false);
+    describe(null);
+  }
+  const withDemo = (on) => { for (const id of ["splashVideo", "splashFacts", "splashShare"]) $(id).hidden = !on; if (!on) $("splashSound").hidden = true; };
   function choose(i) {
     current = i;
+    if (i === null) return sayMissing();
+    withDemo(true);
     const v = videos[i], video = $("splashVideo");
     const at = groups && G.place(groups, i);
     if (at) { group = at.group; side = at.side === G.sideOf(groups[group], side) ? side : at.side; }
@@ -69,11 +83,12 @@
     // the demo's address in full, also where there is no address bar (the installed app)
     $("splashLink").href = location.href;
     $("splashLink").textContent = location.host + location.pathname + location.hash;
-    $("splashCopy").textContent = t("hosts.link", "Copy link");
     play();
   }
   // under the video: what it shows and with what (the kit's title), when, with which version; then the caption
   function describe(v) {
+    if (!v) { $("splashCaption").textContent = t("splash.missing", "This demo has no recording right now. Choose another one from the list."); return; }
+    $("splashCopy").textContent = t("hosts.link", "Copy link");
     $("splashFacts").textContent = [kitWords(v, "title"), ...G.recorded(v)].join(" · ");
     $("splashCaption").textContent = kitWords(v, "caption");
   }
@@ -159,27 +174,27 @@
   });
   $("splash").addEventListener("click", (e) => { if (e.target === $("splash")) close(); });
   $("splash").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
-  $("demoOpen").onclick = () => open();
+  $("demoOpen").onclick = () => open(current ?? firstDemo());
   // connecting closes it (the remote desktop takes the window), and it doesn't open by itself after that:
   // on a slow line Connect can come before the list of demos
   let connected = false;
   $("connectForm").addEventListener("submit", () => { connected = true; if (!$("splash").hidden) close(); });
   // a demo's address typed or followed while the page is open
-  addEventListener("hashchange", () => { const i = indexOf(location.hash); if (videos.length && i >= 0) open(i); });
+  addEventListener("hashchange", () => { const i = indexOf(location.hash); if (videos.length && i !== -1) open(i); });
   fetch("demo/demo.json").then((r) => (r.ok ? r.json() : null)).then((d) => {
     if (!d || !Array.isArray(d.videos) || !d.videos.length) return;
-    videos = d.videos; groups = G.layout(d); current = firstDemo();
+    list = d; videos = d.videos; groups = G.layout(d); current = firstDemo();
     $("demoOpen").hidden = false;
     if (connected) return;
     let seen = false;
     try { seen = localStorage.getItem(KEY) === "seen"; } catch (e) {}
     // index.html#intro (the help pages' ▶ Intro) or a demo's address opens it as well
     const asked = indexOf(location.hash);
-    if (asked >= 0) open(asked);
+    if (asked !== -1) open(asked);
     else if (!seen && !new URLSearchParams(location.search).has("autoconnect")) open();
   }).catch(() => {});
-  // a new language: the tabs and the caption in it
+  // a new language: the tabs, the caption and Copy link in it
   globalThis.FreeRDPi18n?.onChange(() => {
-    if (videos[current] && !$("splash").hidden) { draw(); describe(videos[current]); }
+    if (videos.length && !$("splash").hidden) { draw(); describe(videos[current]); }
   });
 })();

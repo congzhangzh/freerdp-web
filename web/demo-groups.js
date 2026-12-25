@@ -19,6 +19,14 @@
     const shown = groups.filter((g) => SIDES.some((s) => g[s].some((d) => d.video >= 0)));
     return shown.length ? shown : null;
   }
+  // a demo the kit's list names, without a recording on this site: where it stands, { group, side } (group 0 when its
+  // own group isn't shown); null for a demo that is here, and for an id the list doesn't name
+  function unrecorded(demo, groups, id) {
+    if (!id || demo.videos.some((v) => idOf(v) === id) || !Array.isArray(demo.groups)) return null;
+    for (const g of demo.groups) for (const side of SIDES)
+      if (Array.isArray(g?.[side]) && g[side].some((d) => d?.id === id)) return { group: Math.max(0, (groups || []).findIndex((x) => x.id === g.id)), side };
+    return null;
+  }
   // the first recorded demo of a side; -1 without one
   const first = (group, side) => group[side].find((d) => d.video >= 0)?.video ?? -1;
   // where a video stands: { group, side }; null for one in no group (its address still opens it)
@@ -38,7 +46,7 @@
     const r = v.recorded || {}, date = String(r.date || r.recorded || "").match(/^\d{4}-\d\d-\d\d/), version = String(r.version || r.freerdp || "").match(/^\d{8}\.\d+/);
     return [date?.[0], version?.[0]].filter(Boolean);
   };
-  const api = { SIDES, fileId, idOf, layout, first, place, sideOf, across, recorded };
+  const api = { SIDES, fileId, idOf, layout, unrecorded, first, place, sideOf, across, recorded };
   root.FreeRDPDemoGroups = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(globalThis);
