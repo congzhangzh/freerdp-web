@@ -8,22 +8,79 @@ A gift from a hobby to the world, for VDI, HPC, AI, VPS, research and the commun
 open source under the Apache License 2.0.
 
 **[Open the page](https://congzhangzh.github.io/freerdp-web/)** ·
-[Demos](#demos) · [Safety](#safety) · [Release notes](CHANGELOG.md) ·
+[Connect](#connect) · [Demos](#demos) · [Safety](#safety) · [Release notes](CHANGELOG.md) ·
 [Release kit](https://github.com/congzhangzh/rdp-release-kit)
+
+## Connect
+
+FreeRDP's own server listens on one port, **3388**. You need [uv](https://docs.astral.sh/uv/getting-started/installation/)
+on the computers that run these commands. On Linux we last ran them on 25 December 2026, with server
+20261224.3 and desktop app 20261225.3. On Windows and the Mac, each release's own tests install the
+server and log in; a Mac may get a slightly older release. We didn't run two things for this page: the
+SSH tunnel to a Windows PC or a Mac, and a login with the desktop app on Windows.
+
+### Linux: straight from the browser
+
+On the computer you want to reach. `192.0.2.10` is an example: put that computer's address in
+your private network (a VPN or a mesh), never a public one.
+First log in to your desktop on that computer; without a running desktop there is no link yet.
+
+```sh
+uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic
+uvx rdp-kit-server link
+```
+
+The second command prints a link. Open it in Chrome or Edge on your own computer, type your password,
+and press Connect. When the browser asks whether the page may reach your local network, choose Allow.
+The page talks to the Linux server itself, over WebTransport (QUIC): no gateway and no tunnel.
+
+- `uvx rdp-kit-server doctor` checks the server; a problem comes with its fix.
+- A firewall on that computer must let port 3388 in, TCP and UDP: add `--open-firewall` to the
+  install line.
+- A plain `uvx rdp-kit-server install`, without those two options, listens only on its own computer
+  (127.0.0.1). Then use the desktop app or a gateway, both through SSH, as below.
+
+### A Windows PC or a Mac
+
+```sh
+uvx rdp-kit-server install
+```
+
+These two servers have no direct way from a browser yet. Reach them through SSH (the computer
+needs its SSH server on). On your own computer:
+
+```sh
+ssh -N -L 13388:127.0.0.1:3388 user@server
+```
+
+- **With the desktop app:** run `uvx rdp-kit-client` and open `127.0.0.1:13388`.
+- **With the browser:** in a second terminal, start a small gateway. Then open
+  [the page](https://congzhangzh.github.io/freerdp-web/), put `127.0.0.1:3390` in Advanced as the
+  gateway, leave Server empty, and connect.
+
+  ```sh
+  uvx websockify 127.0.0.1:3390 127.0.0.1:13388
+  ```
+
+Press Ctrl-C in both terminals after the session.
+
+### xrdp and other RDP servers
+
+They go through a gateway too: see [xrdp, through SSH and websockify](#xrdp-through-ssh-and-websockify).
 
 ## Demos
 
 FreeRDP Shadow first: the page in a browser shows a computer's own screen, a Windows PC's or a
-Mac's, through FreeRDP's shadow server; then xrdp's and GNOME's desktops. Each clip opens its
-video on the page, where it plays in full (with sound where the server has a sound card). The
-videos are recorded by the [release kit](https://github.com/congzhangzh/rdp-release-kit)'s CI:
+Mac's, through FreeRDP's shadow server; then xrdp's and GNOME's desktops. Click a clip
+to watch its video on the page; the Mac's has no video there right now. A video plays in full, with
+sound where the server has a sound card. The videos are recorded by the [release kit](https://github.com/congzhangzh/rdp-release-kit)'s CI:
 a browser login to a throwaway server, then Firefox on the server with web video and WebGL.
 
 <table>
 <tr>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#windows-host"><img src="docs/media/windows-host.webp" alt="FreeRDP's shadow server on Windows Server 2025, in AV1"></a><br>
 <b>FreeRDP Shadow + Windows Server 2025, AV1</b><br>the PC's own console session, shared by the shadow server as a Windows service</td>
-<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#mac-host"><img src="docs/media/mac-host.webp" alt="FreeRDP's shadow server on macOS, in AV1"></a><br>
+<td width="50%"><img src="docs/media/mac-host.webp" alt="FreeRDP's shadow server on macOS, in AV1"><br>
 <b>FreeRDP Shadow + macOS, AV1</b><br>the Mac's own screen; web video and WebGL side by side</td>
 </tr>
 <tr>
@@ -55,13 +112,12 @@ Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.
 ## What it is
 
 A web page that runs FreeRDP's SDL3 client, compiled to WebAssembly, to
-connect to an RDP server from a browser. It needs a FreeRDP build with the
-Emscripten client (upstream pull requests #13728, #13731, #13732 and
-#13733 at the time of writing) and keeps saved hosts in a local, passkey
-protected vault ([`web/VAULT.md`](web/VAULT.md)).
+connect to an RDP server from a browser. It keeps your saved hosts in the browser, and
+their passwords, if you want, in a passkey protected vault ([`web/VAULT.md`](web/VAULT.md)).
 
-A browser cannot open TCP connections, so the page talks to the RDP server
-through a WebSocket gateway, [websockify](https://github.com/novnc/websockify).
+A browser cannot open TCP connections. The page reaches FreeRDP's server on Linux by
+WebTransport (QUIC, on the server's own port 3388), and every other RDP server through a
+WebSocket gateway, [websockify](https://github.com/novnc/websockify).
 
 ## How fast, measured
 
@@ -92,17 +148,17 @@ pins this repository's releases (tags with a GitHub Release) for the client it b
 Which browser features the page needs, and what stops working without each:
 [docs/browsers.md](docs/browsers.md).
 
-Open it, enter the gateway, user and password, and connect: the browser's password
-manager keeps the password. The bar above the form keeps your hosts, each with its own
+Open it with your server's link, or enter the server, user and password, and connect: the browser's
+password manager keeps the password. The bar above the form keeps your hosts, each with its own
 settings, and exports or imports them as a file (passwords only if you ask, encrypted with
 a passphrase if you ask). **Session settings** choose sound, clipboard, the video codec
-and a priority (save bandwidth, or reduce server load); **Advanced** holds Direct TCP for
-the installed app, the passkey vault and free-form FreeRDP options. The help pages
+and a priority (save bandwidth, or reduce server load); **Advanced** holds the transport, the
+gateway, Direct TCP for the installed app, the passkey vault and free-form FreeRDP options. The help pages
 (`safety.html`, `keyboard.html`, `server.html`, `client.html`, and `install.html`, linked from
 `client.html`) sit next to it. **Get a server** (`server.html`) lists FreeRDP's shadow
 servers first, which share a computer's own screen (Linux, Windows, a Mac), then the release
 kit's xrdp packages per distribution, and **Get a client** (`client.html`) the three ways to connect: this
-page, the installed app, and the kit's native clients with freerdp-tk and its videos. Both read
+page, the installed app, and the kit's native clients with RDP Kit Client and its videos. Both read
 the `install.json` the kit writes next to the page when it publishes the site; without that
 file (a local build) they link to the kit's latest release.
 
@@ -116,15 +172,21 @@ This is a hobby project, not written by security professionals. Keeping
 your servers safe is up to you. The page's **Safety and tunnels** help
 ([`web/safety.html`](web/safety.html)) has the details; in short:
 
-- **Never put RDP on the internet.** Let the RDP server listen on
-  127.0.0.1 only (for xrdp: `port=tcp://.:3389` in `/etc/xrdp/xrdp.ini`)
-  and reach it through SSH, which already handles keys, authentication and
-  encryption.
-- **Run the gateway only for the session.** While a gateway listens on
+- **Never put RDP on the internet.** Let the server listen on 127.0.0.1 and reach it through
+  SSH, or on an address in a private network (a VPN or a mesh). Never on a public address.
+- **Run a gateway only for the session.** While a gateway listens on
   127.0.0.1, any web page open in the same browser could connect to it.
   The RDP server still asks for its own credentials, but the gateway
   itself checks nothing.
-- **Keep the gateway on 127.0.0.1**, on both ends.
+- **Keep a gateway on 127.0.0.1**, on both ends.
+
+## xrdp, through SSH and websockify
+
+<details>
+<summary><b>The commands for xrdp, GNOME Remote Desktop and other RDP servers on port 3389</b></summary>
+
+Let the RDP server listen on 127.0.0.1 only (for xrdp: `port=tcp://.:3389` in
+`/etc/xrdp/xrdp.ini`).
 
 ### 1. Port → port: SSH and websockify together
 
@@ -138,9 +200,13 @@ ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailu
     -L 127.0.0.1:3390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389
 ```
 
-Then open the page and connect with the gateway `127.0.0.1:3390` (the
-default). Ctrl-C in the ssh window ends the gateway. Two details in that
-line matter:
+Then open the page, put `127.0.0.1:3390` in Advanced as the gateway, and connect. Ctrl-C in the ssh
+window ends the gateway.
+
+On Debian and Ubuntu, xrdp may be unable to read its own key. If the page says that the server
+offers no safe encryption, run the two commands it shows on the server, then connect again.
+
+These details in that line matter:
 
 - `websockify 127.0.0.1:3390 …` listens on the server's loopback only;
   `websockify 3390 localhost:3389` would offer the bridge to the network.
@@ -212,6 +278,8 @@ The page's **Safety and tunnels** help has the details.
 `./rdp-gateway.sh --local user@server` forwards the RDP port over SSH and
 runs websockify on your computer (`pip install websockify`).
 
+</details>
+
 ## Working on the page
 
 The page needs no build: `site.sh` lays this checkout's `web/` over a client someone already
@@ -247,7 +315,7 @@ python3 serve.py 8180 dist
 |---|---|---|
 | Unit tests: vault, connection bridge, session options, keyboard, install.json, MANIFEST, languages | Node 20+ | `node --test web/tests/*.test.cjs` |
 | Reconnect against the CI xrdp session: a dropped gateway, then the toolbar's Reconnect | Node 22+, Chrome, `uvx websockify`, the `grd-wasm-xrdp-ci` container, a modular client served by `serve.py` | `PAGE=http://localhost:<port>/index.html node test-reconnect.mjs` |
-| Get a server and Get a client: the cards and the clients from a sample `install.json` (`test-server-install.json`), the Copy buttons, freerdp-tk's videos, the link that replaces them without the file, every page's header | Node 22+, Chrome | `node test-server.mjs` |
+| Get a server and Get a client: the cards and the clients from a sample `install.json` (`test-server-install.json`), the Copy buttons, RDP Kit Client's videos, the link that replaces them without the file, every page's header | Node 22+, Chrome | `node test-server.mjs` |
 | The four languages: the pages in an en-US, a zh-CN, a ja-JP and a fr-FR browser, the Language select, English exactly as written, phone width | Node 22+, Chrome | `node test-i18n.mjs` |
 | The Log: following, Pause, selecting and copying, with real mouse and key events | Node 22+, Chrome, a built client (`sdl-freerdp.js` and `.wasm`) | `node test-log.mjs <client dir>` |
 | The page with the real client, no server | Node 22+, Chrome, a built client (`sdl-freerdp.js` and `.wasm`) | `node test-page.mjs <client dir>` |
