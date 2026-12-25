@@ -3056,7 +3056,8 @@ function letGo(client) {
 // may still run (clientStuck) and a short password fits many places: whatever then happens to it no longer concerns the page
 const WIPE_STEP = 1 << 18, WIPE_MS = 8;
 async function wipe(client, text) {
-  const heap = client?.HEAPU8; if (!heap || !text) return;
+  // HEAPU8 is the page's view: it may be a moment behind a memory that grew. A client that shows the memory itself is read there
+  const heap = client?.wasmMemory ? new Uint8Array(client.wasmMemory.buffer) : client?.HEAPU8; if (!heap || !text) return;
   const wide = new Uint8Array(text.length * 2), view = new DataView(wide.buffer);
   for (let i = 0; i < text.length; i++) view.setUint16(i * 2, text.charCodeAt(i), true);
   let since = performance.now();

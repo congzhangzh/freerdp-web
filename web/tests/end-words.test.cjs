@@ -94,6 +94,8 @@ test("the ended client's memory: letters outside ASCII in both spellings, across
   for (const text of ["pässwörd-聪-😀", "é", "\u5b57", "1", SECRET]) for (const spelled of [Buffer.from(text), wide(text)]) for (const at of [0, 77, STEP - 1, STEP * 2 - spelled.length + 1, size - spelled.length]) {
     const b = Buffer.alloc(size, 0x62), m = { HEAPU8: new Uint8Array(new SharedArrayBuffer(size)) }; spelled.copy(b, at); m.HEAPU8.set(b); await wipe(m, text);
     const now = Buffer.from(m.HEAPU8); assert.ok(now.subarray(at, at + spelled.length).every((x) => x === 0), `${text} at ${at}`); b.fill(0, at, at + spelled.length); assert.ok(now.equals(b), "nothing else"); }
+  const wasmMemory = new WebAssembly.Memory({ initial: 1, maximum: 4, shared: true }), HEAPU8 = new Uint8Array(wasmMemory.buffer); wasmMemory.grow(1); assert.equal(HEAPU8.length, 65536);
+  const all = () => Buffer.from(wasmMemory.buffer); all().set(Buffer.from(SECRET), 100000); await wipe({ HEAPU8, wasmMemory }, SECRET); assert.equal(all().includes(SECRET), false, "behind the end of an old view");
   await wipe({}, "x"); await wipe(undefined, "x"); await wipe({ HEAPU8: new Uint8Array(4) }, "");
 });
 test("long work gives the page its turns", async () => {
