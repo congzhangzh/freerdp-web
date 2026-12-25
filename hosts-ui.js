@@ -496,6 +496,7 @@
       try {
         if (!exists) { await vault.create(); await refreshMethods(); }
         else if (!vault.unlocked) await unlockAndAdopt();
+        if (!offer) throw new Error(t("save.nothing", "Nothing to save any more."));   // the session ended meanwhile
         await vault.save({ id: h.id, label: h.name, host: vaultTarget(h) || "unset", username: h.user,
           password: offer.password, extra: h.extra, direct: h.direct });
         h.vault = true; h.vaultSaved = true; h.vaultNever = false; store();
