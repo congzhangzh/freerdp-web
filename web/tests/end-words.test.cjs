@@ -36,7 +36,7 @@ const OFF = said("ERRINFO_LOGOFF_BY_USER", 12), AWAY = said("ERRINFO_RPC_INITIAT
 // every place that held it, read after the end
 async function asksAgain(f, words, why) {
   await settle(); for (let i = 0; i < 200 && holds(f.client); i++) await new Promise((r) => setTimeout(r, 5));   // it is decrypted first
-  assert.equal(f.bar(), words, why); assert.equal(f.button(), "Reload and connect", why);
+  assert.equal(f.bar(), words, why); assert.equal(f.button(), "Log in again", why);
   assert.equal(kept(f), false, why); assert.equal(await run(f, "again.take(HostsUI.selected)"), null, why); assert.equal(run(f, "sessionPassword"), ""); assert.equal(f.context.document.getElementById("pass").value, "", "the field");
   assert.equal(holds(f.client), 0, "the ended client's memory"); assert.equal(f.client.HEAPU8[200], 0x62, "and nothing else of it"); assert.equal(f.declined, 1, "the offer to save it"); assert.equal(f.context.document.getElementById("saveBar").hidden, true);
   assert.equal(run(f, "retry.count"), 0); assert.deepEqual([...f.stored], [["freerdp-web-ask", "1"]]); assert.ok(!JSON.stringify(run(f, "[crash.lines, connLog]")).includes(SECRET), "the log");
@@ -103,5 +103,5 @@ test("long work gives the page its turns", async () => {
 test("a client that the page has ended may crash afterwards: nothing of it reaches the page or its next start", async () => {
   const f = await session(), m = f.client; m.print(OFF); run(f, "clearTimeout(crash.endWatch); clientStuck()"); await settle(); const before = [...f.storage], bar = f.bar();
   assert.match(f.storage.get("freerdp-web-lastlog"), /"state":"clean"/); m.onAbort("memory access out of bounds"); m.onExit(1); m.printErr("worker sent an error! https://example.org/jspi/sdl-freerdp.js:1: Uncaught RuntimeError: unreachable"); await settle(); await f.later();
-  assert.equal(f.bar(), bar); assert.equal(f.button(), "Reload and connect"); assert.deepEqual([...f.storage], before); assert.equal(run(f, "runtimeFailed"), false); assert.ok(!f.reloaded);
+  assert.equal(f.bar(), bar); assert.equal(f.button(), "Log in again"); assert.deepEqual([...f.storage], before); assert.equal(run(f, "runtimeFailed"), false); assert.ok(!f.reloaded);
 });

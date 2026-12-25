@@ -3188,6 +3188,7 @@ function sessionEnded(unexpected, why = "") {
   endCapture();
   showEnd(unexpected ? t("end.lost", "Connection lost.") : why ? t("end.endedWhy", `The session ended: ${why.text}.`, { why: said(why) })
     : t("end.ended", "The session ended."), true);
+  if (ASKS_AGAIN.has(why)) $("endReconnect").textContent = t("end.loginAgain", "Log in again");
 }
 // the certificate FreeRDP refused: trusted and presented fingerprints on the bar; "Trust the new
 // certificate" pins the presented one to this host (Advanced shows it) and connects again
