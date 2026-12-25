@@ -11,7 +11,7 @@ function played() {
     constructor() { made.push(this); this.ready = Promise.resolve(); this.written = 0; this.byPage = 0; this.reads = []; this.closed = new Promise((ok, no) => { this.endWith = ok; this.lose = no; }); }
     async createBidirectionalStream() {
       return { writable: { getWriter: () => ({ write: () => { this.written++; return this.writeFails ? Promise.reject(new Error("The stream is closed.")) : Promise.resolve(); } }) },
-        readable: { getReader: () => ({ read: () => new Promise((ok, no) => { this.push = (n) => ok({ value: new Uint8Array(n), done: false }); this.breakStream = no; }) }) } };
+        readable: { getReader: () => ({ read: () => new Promise((ok, no) => { this.push = (n) => ok({ value: new Uint8Array(n), done: false }); this.finish = () => ok({ value: undefined, done: true }); this.breakStream = no; }) }) } };
     }
     close() { this.byPage++; }
   };
@@ -59,6 +59,12 @@ test("a write that fails first doesn't cut off what still comes", { timeout: 500
   const made = played(), c = client(); await tick(10); const wt = made[0];
   wt.push(5); await tick(); wt.writeFails = true; c.write(); await tick(10); assert.equal(wt.byPage, 0); wt.push(37); await tick(10);
   assert.deepEqual(c.queue, [5, 37]); await tick(600); assert.deepEqual(c.closed, [1006]); assert.equal(wt.byPage, 1);
+});
+
+test("the server ends its side of the stream first and waits: FreeRDP reads to the end, and its own close goes out at once", { timeout: 9000 }, async () => {
+  const made = played(); let c; c = client({ unread: () => c.queue.length }); await tick(10); const wt = made[0];
+  wt.push(37); await tick(); wt.finish(); await tick(900); assert.deepEqual(c.closed, []); assert.equal(c.write(), 0); assert.deepEqual(c.queue, [37]); assert.equal(wt.byPage, 0);
+  c.queue.length = 0; c.s.close(); assert.equal(wt.byPage, 1); assert.deepEqual(c.closed, [1000]); await tick(400); assert.deepEqual(c.closed, [1000]);
 });
 
 test("nothing came lately: the end is told at once, as before", { timeout: 5000 }, async () => {
