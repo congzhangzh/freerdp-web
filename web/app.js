@@ -2997,7 +2997,11 @@ function deadTick() {
 setInterval(deadTick, 1000);
 // FreeRDP itself retries a dropped network (+auto-reconnect, vault.js) within the same client;
 // when that client gives up and ends, the page starts a new one: after 2, 4, 8… s, up to 8 times
-const retry = { count: 0, timer: 0, max: 8, waits: false };
+const retry = { count: 0, timer: 0, max: 8, waits: false, since: 0, stood: false };
+// A session that lived starts the count over: 10 s from its picture to its break, as in the client. The size of a picture
+// alone says little: the client writes it also when the server ends the connection right after the login
+const LIVED_MS = 10000;
+const pictureGone = () => { if (retry.since && Date.now() - retry.since >= LIVED_MS) { retry.count = 0; retry.stood = true; } retry.since = 0; };
 // A server that checks the password after the connection sequence (FreeRDP's shadow server, over
 // TLS) cannot say why: FreeRDP's clients don't announce Set Error Info, so a wrong password only
 // shows as this disconnect, and exit code 131 would read as a drop. What tells it from a drop is
@@ -3087,7 +3091,7 @@ async function wipe(client, text) {
   }
 }
 function sessionEnded(unexpected, why = "") {
-  retry.waits = false;
+  retry.waits = false; pictureGone();
   const named = document.title; document.title = ownTitle;
   dropOver(); lnaBar("");
   try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
@@ -3258,13 +3262,14 @@ $("endCopy").onclick = () => {   // the two commands for the server (end.noSafe)
     () => { getSelection().selectAllChildren($("endCommands")); said(t("copyPress", "Press Ctrl+C")); });
 };
 $("endClose").onclick = () => { clearTimeout(retry.timer); again.forget(); location.reload(); };
-// a session that came back (FreeRDP's own reconnect, or a new client) resets the count
+// a session that came back (FreeRDP's own reconnect, or a new client): the count starts over once it has lived
 const drop = { timer: 0 };
 const dropOver = () => { clearInterval(drop.timer); drop.timer = 0; };
-const reconnected = () => { ownLog.owed = false; dropOver(); retry.count = 0; $("endBar").hidden = true; };
+const reconnected = () => { ownLog.owed = false; dropOver(); retry.since ||= Date.now(); $("endBar").hidden = true; };
 // the picture coming back is what ends a drop (FreeRDP says nothing when its reconnect works);
 // a client without the counters keeps the bar until its next log line says so
 function droppedNow() {
+  pictureGone();
   showEnd(t("end.reconnecting", "Reconnecting…"), false);
   if (drop.timer) return;
   const cs = window.freerdpCodecStats, before = codecReading();
