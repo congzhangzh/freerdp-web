@@ -25,7 +25,7 @@ idle).
   In our tests on GNOME no logout was missed there any more, with an older server too.
 - Over QUIC, what the browser received last reaches FreeRDP before the end does. Together with the kit's server 20261225.8,
   which waits for that; with an older server the page can still miss a logout.
-- A lost line is as before: the page connects again by itself, and Reconnect doesn't ask for the password.
+- A lost line is as before: the page connects again by itself.
 - A password saved in the page's own vault stays saved there, behind the passkey, as before.
 - A password saved in the browser's own password manager may be filled in again by the browser.
 
