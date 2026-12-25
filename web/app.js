@@ -1480,6 +1480,19 @@ function clipBridge(m) {
   if (!clip.noBridge) { clip.noBridge = true; log("[page] clipboard: this client has no clipboard bridge (its sdl-freerdp.js is from another build than this page; reload the page); the local clipboard is not offered to the session"); }
   return false;
 }
+// The same bytes? A full-HD picture is 8 MB, and the page handles no key meanwhile: a function call for each byte
+// held the letters up for 0.1 s (2026-12-25). So four bytes at a time, where both arrays begin at a multiple of four.
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let i = 0;
+  if (a.byteOffset % 4 === 0 && b.byteOffset % 4 === 0) {
+    const n = a.length >> 2, x = new Uint32Array(a.buffer, a.byteOffset, n), y = new Uint32Array(b.buffer, b.byteOffset, n);
+    for (let k = 0; k < n; k++) if (x[k] !== y[k]) return false;
+    i = n * 4;
+  }
+  for (; i < a.length; i++) if (a[i] !== b[i]) return false;   // the last one to three, or all of them
+  return true;
+}
 // Is this the copy the page itself wrote here from the session? Chrome gives an opaque picture back as
 // another PNG file with the same pixels, so the signature alone took it for a new copy and offered the
 // whole picture to the session it came from. The pixels tell. Only when the signature differs.
@@ -1487,7 +1500,7 @@ async function wroteItself(w, text, dib) {
   if (!w?.png || !dib || w.text !== (text || "")) return false;
   let own;
   try { own = await blobToDib(w.png); } catch (e) { return false; }
-  return own.length === dib.length && own.every((b, i) => b === dib[i]);
+  return sameBytes(own, dib);
 }
 // clip.here: what the page last knew to be on this computer's clipboard, { sig, own: what it wrote itself }.
 // It changes only when the browser HAS written the session's copy: until then (or when it refused to) a read
