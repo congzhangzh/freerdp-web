@@ -95,6 +95,16 @@ body.session .mascot { display:none; }
 .splash-tabs { display:flex; flex-wrap:wrap; gap:6px; }
 .splash-tabs [role=tab] { font-size:13px; padding:5px 12px; }
 .splash-tabs [role=tab][aria-selected=true] { border-color:var(--signal); color:var(--signal); box-shadow:inset 0 0 0 1px var(--signal); }
+.splash-tabs [aria-disabled=true] { opacity:.5; cursor:default; }
+.splash-nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.splash-nav[hidden], .splash-tabs[hidden] { display:none; }
+.splash-sides { gap:0; }
+.splash-facts { font-size:12px; }
+/* a phone: one line per row, moved by a finger, so the video stays in sight */
+@media (max-width:640px) {
+  .splash-tabs { flex-wrap:nowrap; overflow-x:auto; }
+  .splash-tabs [role=tab] { white-space:nowrap; flex:none; }
+}
 .splash video { width:100%; aspect-ratio:16/9; background:#000; border-radius:6px; }
 .splash .hint { margin:0; }
 .splash .row { justify-content:flex-end; }
