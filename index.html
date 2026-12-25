@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="load-watch.js?v=20261225.5"></script>
+<script src="load-watch.js?v=20261225.6"></script>
 <!-- threads need cross-origin isolation (COOP/COEP); on hosts that cannot send those headers,
      such as GitHub Pages, this service worker adds them (it does nothing where the server does) -->
 <script src="coi-serviceworker.js"></script>
@@ -14,9 +14,9 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/congzhangzh/freerdp-web/main/docs/media/windows-host.jpg">
 <link rel="manifest" href=".well-known/manifest.webmanifest">
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css?v=20261225.5">
-<script src="theme.js?v=20261225.5"></script>
-<script src="i18n.js?v=20261225.5"></script>
+<link rel="stylesheet" href="ui.css?v=20261225.6">
+<script src="theme.js?v=20261225.6"></script>
+<script src="i18n.js?v=20261225.6"></script>
 </head>
 <body>
 <!-- the first visit's demo videos (splash.js); only where the site has them -->
@@ -29,11 +29,16 @@
         <button id="splashSkip" type="button" class="small" data-i18n="splash.skip">Skip</button>
       </div>
     </div>
+    <div class="splash-nav">
+      <div id="splashGroups" class="splash-tabs" role="tablist" aria-label="Demo groups" data-i18n-attr="aria-label:splash.groups" hidden></div>
+      <div id="splashSides" class="splash-tabs splash-sides" role="tablist" aria-label="Shown with" data-i18n-attr="aria-label:splash.sides" hidden></div>
+    </div>
     <div id="splashTabs" class="splash-tabs" role="tablist" aria-label="Demo" data-i18n-attr="aria-label:splash.demo"></div>
     <video id="splashVideo" controls playsinline preload="none"></video>
+    <p id="splashFacts" class="hint splash-facts"></p>
     <p id="splashCaption" class="hint"></p>
     <div class="row splash-foot">
-      <p class="splash-link hint">🔗 <a id="splashLink" href="#intro"></a>
+      <p id="splashShare" class="splash-link hint">🔗 <a id="splashLink" href="#intro"></a>
         <button id="splashCopy" type="button" class="small">Copy link</button></p>
       <button id="splashStart" type="button" class="primary" data-i18n="splash.start">Start</button>
     </div>
@@ -88,15 +93,16 @@
     <li class="via" id="hopVia">WebTransport</li>
     <li><b id="hopEndName">FreeRDP's server</b><span id="hopEnd">rdp-server:3388</span></li>
   </ol>
-  <p class="hint" id="routeWt"><span data-i18n="route.wt">No gateway: the page reaches FreeRDP's server on its own port, 3388 (TCP, UDP and QUIC together), by WebTransport.
-    For xrdp, set a WebSocket gateway in Advanced. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+  <p class="hint" id="routeWt"><span data-i18n="route.wt">FreeRDP's server on Linux needs no gateway: the page reaches it on its own port, 3388 (TCP, UDP and QUIC together), by
+    WebTransport. A Windows PC, a Mac and xrdp still need a WebSocket gateway (Advanced). How, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
   <div id="routeSsh" hidden>
   <div class="cmd">
     <code id="sshCmd"></code>
     <button id="copyCmd" type="button" class="small" data-i18n="copy">Copy</button>
   </div>
   <p class="hint"><span data-i18n="route.run">Run it in a terminal on this computer and replace </span><code>user@server</code><span data-i18n="route.ctrlc"> with your user and server; Ctrl-C ends
-    the gateway. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+    the gateway. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span>
+    <span data-i18n="route.sshFor">This line is for xrdp. For FreeRDP's server on a Windows PC or a Mac there are two others: </span><a href="safety.html#gateway" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
   </div>
 </section>
 
@@ -228,7 +234,7 @@
   </details>
 
   <details class="panel" id="advancedPanel">
-    <summary><span data-i18n="adv.title">Advanced</span> <small data-i18n="adv.sub">xrdp gateway, direct TCP, passkey vault, extra options</small></summary>
+    <summary><span data-i18n="adv.title">Advanced</span> <small data-i18n="adv.sub">gateway, direct TCP, passkey vault, extra options</small></summary>
     <fieldset>
       <legend data-i18n="adv.connection">Connection</legend>
       <label id="directLabel" class="check"><input id="direct" type="checkbox"> <span data-i18n="adv.direct">Direct TCP to the RDP server, no gateway</span></label>
@@ -241,7 +247,7 @@
           <option value="tcp" data-i18n="adv.modeTcp">TCP only (WebSocket gateway / Direct TCP)</option>
         </select>
         <small id="transportHint" hidden></small></label>
-      <label><span data-i18n="adv.gateway">WebSocket gateway, the xrdp way (websockify; FreeRDP's server needs none)</span>
+      <label><span data-i18n="adv.gateway">WebSocket gateway (websockify), for a Windows PC, a Mac or xrdp; FreeRDP's server on Linux needs none</span>
         <input id="gateway" name="gateway" placeholder="127.0.0.1:3390" spellcheck="false" autocomplete="off">
         <small id="portHint" hidden></small></label>
       <label><span data-i18n="adv.wtHashes">Certificate SHA-256 (from the server's log; several: comma separated)</span>
@@ -249,7 +255,7 @@
       <label><span data-i18n="adv.certPin">RDP server certificate SHA-256 (optional: then only this certificate is accepted)</span>
         <input id="certPin" placeholder="07:39:f4…" spellcheck="false" autocomplete="off"></label>
       <p class="hint" data-i18n="adv.certHint">Without it, this browser trusts the server's certificate the first time it connects, and refuses to log in if it changes later.</p>
-      <p class="hint" data-i18n="adv.wtHint2">WebTransport reaches FreeRDP's server on its own port (3388: TCP, UDP and QUIC) straight from this browser, no gateway. The server's ready link (rdp-kit-server link) fills the Server, these hashes and the pin. Automatic falls back to the gateway when there is one, and says why.</p>
+      <p class="hint" data-i18n="adv.wtHint2">WebTransport reaches FreeRDP's server on Linux on its own port (3388: TCP, UDP and QUIC) straight from this browser, no gateway. The server's ready link (rdp-kit-server link) fills the Server, these hashes and the pin. The Windows and Mac servers don't take it yet. Automatic falls back to the gateway when there is one, and says why.</p>
     </fieldset>
     <fieldset>
       <legend data-i18n="adv.password">Password</legend>
@@ -344,6 +350,7 @@
   <span class="row"><button id="saveYes" class="small primary">Save with passkey</button>
     <button id="saveLater" class="small" data-i18n="save.later">Not now</button><button id="saveNever" class="small" data-i18n="save.never">Never for this host</button></span>
 </div>
+<div id="lnaBar" role="status" hidden></div>
 <div id="endBar" role="alert" hidden>
   <span id="endText"></span>
   <div id="endFix" hidden>
@@ -369,26 +376,27 @@ sudo systemctl restart xrdp</pre><button id="endCopy" type="button" class="small
   <pre id="log" tabindex="0" aria-label="Log" data-i18n-attr="aria-label:tb.log"></pre>
   <pre id="logLast" tabindex="0" aria-label="Last session" data-i18n-attr="aria-label:log.last" hidden></pre></details>
 </div>
-<script src="tt-policy.js?v=20261225.5"></script>
-<script src="tcp-shim.js?v=20261225.5"></script>
-<script src="wt-shim.js?v=20261225.5"></script>
-<script src="vault.js?v=20261225.5"></script>
-<script src="certs.js?v=20261225.5"></script>
-<script src="options.js?v=20261225.5"></script>
-<script src="keyboard.js?v=20261225.5"></script>
-<script src="screens.js?v=20261225.5"></script>
-<script src="clip-files.js?v=20261225.5"></script>
-<script src="abilities.js?v=20261225.5"></script>
-<script src="server-memory.js?v=20261225.5"></script>
-<script src="hosts.js?v=20261225.5"></script>
-<script src="hosts-ui.js?v=20261225.5"></script>
-<script src="about.js?v=20261225.5"></script>
-<script src="decode-stats.js?v=20261225.5"></script>
-<script src="codec-stats.js?v=20261225.5"></script>
-<script src="client-stats.js?v=20261225.5"></script>
-<script src="dead-watch.js?v=20261225.5"></script>
-<script src="app.js?v=20261225.5"></script>
-<script src="splash.js?v=20261225.5"></script>
-<script src="engine.js?v=20261225.5"></script>
+<script src="tt-policy.js?v=20261225.6"></script>
+<script src="tcp-shim.js?v=20261225.6"></script>
+<script src="wt-shim.js?v=20261225.6"></script>
+<script src="vault.js?v=20261225.6"></script>
+<script src="certs.js?v=20261225.6"></script>
+<script src="options.js?v=20261225.6"></script>
+<script src="keyboard.js?v=20261225.6"></script>
+<script src="screens.js?v=20261225.6"></script>
+<script src="clip-files.js?v=20261225.6"></script>
+<script src="abilities.js?v=20261225.6"></script>
+<script src="server-memory.js?v=20261225.6"></script>
+<script src="hosts.js?v=20261225.6"></script>
+<script src="hosts-ui.js?v=20261225.6"></script>
+<script src="about.js?v=20261225.6"></script>
+<script src="decode-stats.js?v=20261225.6"></script>
+<script src="codec-stats.js?v=20261225.6"></script>
+<script src="client-stats.js?v=20261225.6"></script>
+<script src="dead-watch.js?v=20261225.6"></script>
+<script src="app.js?v=20261225.6"></script>
+<script src="demo-groups.js?v=20261225.6"></script>
+<script src="splash.js?v=20261225.6"></script>
+<script src="engine.js?v=20261225.6"></script>
 </body>
 </html>

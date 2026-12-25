@@ -18,6 +18,7 @@
 body { margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
 a { color:var(--signal); text-underline-offset:2px; }
 code, kbd, pre { font-family:var(--mono); font-size:13px; }
+code.opt { white-space:nowrap; }   /* an option stays in one piece: a line may break after its hyphens */
 kbd { padding:0 5px; border:1px solid var(--line); border-bottom-width:2px; border-radius:4px; background:var(--panel); }
 :focus-visible { outline:2px solid var(--signal); outline-offset:2px; }
 [hidden] { display:none !important; }
@@ -94,6 +95,16 @@ body.session .mascot { display:none; }
 .splash-tabs { display:flex; flex-wrap:wrap; gap:6px; }
 .splash-tabs [role=tab] { font-size:13px; padding:5px 12px; }
 .splash-tabs [role=tab][aria-selected=true] { border-color:var(--signal); color:var(--signal); box-shadow:inset 0 0 0 1px var(--signal); }
+.splash-tabs [aria-disabled=true] { opacity:.5; cursor:default; }
+.splash-nav { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; }
+.splash-nav[hidden], .splash-tabs[hidden] { display:none; }
+.splash-sides { gap:0; }
+.splash-facts { font-size:12px; }
+/* a phone: one line per row, moved by a finger, so the video stays in sight */
+@media (max-width:640px) {
+  .splash-tabs { flex-wrap:nowrap; overflow-x:auto; }
+  .splash-tabs [role=tab] { white-space:nowrap; flex:none; }
+}
 .splash video { width:100%; aspect-ratio:16/9; background:#000; border-radius:6px; }
 .splash .hint { margin:0; }
 .splash .row { justify-content:flex-end; }
@@ -272,10 +283,11 @@ body.captured, body.captured * { cursor:none !important; }
   background:rgba(24,33,43,.92); color:#e3e9ef; font-size:13px; pointer-events:none; }
 /* after connecting: offer to keep the typed password in the passkey vault. It and the capture
    notice sit below the toolbar (--tbtop is 0 in full screen), never over its buttons */
-#saveBar, #endBar { position:fixed; top:calc(var(--tbtop, 8px) + 52px); left:50%; transform:translateX(-50%); z-index:12;
+#saveBar, #endBar, #lnaBar { position:fixed; top:calc(var(--tbtop, 8px) + 52px); left:50%; transform:translateX(-50%); z-index:12;
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; max-width:min(640px, calc(100vw - 32px)); padding:10px 14px;
   border-radius:8px; background:rgba(24,33,43,.95); color:#e3e9ef; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.35); }
-#saveBar[hidden], #endBar[hidden] { display:none; }
+#saveBar[hidden], #endBar[hidden], #lnaBar[hidden] { display:none; }
+#lnaBar { pointer-events:none; }
 /* files on their way, or ready to save: out of the way of the desktop's middle, a toolbar's reach away in full screen */
 #filesBar { position:fixed; right:16px; bottom:16px; z-index:12; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 32px); padding:8px 8px 8px 14px; border-radius:8px; background:#1d2630; color:#fff; font-size:13px; box-shadow:0 2px 12px rgba(0,0,0,.45); }
 #filesBar[hidden] { display:none; }

@@ -652,8 +652,8 @@ const portOf = (v) => /:(\d{1,5})$/.exec(v.trim())?.[1];
 function portHint() {
   const port = portOf($("gateway").value);
   const text = $("direct").checked ? ""
-    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself (TCP, UDP and QUIC together): put it in Server above, which reaches it by WebTransport. A gateway is only for xrdp.")
-    : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. For xrdp, enter websockify's port (usually 3390); FreeRDP's server needs no gateway.`)
+    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself. On Linux, put it in Server above, which reaches it by WebTransport. For a Windows PC or a Mac, enter websockify's port here (usually 3390).")
+    : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter websockify's port (usually 3390).`)
     : "";
   $("portHint").hidden = !text; $("portHint").textContent = text;
   serverHint();
@@ -661,10 +661,10 @@ function portHint() {
 function serverHint() {
   const h = formHost(), port = portOf($("server").value);
   const text = h.direct ? ""
-    : port === "3390" ? t("form.server3390", "3390 is usually xrdp's WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
+    : port === "3390" ? t("form.server3390", "3390 is usually a WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
     : port === "3389" ? t("form.server3389", "3389 is xrdp's or Windows' own RDP port, which the page reaches only through a WebSocket gateway (Advanced). FreeRDP's server listens on 3388.")
-    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the xrdp way.`, { gateway: h.host })
-    : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server and open the link it prints.")
+    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the way for a Windows PC, a Mac or xrdp.`, { gateway: h.host })
+    : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server (Linux) and open the link it prints. A Windows PC or a Mac needs a gateway (Advanced).")
     : "";
   $("serverHint").hidden = !text; $("serverHint").textContent = text;
 }
@@ -735,6 +735,9 @@ updateRoute();
 $("canvas").addEventListener("contextmenu", (e) => e.preventDefault());
 $("canvas").addEventListener("mousedown", () => $("canvas").focus());
 let runtimeReady = false, runtimeFailed = false, connectStarted = false;
+// The client puts the server's name on the tab (its window's title). Once the session is over, however it ended, the
+// page puts its own back; while the page reconnects by itself the name stays: for the person it is the same session.
+const ownTitle = document.title;
 let resolveRuntime;
 let runtime = new Promise(resolve => { resolveRuntime = resolve; });
 const HOTKEY_DIR = "/config";
@@ -1477,6 +1480,19 @@ function clipBridge(m) {
   if (!clip.noBridge) { clip.noBridge = true; log("[page] clipboard: this client has no clipboard bridge (its sdl-freerdp.js is from another build than this page; reload the page); the local clipboard is not offered to the session"); }
   return false;
 }
+// The same bytes? A full-HD picture is 8 MB, and the page handles no key meanwhile: a function call for each byte
+// held the letters up for 0.1 s (2026-12-25). So four bytes at a time, where both arrays begin at a multiple of four.
+function sameBytes(a, b) {
+  if (a.length !== b.length) return false;
+  let i = 0;
+  if (a.byteOffset % 4 === 0 && b.byteOffset % 4 === 0) {
+    const n = a.length >> 2, x = new Uint32Array(a.buffer, a.byteOffset, n), y = new Uint32Array(b.buffer, b.byteOffset, n);
+    for (let k = 0; k < n; k++) if (x[k] !== y[k]) return false;
+    i = n * 4;
+  }
+  for (; i < a.length; i++) if (a[i] !== b[i]) return false;   // the last one to three, or all of them
+  return true;
+}
 // Is this the copy the page itself wrote here from the session? Chrome gives an opaque picture back as
 // another PNG file with the same pixels, so the signature alone took it for a new copy and offered the
 // whole picture to the session it came from. The pixels tell. Only when the signature differs.
@@ -1484,7 +1500,7 @@ async function wroteItself(w, text, dib) {
   if (!w?.png || !dib || w.text !== (text || "")) return false;
   let own;
   try { own = await blobToDib(w.png); } catch (e) { return false; }
-  return own.length === dib.length && own.every((b, i) => b === dib[i]);
+  return sameBytes(own, dib);
 }
 // clip.here: what the page last knew to be on this computer's clipboard, { sig, own: what it wrote itself }.
 // It changes only when the browser HAS written the session's copy: until then (or when it refused to) a read
@@ -2608,13 +2624,15 @@ async function connect(againPassword = null, retrying = false) {
   checkSelection();
   // Chrome's Local Network Access, before WebTransport to a private or loopback address (wt-shim.js):
   // said now, so the visitor knows the browser's question is part of connecting
-  conn.lna = null;
+  conn.lna = conn.lnaGateway = null;
   try { conn.lna = await FreeRDPWebTransport.localAccess(HostsUI.current(), location.hostname, typeof WebTransport === "function" && window.isSecureContext !== false); }
   catch (e) { log("[page] local network permission not readable: " + e.message); }
+  // the gateway's own address asks the same question (the SSH tunnel's end on this computer, mostly)
+  try { const h = HostsUI.current(); if (!h.direct && h.host) conn.lnaGateway = await FreeRDPWebTransport.accessTo(new URL("ws://" + gatewayRoute(h.host).host).hostname, location.hostname); }
+  catch (e) { /* no gateway address yet, or the installed app */ }
   checkSelection();
   if (conn.lna?.state === "prompt") {
     const a = conn.lna.address, s = FreeRDPWebTransport.PROMPT_WAIT_MS / 1000;
-    status(`Chrome will ask to let this page reach ${a} on your local network: choose Allow. WebTransport waits for your answer (${s} s at most).`, "status.lnaPrompt", { address: a, s });
     log(`[page] WebTransport to ${a} (${conn.lna.space} address): Chrome asks for "local network access" first; waiting up to ${s} s for the answer`);
   } else if (conn.lna?.state === "denied") {
     log(`[page] WebTransport to ${conn.lna.address}: Chrome's "local network access" is blocked for this page (the site's settings)`);
@@ -2674,9 +2692,10 @@ async function connect(againPassword = null, retrying = false) {
     // the installed app: WebTransport (UDP) first for FreeRDP's server, Direct TCP as its fallback (item 1)
     const wtHere = typeof WebTransport === "function" && window.isSecureContext !== false;
     const wt = host.direct ? globalThis.FreeRDPWebTransport?.planDirect(host, wtHere) ?? null : FreeRDPWebTransport.plan(host, wtHere);
-    if (wt && conn.lna?.waitMs) wt.waitMs = conn.lna.waitMs;
+    if (wt && conn.lna?.waitMs) { wt.waitMs = conn.lna.waitMs; wt.answered = conn.lna.answered; }
     if (wt) wt.gatewayUrl = conn.gatewayUrl;   // a fallback goes to the gateway, not to /v: (the server)
-    conn.wtFailed = null; conn.wtFell = false; conn.otherUser = false; conn.directWt = !!(host.direct && wt);
+    { const wait = globalThis.FreeRDPWebTransport?.askOption?.(wt && !wt.skip ? conn.lna : conn.lnaGateway, args); if (wait) args.push(wait); }   // Chrome's question is open: FreeRDP waits with the visitor
+    conn.noAnswer = false; conn.wtFailed = null; conn.wtSaid = ""; conn.wtSilent = ""; conn.wtFell = false; conn.otherUser = false; conn.directWt = !!(host.direct && wt);
     conn.autoWhy = ""; conn.forcedWhy = "";
     if (host.direct && (!wt || wt.skip)) {
       if (wt?.skip) wtHooks.fallback(wt.skip);
@@ -2690,7 +2709,7 @@ async function connect(againPassword = null, retrying = false) {
         constructor(url, protocols) {
           // FreeRDP's own UDP (RDP-UDP, QUIC: a client that marks it, tcp-shim.js) goes by Direct UDP, not WebTransport
           if (globalThis.freerdpSockfsPeer?.type === "dgram") return new Direct(url, protocols);
-          super(url, protocols); this.addEventListener("open", () => { conn.opened = true; });
+          super(url, protocols); this.addEventListener("open", () => { conn.opened = true; lnaBar(""); });
         }
         // the byte counters: WebTransport's here; after a fallback (this._ws) Direct TCP counts its own
         send(d) { if (!this._ws) window.freerdpNet.tx += d.byteLength ?? d.length ?? 0; super.send(d); }
@@ -2715,8 +2734,10 @@ async function connect(againPassword = null, retrying = false) {
           // xrdp host, the same URL, and the server's for a WebTransport host this browser can't reach so)
           if (gatewayUrl) url = gatewayUrl;
           super(url, protocols);
-          this.addEventListener("open", () => { conn.opened = true; });
-          const hop = mixedBlocked(String(url));
+          this.addEventListener("open", () => { conn.opened = true; lnaBar(""); });
+          this.addEventListener("error", () => { if (!conn.opened) conn.noAnswer = true; });
+          // QUIC only: there is no gateway to blame, no ws:// is ever opened
+          const hop = wt && !wt.skip && !wt.fallback ? null : mixedBlocked(String(url));
           if (hop && !conn.mixed) { conn.mixed = hop; log(`[page] this browser does not let an https page open ws://${hop} (mixed content): the gateway cannot be reached from here`); }
         }
         send(d) { window.freerdpNet.tx += d.byteLength ?? d.length ?? 0; super.send(d); }
@@ -2734,6 +2755,10 @@ async function connect(againPassword = null, retrying = false) {
       : wt?.skip ? info.transport   // wtHooks.fallback() said it
       : wt ? t("info.wtTrying", "WebTransport (connecting…)") : t("info.gateway", "WebSocket gateway");
     $("go").disabled = true; status("connecting…", "status.connecting");
+    if (!host.direct) {
+      const quic = wt && !wt.skip, url = quic ? !wt.fail && wt.url : conn.gatewayUrl, access = quic ? conn.lna : conn.lnaGateway;
+      lnaBar(FreeRDPWebTransport.mayAsk(url ? new URL(url).hostname : "", location, access), access);
+    }
     log("[page] sdl-freerdp " + args.map(a => a.startsWith("/p:") ? "/p:***" : a.startsWith("/u:") ? "/u:***" : a).join(" "));
     $("pass").value = "";
     placeToolbar();
@@ -2754,7 +2779,7 @@ async function connect(againPassword = null, retrying = false) {
     if (againPassword === null) { document.body.classList.remove("session"); syncHeader(); }
     if (!handedToWasm) { connectStarted = false; $("go").disabled = !runtimeReady; }
     if (e.focus) setTimeout(() => $(e.focus)?.focus(), 0);   // the field to fill in, once the form is back
-    if (againPassword !== null) showEnd(t("end.notAgain", "Not reconnected: " + e.message, { why: e.message }), true);
+    if (againPassword !== null) { document.title = ownTitle; showEnd(t("end.notAgain", "Not reconnected: " + e.message, { why: e.message }), true); }
   }
 }
 
@@ -2773,8 +2798,23 @@ const sockets = new Set();
 const NativeWebSocket = window.WebSocket;
 // what wt-shim.js tells the page: never silent (the product owner's rule)
 // a WebTransport failure while Chrome blocks this page from the local network: that first
+// the browser's own question about the local network comes while the form is hidden: one sentence beside
+// "Connecting…", until it is answered; "Connecting…" until the connection stands or ends. No window, no click.
+// kind: "local" (the server is on a private network), "loopback" (on this computer), "wait" (no question), "" (off)
+function lnaBar(kind, access = null) {
+  const c = t("status.connecting", "connecting…"), ask = kind === "local"
+    ? t("lna.ask", "Your browser may ask whether this page may reach devices on your local network. Choose Allow: your server is there.")
+    : kind === "loopback" ? t("lna.askDevice", "Your browser may ask whether this page may reach apps on this device. Choose Allow: your connection starts there.") : "";
+  $("lnaBar").textContent = kind ? c[0].toUpperCase() + c.slice(1) + (ask && " " + ask) : "";
+  $("lnaBar").hidden = !kind;
+  const n = lnaBar.shown = (lnaBar.shown || 0) + 1;
+  if (ask) access?.answered?.then(() => { if (lnaBar.shown === n) lnaBar("wait"); });
+}
+// the settings' names are Chrome 156's own, in each language (its locales, 2026-12-22)
+const lnaDevice = (address) => t("lna.deniedDevice", `Your browser blocks this page from reaching apps on this device (${address}). Allow this in the site's settings, “Apps on device” (the icon left of the address), then connect again.`, { address });
 const lnaWhy = (why) => conn.lna?.state !== "denied" ? why
-  : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow "Local network access" in the site's settings (the icon left of the address), then connect again; the browser said: ${why}`, { address: conn.lna.address, why });
+  : conn.lna.space === "loopback" ? lnaDevice(conn.lna.address)
+  : t("wt.lnaDenied", `Chrome blocks this page from your local network (${conn.lna.address}): allow “Local network” in the site's settings (the icon left of the address), then connect again.`, { address: conn.lna.address });
 // RDP-UDP offered (the installed app): when it does not come up the session stays on TCP, and the page
 // says so in plain words, never silently (the product owner's acceptance check, 2026-12-12): FreeRDP's
 // own lines decide (wt-shim rdpUdpLine); a server that never offers UDP is said 15 s after the picture
@@ -2841,9 +2881,13 @@ function modeRefusal(host) {
   if (/(^|\s)[/+-](multitransport|udp|transport)\b/i.test(host.extra || "")) return t("mode.extraSays", "Extra options already choose the transport: remove it there, or choose Automatic.");
   return "";
 }
+// after Chrome's own "denied" the page says only that; what WebTransport said stays in the log
+const logWtSaid = (why) => { if (conn.lna?.state === "denied") log(`[page] WebTransport said: ${why}`); };
 const wtHooks = {
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
+    if (!$("lnaBar").hidden) lnaBar("wait");
+    logWtSaid(why);
     why = lnaWhy(why);
     conn.wtFell = true;
     info.transport = afterWt(why);
@@ -2860,7 +2904,11 @@ const wtHooks = {
     conn.otherUser = true;
     log(`[page] WebTransport: the server ended the session: its QUIC serves another user's desktop${why ? ` (${why})` : ""}`);
   },
-  failed(why) {
+  // silent: the server's address, when nothing came back over UDP at all (wt-shim.js)
+  failed(why, silent) {
+    conn.wtSilent = conn.lna?.state !== "denied" && silent || "";   // Chrome's own block of the local network has its own words
+    conn.wtSaid = why;
+    logWtSaid(why);
     why = lnaWhy(why);
     conn.wtFailed = why;
     info.transport = t("info.wtFailed", `WebTransport failed: ${why}`, { why });
@@ -2940,7 +2988,7 @@ const loopbackHost = (h) => /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i.test(h);
 // The gateway's WebSocket: wss:// when the address says so, or when this page is https and the gateway
 // is on another computer (a plain ws:// to it is blocked there in every browser: mixed content); else
 // ws://. A wss:// gateway needs a certificate the browser trusts for its name (Let's Encrypt), and is
-// the one way in from an iPhone (聪哥, 2026-11-15: freerdp.congzhang.li). Its port is 443 unless given.
+// the one way in from an iPhone (聪哥, 2026-11-15: gateway.example.com). Its port is 443 unless given.
 // Returns FreeRDP's /v: (host:port, no scheme) and whether the socket is wss://.
 function gatewayRoute(address, direct = false) {
   const a = String(address).trim();
@@ -2980,12 +3028,21 @@ function showEnd(text, canReconnect, local = null) {
   $("endBar").hidden = false;
 }
 function sessionEnded(unexpected, why = "") {
-  dropOver();
+  const named = document.title; document.title = ownTitle;
+  dropOver(); lnaBar("");
   try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
   clearInterval(certTimer); certKeep = null;
   if (modularClient()) connectStarted = false;   // an older client runs once
   if (crash.userEnded) { endCapture(); return; }
   if (modularClient()) newClient();   // ready for Reconnect, while the bar says what happened
+  // the browser itself says that this page may not reach this computer (the SSH tunnel's end, or a server here): the
+  // same next time, no retry. Only on its own word: a tunnel that isn't running looks much the same otherwise
+  const kept = !conn.opened && [conn.lna, conn.lnaGateway].find((a) => a?.space === "loopback" && a.state === "denied");
+  if (kept) {
+    again.forget(); retry.count = 0; endCapture();
+    showEnd(lnaDevice(kept === conn.lna ? kept.address : new URL(conn.gatewayUrl).host), false);
+    return;
+  }
   if (conn.mixed && !conn.opened) {   // the browser blocked the gateway's socket: trying again changes nothing
     again.forget(); retry.count = 0; endCapture();
     const local = loopbackHost(conn.mixed.replace(/:\d+$/, ""));
@@ -2997,7 +3054,12 @@ function sessionEnded(unexpected, why = "") {
   }
   if (conn.wtFailed && !conn.opened) {   // WebTransport only, and it could not: the same next time
     again.forget(); retry.count = 0; endCapture();
-    showEnd(conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
+    // read again here: Chrome's "no" may reach the page a moment after the failed connection
+    showEnd(conn.lna?.state === "denied" ? lnaWhy(conn.wtSaid)
+      : conn.wtSilent
+      ? t("end.wtSilent", `No answer from ${conn.wtSilent} over UDP. The server may be off, or a firewall blocks UDP ${conn.wtSilent.replace(/^.*:/, "")}. On the server, run: uvx rdp-kit-server doctor.`,
+        { address: conn.wtSilent, port: conn.wtSilent.replace(/^.*:/, "") })
+      : conn.directWt   // the installed app: what was not tried is Direct TCP, not a gateway
       ? t("end.wtFailedDirect", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so Direct TCP was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed })
       : t("end.wtFailed", `WebTransport: ${conn.wtFailed}. This host uses QUIC only (WebTransport, Advanced), so the gateway was not tried. If the server has no session for you yet: connect once with Automatic, then QUIC only works.`, { why: conn.wtFailed }), false);
     return;
@@ -3063,10 +3125,20 @@ function sessionEnded(unexpected, why = "") {
     return;
   }
   const canAgain = modularClient() && again.has(HostsUI.selected);
+  // the SSH tunnel's end on this computer, and no connection ever stood: trying again by itself changes nothing. A
+  // session that was there and got lost (a retry is counted) goes on trying (the product owner, 2026-12-22)
+  if (conn.noAnswer && !conn.opened && !retry.count && conn.gatewayUrl && loopbackHost(new URL(conn.gatewayUrl).hostname)) {
+    const address = new URL(conn.gatewayUrl).host;
+    endCapture();
+    showEnd(conn.lnaGateway?.state === "prompt"
+      ? t("end.noTunnelAsk", `Nothing answers at ${address}. Is the SSH tunnel running? If your browser asks about apps on this device, choose Allow.`, { address })
+      : t("end.noTunnel", `Nothing answers at ${address}. Is the SSH tunnel running?`, { address }), true);
+    return;
+  }
   if (unexpected && canAgain && retry.count < retry.max) {
     const wait = Math.min(30, 2 ** ++retry.count);
     showEnd(t("end.retry", `Connection lost. Reconnecting in ${wait} s (try ${retry.count} of ${retry.max})…`, { wait, n: retry.count, max: retry.max }), true);
-    retry.timer = setTimeout(() => reconnect(true), wait * 1000);
+    retry.timer = setTimeout(() => reconnect(true), wait * 1000); document.title = named;
     return;
   }
   endCapture();

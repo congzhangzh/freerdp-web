@@ -30,6 +30,11 @@
   // how long WebTransport waits for the visitor's answer to Chrome's Local Network Access prompt
   // (localAccess, below) before the gateway takes over
   const PROMPT_WAIT_MS = 60000;
+  // QUIC only, nothing to fall back to: how long a silent server is waited for. A server that is there
+  // answers or refuses at once; one that is off, or behind a firewall that drops UDP, says nothing, and
+  // the browser's own limit says only "handshake failed": after SILENT_AFTER_MS that is silence too. Chrome 156 gives up
+  // after about 4 s without a packet (seen 2026-12-22: with 5000 here the words about a firewall never came)
+  const SILENT_MS = 12000, SILENT_AFTER_MS = 3000;
   // The transport mode (Boss Cong, 2026-12-13: "a force mode that quic only / tcp+udp / tcp only, easy
   // debug and easy understand it"; the same four words as FreeRDP's /transport): auto (QUIC first, then
   // TCP), quic (WebTransport only), tcp+udp (TCP with FreeRDP's RDP-UDP beside it: the installed app's
@@ -135,11 +140,11 @@
   // network"), and WebTransport waits until Allow; within the 3 s fallback that looked like a dead
   // server (his first WebTransport to his host from the public page, 2026-12-07). Address spaces,
   // as Chrome ranks them: loopback (127/8, ::1, localhost) > local (10/8, 172.16/12, 192.168/16,
-  // 169.254/16, fc00::/7, fe80::/10, *.local) > public.
+  // 169.254/16, 100.64/10 (carrier NAT, and mesh networks), fc00::/7, fe80::/10, *.local) > public.
   function addressSpace(host) {
     const h = String(host || "").toLowerCase().replace(/^\[|\]$/g, "");
     if (h === "localhost" || h.endsWith(".localhost") || h === "::1" || /^127\./.test(h)) return "loopback";
-    if (/^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.)/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h) ||
+    if (/^(10\.|192\.168\.|169\.254\.|172\.(1[6-9]|2\d|3[01])\.|100\.(6[4-9]|[7-9]\d|1[01]\d|12[0-7])\.)/.test(h) || /^f[cd][0-9a-f]{2}:/.test(h) ||
         /^fe[89ab][0-9a-f]:/.test(h) || h.endsWith(".local")) return "local";
     return "public";
   }
@@ -150,14 +155,42 @@
   async function localAccess(host, pageHost, available, perms = root.navigator?.permissions) {
     const p = host?.direct ? planDirect(host, available) : plan(host, available);
     if (!p || p.skip || p.fail || !perms?.query) return null;
-    const address = new URL(p.url).hostname.replace(/^\[|\]$/g, "");
-    const rank = { public: 0, local: 1, loopback: 2 }, space = addressSpace(address);
-    if (rank[space] <= rank[addressSpace(pageHost)]) return null;
-    let state = null;
+    return accessTo(new URL(p.url).hostname, pageHost, perms);
+  }
+  // the same for any address (a WebSocket gateway asks too). Only a public page is asked: Chrome
+  // holds local and loopback for equal here (IsLessPublicAddressSpaceLNA, read in Chrome 156's source, 2026-12-22)
+  async function accessTo(hostname, pageHost, perms = root.navigator?.permissions) {
+    if (!perms?.query) return null;
+    const address = String(hostname).replace(/^\[|\]$/g, ""), space = addressSpace(address);
+    if (space === "public" || addressSpace(pageHost) !== "public") return null;
+    let state = null, asked = null;
     for (const name of space === "loopback" ? ["loopback-network", "local-network-access"] : ["local-network", "local-network-access"]) {
-      try { state = (await perms.query({ name })).state; break; } catch (e) { /* not this name */ }
+      try { asked = await perms.query({ name }); state = asked.state; break; } catch (e) { /* not this name */ }
     }
-    return state ? { space, address, state, waitMs: state === "prompt" ? PROMPT_WAIT_MS : null } : null;
+    if (!state) return null;
+    // answered: the visitor's answer once it is given, so that a silent server isn't waited for as long as the question
+    const answered = state === "prompt" && asked.addEventListener
+      ? new Promise((ok) => asked.addEventListener("change", () => ok(asked.state), { once: true })) : null;
+    // state is read live: a "no" to the question counts for the failure that follows it
+    return { space, address, get state() { return asked.state; }, waitMs: state === "prompt" ? PROMPT_WAIT_MS : null, ...(answered && { answered }) };
+  }
+
+  // Say before Connect's own question that Allow is the answer? Only where the browser may still ask: a public
+  // https page, an address on a private network ("local") or on this computer ("loopback": the SSH tunnel's end), and the
+  // permission open (access, from accessTo). A browser that doesn't know the permission's name: Chrome and Edge only,
+  // the others never ask (the product owner, 2026-12-22). "" = no sentence
+  function mayAsk(hostname, page, access, userAgent = root.navigator?.userAgent || "") {
+    const space = hostname ? addressSpace(hostname) : "public";
+    if (space === "public" || page.protocol !== "https:" || addressSpace(page.hostname) !== "public") return "";
+    return (access ? access.state === "prompt" : /Chrome\//.test(userAgent) && !/OPR\/|SamsungBrowser\//.test(userAgent)) ? space : "";
+  }
+
+  // While the browser asks, FreeRDP must wait as long as the visitor may: its own limit for a connection is 15 s
+  // (TcpConnectTimeout), so a visitor who read the question for longer got "Connection lost" (seen 2026-12-22 with
+  // Chrome 156). Its /timeout sets that limit; 15 s more than the question's, for the connection itself. "" = nothing
+  // to add: no question open, or the host's Extra options name a /timeout
+  function askOption(access, args) {
+    return access?.waitMs && !args.some((a) => /^\/timeout:/i.test(a)) ? `/timeout:${access.waitMs + 15000}` : "";
   }
 
   // A WebTransport failure in words people can act on
@@ -276,6 +309,8 @@
 
       async _start() {
         let timer = 0;
+        const silentMs = p.silentMs || SILENT_MS;
+        let began = Date.now(), asking = !!p.waitMs, over = false, answered = false;
         try {
           const options = p.hashes.length ? { serverCertificateHashes: p.hashes.map((value) => ({ algorithm: "sha-256", value })) } : {};
           this._wt = new WebTransport(p.url, options);
@@ -284,22 +319,32 @@
           this._wt.ready.catch(() => {});
           this._wt.closed.catch(() => {});
           const ready = this._wt.ready;
-          const wait = p.waitMs || TIMEOUT_MS;   // longer while Chrome asks for the local network (localAccess)
-          const late = p.fallback ? new Promise((_, no) => { timer = setTimeout(() => no(new Error(p.waitMs
+          const wait = p.waitMs || (p.fallback ? TIMEOUT_MS : silentMs);   // longer while Chrome asks for the local network (localAccess)
+          let silent;
+          const late = new Promise((_, no) => { silent = no; timer = setTimeout(() => no(new Error(p.waitMs
             ? `no answer within ${wait / 1000} s (Chrome's "local network" question still open, or the server has no session for you yet?)`
-            : `no answer within ${wait / 1000} s (the server has no session for you yet?)`)), wait); }) : null;
-          await (late ? Promise.race([ready, late]) : ready);
-          clearTimeout(timer);
+            : `no answer within ${wait / 1000} s (the server has no session for you yet?)`)), wait); });
+          // allowed: from here on the server is waited for, not the visitor
+          if (asking && !p.fallback) p.answered?.then((state) => {
+            if (state !== "granted" || over) return;
+            asking = false; began = Date.now(); clearTimeout(timer);
+            timer = setTimeout(() => silent(new Error(`no answer within ${silentMs / 1000} s (the server has no session for you yet?)`)), silentMs);
+          });
+          await Promise.race([ready, late]);
+          over = answered = true; clearTimeout(timer);
           if (this.readyState !== this.CONNECTING) { this._wt.close(); return; }   // closed meanwhile
           const stream = await this._wt.createBidirectionalStream();
           this._writer = stream.writable.getWriter();
           this._reader = stream.readable.getReader();
         } catch (e) {
-          clearTimeout(timer);
+          over = true; clearTimeout(timer);
           try { this._wt?.close(); } catch (x) { /* never opened */ }
           this._wt = null;
           if (this.readyState !== this.CONNECTING) return;
-          if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e));
+          // late is not always silent, on a slow line: a server that opened the session, or whose certificate the browser
+          // refused, was there. (The browsers' other words fit a silent server too: reason, above.)
+          const there = answered || /certificate/i.test(String(e?.message || e));
+          if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e), !there && !asking && Date.now() - began >= Math.min(SILENT_AFTER_MS, silentMs));
           return;
         }
         this._wt.closed.then((info) => this._endedBy(info), (e) => this._ended(1006, reason(e)));
@@ -362,8 +407,8 @@
         ws.onclose = (e) => this._closed(e.code, e.reason, e.wasClean);
       }
 
-      _fail(why) {
-        hooks?.failed?.(why);
+      _fail(why, silent = false) {   // silent: no answer at all over UDP, not a refusal
+        hooks?.failed?.(why, silent ? new URL(p.url).host : "");
         this.dispatchEvent(new Event("error"));
         this._closed(4001, `WebTransport: ${why}`, false);
       }
@@ -399,7 +444,7 @@
     };
   }
 
-  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, transportRefusal, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, reason, parseTold, learn, socketClass };
+  const api = { TIMEOUT_MS, PROMPT_WAIT_MS, MODES, modeOf, noQuic, modeShown, modesHere, transportRefusal, OTHER_USER, rdpUdpLine, parseHashes, sessionUrl, plan, planDirect, addressSpace, localAccess, accessTo, mayAsk, askOption, reason, parseTold, learn, socketClass };
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.FreeRDPWebTransport = api;
 })(typeof window !== "undefined" ? window : globalThis);
