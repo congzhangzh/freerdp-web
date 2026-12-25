@@ -2899,7 +2899,9 @@ function modeRefusal(host) {
 }
 // after Chrome's own "denied" the page says only that; what WebTransport said stays in the log
 const logWtSaid = (why) => { if (conn.lna?.state === "denied") log(`[page] WebTransport said: ${why}`); };
-const wtHooks = {
+// how much of what arrived FreeRDP hasn't read yet: its own queue for this socket (SOCKFS), undefined where it can't be seen
+const unreadOf = (s) => { try { return Module.FS.streams.find((f) => Object.values(f?.node?.sock?.peers ?? {}).some((p) => p.socket === s))?.node.sock.recv_queue.length; } catch (e) { return undefined; } };
+const wtHooks = { unread: unreadOf,
   transport(what) { info.transport = what; log(`[page] connected over ${what}, no gateway`); },
   fallback(why) {
     if (!$("lnaBar").hidden) lnaBar("wait");

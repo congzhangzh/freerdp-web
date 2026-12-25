@@ -76,6 +76,12 @@
   const OTHER_USER = 0x52445054;
   // after a stream error, how long the session's own end (closed, maybe with the server's code) may take
   const CLOSED_WAIT_MS = 300;
+  // The server ended while its last bytes may lie unread in FreeRDP's queue (why it ended is among them):
+  // "closed" is told only when that queue (hooks.unread) is empty and GIVEN_MS have passed for what was
+  // taken from it. Until then the socket stays open for reading and swallows writes, as TCP does: SOCKFS
+  // fails a write to a closed socket (ENOTCONN), and FreeRDP would take that for a lost line. READ_MS
+  // after the last bytes where the queue can't be seen; READ_MAX_MS at the most, for a client that stands
+  const GIVEN_MS = 100, READ_MS = 500, READ_MAX_MS = 5000;
 
   // "ab:cd…, 0123…" → [Uint8Array(32)…]; throws on anything that is not a SHA-256
   function parseHashes(text) {
@@ -362,6 +368,7 @@
           for (;;) {
             const { value, done } = await this._reader.read();
             if (done) break;
+            this._lastBytes = Date.now();
             this.dispatchEvent(new MessageEvent("message", { data: value.slice().buffer }));
           }
           if (!(await this._sessionEnd())) this._ended(1000, "the server ended the stream");
@@ -385,7 +392,7 @@
 
       // the server ended the session cleanly, maybe with a code
       _endedBy(info) {
-        if (this.readyState === this.CLOSED) return;
+        if (this.readyState === this.CLOSED || this._over) return;
         if (info?.closeCode === OTHER_USER) {
           hooks?.otherUser?.(String(info.reason || ""));
           return this._ended(1000, "this machine's QUIC is serving another user's desktop");
@@ -414,9 +421,18 @@
       }
 
       _ended(code, why) {
-        if (this.readyState === this.CLOSED) return;
-        try { this._wt?.close(); } catch (e) { /* already */ }
-        this._closed(code, why, code === 1000);
+        if (this.readyState === this.CLOSED || this._over) return;
+        this._over = true;
+        const began = Date.now();
+        const look = () => {
+          if (this.readyState === this.CLOSED) return;   // FreeRDP or the page has closed it
+          const now = Date.now(), unread = hooks?.unread?.(this) ?? -1;
+          if (unread > 0) this._lastBytes = now;
+          if (now - began < READ_MAX_MS && now - (this._lastBytes ?? -Infinity) < (unread < 0 ? READ_MS : GIVEN_MS)) { setTimeout(look, 20); return; }
+          try { this._wt?.close(); } catch (e) { /* already */ }
+          this._closed(code, why, code === 1000);
+        };
+        look();
       }
 
       _closed(code, why, clean) {
@@ -427,7 +443,7 @@
 
       send(data) {
         if (this._ws) return this._ws.send(data);
-        if (this.readyState !== this.OPEN) return;
+        if (this.readyState !== this.OPEN || this._over) return;
         const bytes = data instanceof ArrayBuffer ? new Uint8Array(data) : new Uint8Array(data.buffer, data.byteOffset, data.byteLength);
         this._writer.write(bytes.slice()).catch((e) => this._ended(1006, reason(e)));
       }
