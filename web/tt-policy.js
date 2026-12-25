@@ -60,6 +60,7 @@ if (window.trustedTypes && !trustedTypes.defaultPolicy) {
     if (window.freerdpPageReady) return;
     window.freerdpAfterReloadChance(() => {
       if (window.freerdpPageReady) return;
+      window.freerdpNoStart = true;   // load-watch.js
       const go = document.getElementById("go"), status = document.getElementById("status");
       if (go) { go.disabled = true; go.textContent = t("form.failed", "Could not start"); }
       if (status) status.textContent = window.freerdpNotIsolated() ?? t("status.noStart", `the client did not start: ${what}`, { what });

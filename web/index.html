@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<script src="load-watch.js"></script>
 <!-- threads need cross-origin isolation (COOP/COEP); on hosts that cannot send those headers,
      such as GitHub Pages, this service worker adds them (it does nothing where the server does) -->
 <script src="coi-serviceworker.js"></script>
@@ -133,6 +134,10 @@
     <button id="go" class="primary" type="submit" disabled>Loading…</button>
     <span id="status" role="status" aria-live="polite"></span>
   </div>
+  <p id="loadNote" class="note" role="alert" hidden><span data-i18n="load.missing">Part of this page didn't load. Reload the page. If it happens again, check your internet connection.</span>
+    <button type="button" class="small loadAgain" data-i18n="load.again">Reload the page</button></p>
+  <p id="loadSlow" class="note" role="status" hidden><span data-i18n="load.slow">Still loading. On a slow connection this can take a while.</span>
+    <button type="button" class="small loadAgain" data-i18n="load.again">Reload the page</button></p>
   <p id="summary"></p>
 
   <details class="panel" id="sessionPanel">

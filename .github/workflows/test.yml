@@ -74,6 +74,11 @@ jobs:
       - name: The page with the client, full screen in and out from a real click (test-page.mjs)
         run: node test-page.mjs dist/site "$RUNNER_TEMP/page"
         if: success() || failure()
+      - name: A file of the page that doesn't arrive, each in turn (test-missing.mjs, three parts side by side)
+        run: |
+          for i in 1 2 3; do PART=$i/3 node test-missing.mjs dist/site "$RUNNER_TEMP/missing-$i" > "$RUNNER_TEMP/missing-$i.log" 2>&1 & p[$i]=$!; done
+          r=0; for i in 1 2 3; do wait ${p[$i]} || r=1; cat "$RUNNER_TEMP/missing-$i.log"; done; exit $r
+        if: success() || failure()
       - name: The same with the click by script, test-page.mjs of 20261113.5 (shown, not failed)
         continue-on-error: true
         if: success() || failure()
