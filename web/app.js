@@ -96,7 +96,7 @@ const info = { started: 0, decoder: "–", transport: "–", server: "–", netB
 // (wasm abort, connection lost, tab crash or reload) leaves "running" or "crashed", and the next
 // start offers the log. Either way the Log's Last session tab holds it. Only the page log is kept: it never contains the password (/p:***), the
 // user (/u:***) or clipboard content.
-const ASK_KEY = "freerdp-web-ask";   // sessionStorage: this tab's next page asks for the password (letGo, below)
+const ASK_KEY = "freerdp-web-ask";   // sessionStorage: this tab's next page asks for the password (forgetPassword, below)
 const CRASH_KEY = "freerdp-web-lastlog", CRASH_LINES = 300;
 const crash = { lines: [], running: false, userEnded: false, timer: 0, endWatch: 0 };
 // the log lines of a session that ended cleanly (clientStuck(), below)
@@ -123,7 +123,7 @@ function sessionOver(code) {
   if ((code === undefined || code === 11) && reason && LOGGED_OFF.test(reason)) return SESSION_OVER[2];
   return SESSION_OVER[code === undefined && /ERRINFO_RPC_INITIATED_DISCONNECT_BY_USER/.test(reason ?? "") ? 11 : code];
 }
-// The ends after which nobody may come back in without the password: the page lets go of it (letGo, below). 11 also when
+// The ends after which nobody may come back in without the password: the page forgets it (forgetPassword, below). 11 also when
 // the log doesn't say which of the two it was
 const ASKS_AGAIN = new Set([SESSION_OVER[2], SESSION_OVER[10], SESSION_OVER[11]]);
 for (let c = 16; c <= 26; c++) SESSION_OVER[c] = { i18n: "over.licensing", text: "a licensing error on the server" };
@@ -742,7 +742,7 @@ $("direct").addEventListener("change", () => {
 });
 
 let autoconnect = loadSettings();
-// the page was loaded anew after an end that wants the password again (letGo): the form as it was, the cursor in the empty
+// the page was loaded anew after an end that wants the password again (forgetPassword): the form as it was, the cursor in the empty
 // field, and no connecting by itself
 try { if (sessionStorage.getItem(ASK_KEY)) { autoconnect = false; setTimeout(() => $("pass").focus(), 0); } sessionStorage.removeItem(ASK_KEY); } catch (e) { /* no storage */ }
 updateRoute();
@@ -3047,7 +3047,7 @@ function showEnd(text, canReconnect, local = null) {
 }
 // Everything in this page that holds the session's password: what Reconnect uses, the field, the offer to save it, the ended
 // client's own memory (FreeRDP's settings). The button then loads the page anew, with the cursor in the password's field
-function letGo(client) {
+function forgetPassword(client) {
   const password = again.take(HostsUI.selected);   // for the client's memory only
   again.forget(); clearTimeout(retry.timer); retry.count = 0; sessionPassword = "";
   $("pass").value = ""; HostsUI.declineSave(false); closeSaveBar();
@@ -3080,7 +3080,7 @@ function sessionEnded(unexpected, why = "") {
   clearInterval(certTimer); certKeep = null;
   if (modularClient()) connectStarted = false;   // an older client runs once
   if (crash.userEnded) { endCapture(); return; }
-  if (ASKS_AGAIN.has(why)) letGo(Module);
+  if (ASKS_AGAIN.has(why)) forgetPassword(Module);
   if (modularClient()) newClient();   // ready for Reconnect, while the bar says what happened
   // the browser itself says that this page may not reach this computer (the SSH tunnel's end, or a server here): the
   // same next time, no retry. Only on its own word: a tunnel that isn't running looks much the same otherwise
