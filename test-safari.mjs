@@ -4,7 +4,7 @@
 //     plain ws:// gateway: Safari connects
 //  B. the page over https (as the site), a plain ws://127.0.0.1 gateway: Safari blocks it (mixed
 //     content) and the page says so, without retrying
-//  C. the page over https, a wss:// gateway (one with a certificate, as freerdp.congzhang.li's): Safari
+//  C. the page over https, a wss:// gateway (one with a certificate, as gateway.example.com's): Safari
 //     connects
 // The gateways are WebSocket servers here that accept and then stay silent (no RDP server is needed).
 //

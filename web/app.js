@@ -2988,7 +2988,7 @@ const loopbackHost = (h) => /^(127\.\d+\.\d+\.\d+|localhost|\[::1\])$/i.test(h);
 // The gateway's WebSocket: wss:// when the address says so, or when this page is https and the gateway
 // is on another computer (a plain ws:// to it is blocked there in every browser: mixed content); else
 // ws://. A wss:// gateway needs a certificate the browser trusts for its name (Let's Encrypt), and is
-// the one way in from an iPhone (聪哥, 2026-11-15: freerdp.congzhang.li). Its port is 443 unless given.
+// the one way in from an iPhone (聪哥, 2026-11-15: gateway.example.com). Its port is 443 unless given.
 // Returns FreeRDP's /v: (host:port, no scheme) and whether the socket is wss://.
 function gatewayRoute(address, direct = false) {
   const a = String(address).trim();

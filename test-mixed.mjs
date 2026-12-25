@@ -62,7 +62,7 @@ await new Promise((r) => gateway.listen(wsPort, "127.0.0.1", r));
 // localhost may resolve to ::1 first: the gateway answers there too (the button opens localhost)
 const gateway6 = net.createServer((c) => gateway.emit("connection", c));
 await new Promise((r) => { gateway6.once("error", () => r()); gateway6.listen(wsPort, "::1", r); });
-// a gateway with a certificate (wss://), as freerdp.congzhang.li's will be: the page's address says wss://
+// a gateway with a certificate (wss://), as gateway.example.com's will be: the page's address says wss://
 let reachedTls = 0;
 const tlsGateway = createHttpsServer({ key: readFileSync(`${dir}/key.pem`), cert: readFileSync(`${dir}/cert.pem`) });
 tlsGateway.on("upgrade", (q, c) => {
