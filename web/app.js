@@ -818,6 +818,7 @@ function moduleConfig() {
   onExit(code) {
     if (crash.abandoned === m) { log("[page] the client the page had ended exited now: " + code); return; }
     status("exited: " + code, "status.exited", { code }); log("[page] exit code " + code); window.__freerdpExit = code;
+    pictureGone(); retry.ended = code === ENDED_BY_SERVER;
     conn.refused = refusedBeforePicture();   // read here: the next client brings its own counters
     const over = sessionOver(code);   // the session itself ended: no reconnecting on its own
     if (code !== 0 && !over && !conn.refused) ownLog.owed = true;   // show the reason, unless the page connects again
@@ -2792,7 +2793,7 @@ async function connect(againPassword = null, retrying = false) {
     placeToolbar();
     // the page's own retry leaves someone reading the Log alone: a drop is when it matters most
     if (!retrying || logView.following) { if (!retrying || !ownLog.byHand) $("logPanel").open = false; $("canvas").focus(); }
-    Object.assign(ownLog, { shown: false, owed: false });
+    Object.assign(ownLog, { shown: false, owed: false }); retry.ended = false; if (againPassword === null) retry.stood = false;
     crash.running = true; crash.userEnded = false; crashStore("running"); connLog.length = 0; conn.began = Date.now(); conn.paints = codecReading(); conn.refused = false; conn.mixed = null; conn.opened = false;
     crash.timer = setInterval(() => crashStore("running"), 5000);
     // callMain is one-shot. FreeRDP copies argv into its runtime settings; JS drops its copies.
@@ -2997,10 +2998,12 @@ function deadTick() {
 setInterval(deadTick, 1000);
 // FreeRDP itself retries a dropped network (+auto-reconnect, vault.js) within the same client;
 // when that client gives up and ends, the page starts a new one: after 2, 4, 8… s, up to 8 times
-const retry = { count: 0, timer: 0, max: 8, waits: false, since: 0, stood: false };
+const retry = { count: 0, timer: 0, max: 8, waits: false, since: 0, stood: false, ended: false };
 // A session that lived starts the count over: 10 s from its picture to its break, as in the client. The size of a picture
 // alone says little: the client writes it also when the server ends the connection right after the login
-const LIVED_MS = 10000;
+// The client ends with this code when the server closed the connection right after the login, and it has counted these
+// logins itself: the page adds none. After a desktop that was there (stood) the person may try again, one login a click
+const LIVED_MS = 10000, ENDED_BY_SERVER = 164;
 const pictureGone = () => { if (retry.since && Date.now() - retry.since >= LIVED_MS) { retry.count = 0; retry.stood = true; } retry.since = 0; };
 // A server that checks the password after the connection sequence (FreeRDP's shadow server, over
 // TLS) cannot say why: FreeRDP's clients don't announce Set Error Info, so a wrong password only
@@ -3050,7 +3053,7 @@ function mixedBlocked(url) {
 const codecReading = () => { const cs = window.freerdpCodecStats;
   return cs && typeof Module._freerdp_web_codec_stats === "function" ? cs.read(Module.HEAPU8, Module._freerdp_web_codec_stats()) : null; };
 // the server ended this connection before it showed anything: the password, most likely
-const refusedBeforePicture = () => connLog.some((l) => HUNG_UP.test(l)) && Date.now() - conn.began < HUNG_UP_MS &&
+const refusedBeforePicture = () => (connLog.some((l) => HUNG_UP.test(l)) || (retry.ended && !retry.stood)) && Date.now() - conn.began < HUNG_UP_MS &&
   window.freerdpCodecStats?.paintedNothing(conn.paints, codecReading()) === true;
 const LOGON_FAILED = /ERRCONNECT_(LOGON_FAILURE|WRONG_PASSWORD|ACCESS_DENIED|ACCOUNT_\w+|PASSWORD_\w+|NO_OR_MISSING_CREDENTIALS)|credentials do not work/;
 function showEnd(text, canReconnect, local = null) {
@@ -3200,7 +3203,7 @@ function sessionEnded(unexpected, why = "") {
       : t("end.noTunnel", `Nothing answers at ${address}. Is the SSH tunnel running?`, { address }), true);
     return;
   }
-  if (unexpected && canAgain && retry.count < retry.max) {
+  if (unexpected && canAgain && !retry.ended && retry.count < retry.max) {
     const wait = Math.min(30, 2 ** ++retry.count);
     showEnd(t("end.retry", `Connection lost. Reconnecting in ${wait} s (try ${retry.count} of ${retry.max})…`, { wait, n: retry.count, max: retry.max }), true);
     retry.waits = true; closeOwnLog();
