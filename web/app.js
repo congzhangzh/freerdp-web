@@ -735,6 +735,9 @@ updateRoute();
 $("canvas").addEventListener("contextmenu", (e) => e.preventDefault());
 $("canvas").addEventListener("mousedown", () => $("canvas").focus());
 let runtimeReady = false, runtimeFailed = false, connectStarted = false;
+// The client puts the server's name on the tab (its window's title). Once the session is over, however it ended, the
+// page puts its own back; while the page reconnects by itself the name stays: for the person it is the same session.
+const ownTitle = document.title;
 let resolveRuntime;
 let runtime = new Promise(resolve => { resolveRuntime = resolve; });
 const HOTKEY_DIR = "/config";
@@ -2754,7 +2757,7 @@ async function connect(againPassword = null, retrying = false) {
     if (againPassword === null) { document.body.classList.remove("session"); syncHeader(); }
     if (!handedToWasm) { connectStarted = false; $("go").disabled = !runtimeReady; }
     if (e.focus) setTimeout(() => $(e.focus)?.focus(), 0);   // the field to fill in, once the form is back
-    if (againPassword !== null) showEnd(t("end.notAgain", "Not reconnected: " + e.message, { why: e.message }), true);
+    if (againPassword !== null) { document.title = ownTitle; showEnd(t("end.notAgain", "Not reconnected: " + e.message, { why: e.message }), true); }
   }
 }
 
@@ -2980,6 +2983,7 @@ function showEnd(text, canReconnect, local = null) {
   $("endBar").hidden = false;
 }
 function sessionEnded(unexpected, why = "") {
+  const named = document.title; document.title = ownTitle;
   dropOver();
   try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
   clearInterval(certTimer); certKeep = null;
@@ -3066,7 +3070,7 @@ function sessionEnded(unexpected, why = "") {
   if (unexpected && canAgain && retry.count < retry.max) {
     const wait = Math.min(30, 2 ** ++retry.count);
     showEnd(t("end.retry", `Connection lost. Reconnecting in ${wait} s (try ${retry.count} of ${retry.max})…`, { wait, n: retry.count, max: retry.max }), true);
-    retry.timer = setTimeout(() => reconnect(true), wait * 1000);
+    retry.timer = setTimeout(() => reconnect(true), wait * 1000); document.title = named;
     return;
   }
   endCapture();
