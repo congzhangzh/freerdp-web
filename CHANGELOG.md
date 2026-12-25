@@ -15,6 +15,26 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261225.3
+
+- The newest copy wins: the page no longer writes the session's older copy over a newer one, here or there, also when
+  the write ends late or you copied in another window. While the session's copy is being written, the page looks every
+  250 ms for a copy made here.
+- When the page can't read the clipboard (Firefox, Safari, or not allowed) and you were in another window, it doesn't
+  write the session's copy over yours; it says so.
+- A picture copied here goes to the session once, also when the page looks twice at the same moment.
+- A part of the page that doesn't load is said, with a button that reloads the page (en, zh, ja, fr).
+- The start-up window stays closed once Connect was pressed, also when the list of demos comes later.
+- The client's binary carries the page's version in its address, so an update no longer starts the old client. It works
+  from the next version on.
+- `serve.py`: 128 connections may wait, not 5; Windows refused what came on top.
+- Known: copies within about a quarter of a second of each other, a copy made while a large one is being written, and
+  copying again exactly what is there already: copy again.
+- Known: while a full-HD picture is being written to the clipboard, the slowest letter took 83 ms, before 21 ms (99 of
+  100 under 49 ms, before 13 ms); the middle one 1 ms, as before.
+- Tests: the newest copy, in Chrome, and with text in Firefox, against a session played by the test; one text each way
+  in Chromium against a real xrdp. Safari and Edge not tried.
+
 ## 20261224.1
 
 - Repairs; see [the kit's release notes for this number](https://github.com/congzhangzh/rdp-release-kit/releases/tag/20261224.1).
