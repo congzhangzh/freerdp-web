@@ -15,6 +15,20 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261225.8
+
+- After a logout the page says "logged off", forgets the password and shows "Log in again" (en, zh, ja, fr). The same
+  when the server says that the session was disconnected on purpose, or that it wants the password again. The
+  password is overwritten in the ended client's memory too.
+- The page reads the server's reason in FreeRDP's log: the client has one exit code for a logout and a disconnect.
+- Through a gateway FreeRDP now reads what the browser has received before the connection ends, for 5 seconds at most.
+  In our tests on GNOME no logout was missed there any more, with an older server too.
+- Over QUIC, what the browser received last reaches FreeRDP before the end does. Together with the kit's server 20261225.8,
+  which waits for that; with an older server the page can still miss a logout.
+- A lost line is as before: the page connects again by itself, and Reconnect doesn't ask for the password.
+- A password saved in the page's own vault stays saved there, behind the passkey, as before.
+- A password saved in the browser's own password manager may be filled in again by the browser.
+
 ## 20261225.6
 
 - The page says what the server does today: port 3388, and straight from the browser to a Linux computer (WebTransport);
