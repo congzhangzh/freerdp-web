@@ -117,7 +117,15 @@ if (hasDemo) {
   await ev("document.getElementById('splashSkip').click(), true");
   check("Skip closes it, and the Demo link stays", !await splashShown() && await ev("!document.getElementById('demoOpen').hidden"));
   // each demo has an address: #intro the first, #<id> that one; the address bar follows the tabs
-  const tabs = await ev("[...document.querySelectorAll('#splashTabs [role=tab]')].map(a => a.hash)");
+  // the row holds the open group's demos, and one without a video yet has no address: the first group with three is used
+  const row = () => ev("[...document.querySelectorAll('#splashTabs [role=tab]')].map(a => a.hash)");
+  let tabs = await row();
+  const first = tabs[0];
+  for (const h of await ev("[...document.querySelectorAll('#splashGroups [role=tab]')].map(a => a.hash)")) {
+    if (tabs.slice(0, 3).filter(Boolean).length === 3) break;
+    await ev(`location.hash = ${JSON.stringify(h)}, true`); await sleep(300); tabs = await row();
+  }
+  if (await splashShown()) await ev("document.getElementById('splashSkip').click(), true");
   const selected = () => ev("[...document.querySelectorAll('#splashTabs [role=tab]')].findIndex(a => a.getAttribute('aria-selected') === 'true')");
   await ev(`location.hash = ${JSON.stringify(tabs[1])}, true`); await sleep(300);
   check(`${tabs[1]} opens that demo`, await splashShown() && await selected() === 1 && await ev("location.hash") === tabs[1]);
@@ -128,7 +136,7 @@ if (hasDemo) {
   await ev("document.getElementById('splashSkip').click(), true");
   check("closing drops the address", !await splashShown() && await ev("location.hash") === "");
   await ev("location.hash = '#intro', true"); await sleep(300);
-  check("#intro opens the first demo", await splashShown() && await selected() === 0 && await ev("location.hash") === tabs[0]);
+  check("#intro opens the first demo", await splashShown() && await selected() === 0 && await ev("location.hash") === first);
   check("the demo's link is shown under it, as the address bar has it",
     await ev("document.getElementById('splashLink').href === location.href && document.getElementById('splashLink').textContent.endsWith(location.hash)"));
   // a demo's file name (its address before the kit's anchors) leads to it, under its lasting address
@@ -139,7 +147,7 @@ if (hasDemo) {
   check(`#${file} leads to that demo, at ${tabs[2]}`, await selected() === 2 && await ev("location.hash") === tabs[2]);
   await ev("document.getElementById('splashSkip').click(), true");
   await ev("location.hash = '#no-such-demo', true"); await sleep(300);
-  check("an anchor no demo has opens the first", await splashShown() && await selected() === 0 && await ev("location.hash") === tabs[0]);
+  check("an anchor no demo has opens the first", await splashShown() && await selected() === 0 && await ev("location.hash") === first);
   await ev("document.getElementById('splashSkip').click(), true");
 } else {
   await sleep(500);
@@ -191,9 +199,9 @@ const hint3388 = await hint("portHint");
 check("3388 typed as the gateway: the hint says it is FreeRDP's server itself, never 'not a gateway'",
   /FreeRDP's server itself/.test(hint3388) && /Server above/.test(hint3388) && !/not a gateway/.test(hint3388), hint3388);
 await type("gateway", "192.0.2.4:3389");
-check("3389 typed as the gateway: an RDP port, named on the xrdp path", /not a gateway/.test(await hint("portHint")) && /xrdp/.test(await hint("portHint")));
+check("3389 typed as the gateway: an RDP port, and the hint names websockify's", /not a gateway/.test(await hint("portHint")) && /websockify's port/.test(await hint("portHint")), await hint("portHint"));
 await type("gateway", ""); await type("server", "192.0.2.4:3390");
-check("3390 typed as the server: xrdp's gateway, which goes in Advanced", /xrdp's WebSocket gateway/.test(await hint("serverHint")));
+check("3390 typed as the server: a WebSocket gateway, which goes in Advanced", /WebSocket gateway/.test(await hint("serverHint")) && /Advanced/.test(await hint("serverHint")), await hint("serverHint"));
 await type("server", "192.0.2.4:3388");
 check("the server on 3388 without hashes: the hint says the ready link fills them", /rdp-kit-server link/.test(await hint("serverHint"))
   && await hint("portHint") === "" && await ev("document.getElementById('hopEnd').textContent") === "192.0.2.4:3388");

@@ -327,9 +327,9 @@ test("learn: through a loopback gateway with no server-named address, no WebTran
 
 test("address spaces as Chrome ranks them for Local Network Access", () => {
   for (const h of ["127.0.0.1", "localhost", "[::1]", "a.localhost"]) assert.strictEqual(W.addressSpace(h), "loopback", h);
-  for (const h of ["10.1.2.3", "192.168.1.20", "172.16.0.1", "172.31.9.9", "169.254.1.1", "[fd00::2]", "fe80::1", "nas.local"])
+  for (const h of ["10.1.2.3", "192.168.1.20", "172.16.0.1", "172.31.9.9", "169.254.1.1", "100.64.0.1", "100.127.255.254", "[fd00::2]", "fe80::1", "nas.local"])
     assert.strictEqual(W.addressSpace(h), "local", h);
-  for (const h of ["172.32.0.1", "8.8.8.8", "example.github.io", "100.64.0.1", "[2001:db8::1]"]) assert.strictEqual(W.addressSpace(h), "public", h);
+  for (const h of ["172.32.0.1", "8.8.8.8", "example.github.io", "100.63.0.1", "100.128.0.1", "[2001:db8::1]"]) assert.strictEqual(W.addressSpace(h), "public", h);
 });
 test("localAccess: asked only from a more public page; its state read; a long wait while Chrome asks", async () => {
   const perms = (states) => ({ query: async ({ name }) => { if (!(name in states)) throw new TypeError("no such permission"); return { state: states[name] }; } });
@@ -342,8 +342,10 @@ test("localAccess: asked only from a more public page; its state read; a long wa
   assert.strictEqual(await W.localAccess(local, "example.github.io", true, perms({})), null);   // a browser without it
   assert.strictEqual(await W.localAccess(host(), "example.github.io", true, perms({ "local-network": "prompt" })), null);   // a public server
   assert.strictEqual(await W.localAccess(host({ transport: "websocket" }), "example.github.io", true, perms({ "local-network": "prompt" })), null);
-  const loop = await W.localAccess(host({ wtAddress: "127.0.0.1:3388" }), "10.0.0.9", true, perms({ "loopback-network": "prompt" }));
-  assert.strictEqual(loop.space, "loopback");   // a local page to this machine asks too
+  const loop = await W.localAccess(host({ wtAddress: "127.0.0.1:3388" }), "example.github.io", true, perms({ "loopback-network": "prompt" }));
+  assert.strictEqual(loop.space, "loopback");
+  // Chrome holds local and loopback for equal: a page on the local network is not asked for this machine
+  assert.strictEqual(await W.localAccess(host({ wtAddress: "127.0.0.1:3388" }), "10.0.0.9", true, perms({ "loopback-network": "prompt" })), null);
 });
 
 // his fault 3 (2026-12-12): FreeRDP's server alone (its ready link: no gateway) is WebTransport only in

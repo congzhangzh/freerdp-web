@@ -141,7 +141,9 @@ check("an older install.json's sessions stay one line", old.includes("Sessions: 
 const pres = await ev("[...document.querySelectorAll('#kit .copyable')].map((c) => [c.querySelector('pre').textContent, !!c.querySelector('button[data-copy]')])");
 const usable = want.linux.filter((l) => l.url.startsWith("https:"));
 const kitServer = ["uvx rdp-kit-server install", "uvx rdp-kit-server doctor", "uvx rdp-kit-server uninstall"];
-const commands = [...kitServer, ...usable.map((l) => l.command), want.linux[0].kickstart, want.linux[0].remove,
+// on Linux also the way straight from a browser: installed on a private address with QUIC, then the ready link
+const kitLinux = [kitServer[0], "uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic", "uvx rdp-kit-server link", ...kitServer.slice(1)];
+const commands = [...kitLinux, ...usable.map((l) => l.command), want.linux[0].kickstart, want.linux[0].remove,
   want.server[0].command, want.server[0].more[0].command, want.server[1].command, want.server[2].command, want.server[3].command, want.start,
   ...kitServer, want.windows.command, want.windows.remove,
   ...kitServer, want.mac[0].command, want.mac[1].command, "launchctl kickstart -k gui/$(id -u)/org.freerdp.shadow", want.mac[0].remove,
@@ -150,7 +152,7 @@ check("every command, the more ones and the start one, has a Copy button", JSON.
   `${pres.length} commands`);
 // what the button hands the clipboard (the system clipboard stays untouched)
 await ev("window.__copied = null; navigator.clipboard.writeText = async (t) => { window.__copied = t; }; true");
-const copyAt = 3 + usable.length + 2 + 3;   // the Fedora 45 card's: after rdp-kit-server's three, the Linux host's commands, and Debian's two and Ubuntu's
+const copyAt = kitLinux.length + usable.length + 2 + 3;   // the Fedora 45 card's: after rdp-kit-server's five, the Linux host's commands, and Debian's two and Ubuntu's
 await ev(`document.querySelectorAll('#kit .copyable button')[${copyAt}].click(), true`); await sleep(300);
 const copied = String(await ev("window.__copied"));
 check("Copy copies the command exactly", copied === want.server[2].command && await ev(`document.querySelectorAll('#kit .copyable button')[${copyAt}].textContent`) === "Copied", copied.slice(0, 60));
@@ -167,12 +169,13 @@ check("the Linux host: a card per processor (a link that is not https left out),
   && await ev(`${JSON.stringify(usable.map((l) => l.url))}.every((u) => [...document.querySelectorAll('#linux a')].some((a) => a.href === u))`));
 check("no session manager without its field", await ev("!document.getElementById('session-manager')"));
 for (const [system, extra] of [["linux", "On Linux it picks the way itself"], ["windows", ""], ["macos", "Then allow FreeRDP Shadow"]])
-  check(`${system}: rdp-kit-server first (install, doctor, uninstall), then "Or step by step"`,
+  check(`${system}: rdp-kit-server first (install, doctor, uninstall; on Linux the browser's way too, elsewhere the gateway's), then "Or step by step"`,
     await ev(`(() => { const p = document.getElementById('${system}'); const h = [...p.querySelectorAll('h3')];
       return h[0]?.id === '${system}-kit' && h[0].textContent === 'The easy way: rdp-kit-server' && h[1]?.id === '${system}-steps' && h[1].textContent === 'Or step by step'; })()`) === true
     && same(await ev(`(() => { const out = []; let e = document.getElementById('${system}-kit').nextElementSibling;
       while (e && e.id !== '${system}-steps') { if (e.matches('.copyable')) out.push(e.querySelector('pre').textContent); e = e.nextElementSibling; } return out; })()`),
-      ["uvx rdp-kit-server install", "uvx rdp-kit-server doctor", "uvx rdp-kit-server uninstall"])
+      system === "linux" ? kitLinux : kitServer)
+    && await ev(`!!document.getElementById('${system}-kit').parentElement.querySelector('a[href="safety.html#gateway"]')`) === (system !== "linux")   // the others: by a gateway
     && (!extra || (await ev(`document.getElementById('${system}-kit').parentElement.textContent`)).includes(extra)));
 check("Windows: its tab has its own Remote Desktop and the shadow server, the archive linked",
   await ev("document.querySelectorAll('#windows h3').length") === 4 && await ev(`[...document.querySelectorAll('#windows a')].some((a) => a.href === ${JSON.stringify(want.windows.url)})`));

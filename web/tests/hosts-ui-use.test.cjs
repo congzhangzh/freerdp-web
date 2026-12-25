@@ -104,5 +104,5 @@ test("openReadyLink(): the server's ready link fills the Server (its WebTranspor
   const kept = saved().hosts.find((x) => x.id === h.id);
   assert.equal(kept.wtAddress, "192.0.2.9:3388"); assert.equal(kept.host, ""); assert.equal(kept.transport, "quic");
   assert.equal(H.serverAddress(kept), "192.0.2.9:3388");
-  assert.ok(!/3389|3390/.test(JSON.stringify(kept)));
+  assert.ok(!/3389|3390/.test(JSON.stringify({ ...kept, id: "" })));
 });
