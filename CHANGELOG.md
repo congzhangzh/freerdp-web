@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261226.2
+
+- An Allow that comes late in Chrome's question about apps on this device or the local network: the page connects once
+  more by itself. The gateway (websockify) hangs up on a silent line after 3 seconds, and Chrome keeps the line silent
+  while it asks. Once per Connect or click, never after Block, the question's X or Disconnect.
+- A server that is silent over QUIC is named by the page's own timer; a unit test no longer goes red by a millisecond.
+  For visitors nothing changes.
+
 ## 20261226.1
 
 - The bar says "Reconnecting…" again while FreeRDP itself connects again. The page waited for a log line by the name of
