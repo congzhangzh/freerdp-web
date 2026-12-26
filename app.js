@@ -2653,7 +2653,7 @@ async function connect(againPassword = null, retrying = false) {
   checkSelection();
   // Chrome's Local Network Access, before WebTransport to a private or loopback address (wt-shim.js):
   // said now, so the visitor knows the browser's question is part of connecting
-  conn.lna = conn.lnaGateway = null;
+  conn.lna = conn.lnaGateway = null; if (!retrying) conn.allowedLate = false;
   try { conn.lna = await FreeRDPWebTransport.localAccess(HostsUI.current(), location.hostname, typeof WebTransport === "function" && window.isSecureContext !== false); }
   catch (e) { log("[page] local network permission not readable: " + e.message); }
   // the gateway's own address asks the same question (the SSH tunnel's end on this computer, mostly)
@@ -3201,6 +3201,12 @@ function sessionEnded(unexpected, why = "") {
     showEnd(conn.lnaGateway?.state === "prompt"
       ? t("end.noTunnelAsk", `Nothing answers at ${address}. Is the SSH tunnel running? If your browser asks about apps on this device, choose Allow.`, { address })
       : t("end.noTunnel", `Nothing answers at ${address}. Is the SSH tunnel running?`, { address }), true);
+    // Chrome opens the line at once and keeps it silent while it asks; a gateway (websockify) hangs up on a silent line after
+    // 3 s, so an Allow after that came too late. Allowed by now: once more by itself. No line ever stood, so nobody was logged in
+    if (canAgain && conn.lnaGateway?.waitMs && conn.lnaGateway.state === "granted" && !conn.allowedLate) {
+      conn.allowedLate = true; log("[page] the browser's question was answered after the gateway had hung up: connecting once more");
+      Promise.resolve().then(() => { if (again.has(HostsUI.selected)) reconnect(true); });   // after whoever called this is done
+    }
     return;
   }
   if (unexpected && canAgain && !retry.ended && retry.count < retry.max) {
