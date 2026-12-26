@@ -371,7 +371,7 @@
       async _start() {
         let timer = 0;
         const silentMs = p.silentMs || SILENT_MS;
-        let began = Date.now(), asking = !!p.waitMs, over = false, answered = false;
+        let began = Date.now(), asking = !!p.waitMs, over = false, answered = false, ranOut = false;
         try {
           const options = p.hashes.length ? { serverCertificateHashes: p.hashes.map((value) => ({ algorithm: "sha-256", value })) } : {};
           this._wt = new WebTransport(p.url, options);
@@ -382,7 +382,7 @@
           const ready = this._wt.ready;
           const wait = p.waitMs || (p.fallback ? TIMEOUT_MS : silentMs);   // longer while Chrome asks for the local network (localAccess)
           let silent;
-          const late = new Promise((_, no) => { silent = no; timer = setTimeout(() => no(new Error(p.waitMs
+          const late = new Promise((_, no) => { silent = (e) => { ranOut = true; no(e); }; timer = setTimeout(() => silent(new Error(p.waitMs
             ? `no answer within ${wait / 1000} s (Chrome's "local network" question still open, or the server has no session for you yet?)`
             : `no answer within ${wait / 1000} s (the server has no session for you yet?)`)), wait); });
           // allowed: from here on the server is waited for, not the visitor
@@ -405,7 +405,7 @@
           // late is not always silent, on a slow line: a server that opened the session, or whose certificate the browser
           // refused, was there. (The browsers' other words fit a silent server too: reason, above.)
           const there = answered || /certificate/i.test(String(e?.message || e));
-          if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e), !there && !asking && Date.now() - began >= Math.min(SILENT_AFTER_MS, silentMs));
+          if (p.fallback) this._fallback(reason(e)); else this._fail(reason(e), !there && !asking && (ranOut || Date.now() - began >= SILENT_AFTER_MS));   // ranOut: our own wait is over; a timer may ring 1 ms early by this clock
           return;
         }
         this._wt.closed.then((info) => this._endedBy(info), (e) => this._ended(1006, reason(e)));
