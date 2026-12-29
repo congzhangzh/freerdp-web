@@ -448,9 +448,10 @@
     },
     onSelect(fn) { selectListener = fn; },
     openLink, openReadyLink, say,
-    // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options
-    update(patch) {
-      const h = current();
+    // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options.
+    // id: another host than the one on the form (the session's own)
+    update(patch, id = state.selected) {
+      const h = state.hosts.find((x) => x.id === id) ?? current();
       try { H.clean({ ...h, ...patch }); } catch (e) { say(e.message); return false; }
       Object.assign(h, patch); store(); render();
       return true;

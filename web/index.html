@@ -327,6 +327,7 @@
   <button id="tbFs">Full screen</button>
   <button id="tbScreens" title="The remote desktop on every screen: a window on each other screen shows its part" data-i18n-attr="title:tb.screensTitle" hidden>All screens</button>
   <button id="tbServerScreens" title="Which of the server's screens this session shows; a change applies at once, without reconnecting" data-i18n="tb.serverScreens" data-i18n-attr="title:tb.serverScreensTitle" hidden>Server screens ▾</button>
+  <button id="tbDevices" title="Sound, microphone and cameras in this session; a change applies at once" data-i18n="tb.devices" hidden>Devices ▾</button>
   <button id="tbCapture" title="Capture the mouse and keyboard; Ctrl + Alt releases them" data-i18n="tb.capture" data-i18n-attr="title:tb.captureTitle">Capture</button>
   <button id="tbInfo" title="This session: the server, the codecs in use, decoding, frame rate, network" data-i18n="tb.info" data-i18n-attr="title:tb.infoTitle">Info</button>
   <button id="tbAbout" title="This client: its version and what it was built with" data-i18n="tb.about" data-i18n-attr="title:tb.aboutTitle">About</button>
@@ -340,7 +341,9 @@
   <button role="menuitem" data-mode="span"><span data-i18n="screens.span">One wide desktop</span><small data-i18n="screens.spanSub">one monitor across all of them</small></button>
 </div>
 <div id="serverScreensMenu" role="menu" aria-label="Server screens" data-i18n-attr="aria-label:abilities.serverScreens" hidden></div>
+<div id="devicesMenu" role="menu" aria-label="Devices" data-i18n-attr="aria-label:set.devices" hidden></div>
 <div id="tbGrip" aria-hidden="true"></div>
+<div id="devMark" role="status"></div>
 <button id="tbFab" type="button" aria-label="Show the session toolbar" data-i18n-attr="aria-label:tb.fab">⋯</button>
 <div id="info" hidden><table id="infoTable"></table></div>
 <canvas id="canvas" tabindex="-1"></canvas>
@@ -351,6 +354,11 @@
     <button id="saveLater" class="small" data-i18n="save.later">Not now</button><button id="saveNever" class="small" data-i18n="save.never">Never for this host</button></span>
 </div>
 <div id="lnaBar" role="status" hidden></div>
+<div id="devBar" role="status" hidden>
+  <span id="devText"></span>
+  <span class="row" id="devAnswers"><button id="devUse" class="small primary" data-i18n="dev.use">Use</button>
+    <button id="devLater" class="small" data-i18n="dev.notNow">Not now</button></span>
+</div>
 <div id="endBar" role="alert" hidden>
   <span id="endText"></span>
   <div id="endFix" hidden>
@@ -394,7 +402,9 @@ sudo systemctl restart xrdp</pre><button id="endCopy" type="button" class="small
 <script src="codec-stats.js"></script>
 <script src="client-stats.js"></script>
 <script src="dead-watch.js"></script>
+<script src="devices.js"></script>
 <script src="app.js"></script>
+<script src="devices-ui.js"></script>
 <script src="demo-groups.js"></script>
 <script src="splash.js"></script>
 <script src="engine.js"></script>

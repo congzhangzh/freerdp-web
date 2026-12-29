@@ -3,7 +3,7 @@
 // generated ones of the same kind, so a hand-written /gfx:... never meets a generated /gfx.
 (function (root) {
   "use strict";
-  const DEFAULTS = Object.freeze({ audio: true, mic: false, camera: false, clipboard: true, codec: "auto", strategy: "recommended", scale: "auto", screens: "separate" });
+  const DEFAULTS = Object.freeze({ audio: true, mic: false, camera: false, camerasOff: "", clipboard: true, codec: "auto", strategy: "recommended", scale: "auto", screens: "separate" });
   // the Custom list a fresh page starts from (Least data's), kept apart from DEFAULTS: it matters
   // only while Video is Custom
   // what each kind of option looks like on the command line (FreeRDP accepts / + -)
@@ -139,7 +139,9 @@
     if (!(s.strategy in STRATEGIES)) s.strategy = DEFAULTS.strategy;
     s.scale = String(s.scale); if (!SCALES.includes(s.scale)) s.scale = DEFAULTS.scale;
     if (!SCREENS.includes(s.screens)) s.screens = DEFAULTS.screens;
-    s.audio = s.audio !== false; s.mic = s.mic === true; s.camera = s.camera === true; s.clipboard = s.clipboard !== false;
+    s.audio = s.audio !== false; s.mic = s.mic === true; s.camera = s.camera === true;
+    // the names of the cameras this host keeps off, a line each (devices.js); nothing without the camera
+    s.camerasOff = s.camera ? String(s.camerasOff ?? "") : ""; s.clipboard = s.clipboard !== false;
     return s;
   }
   // [kind, option] pairs for the settings, before Extra options are applied
