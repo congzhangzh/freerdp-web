@@ -15,6 +15,15 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261229.1
+
+- Devices on the session's toolbar: sound, microphone and each camera are switched while the session runs, without
+  connecting again. Off ends the browser's track at once. A camera plugged in meanwhile is offered (Use, Not now), never
+  taken by itself; one pulled out leaves the remote computer. Dots show what is in use. The choices are kept per host. It
+  needs the FreeRDP client of the same release (`sdl_web_devices.cpp`); with an older one: "From the next connection".
+- The microphone works again: the client's `audin_emscripten_worklet.js` was missing beside it (repaired in the release
+  kit's build), so no microphone opened.
+
 ## 20261226.2
 
 - An Allow that comes late in Chrome's question about apps on this device or the local network: the page connects once
