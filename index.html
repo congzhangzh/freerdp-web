@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<script src="load-watch.js?v=20261229.3"></script>
+<script src="load-watch.js?v=20261229.4"></script>
 <!-- threads need cross-origin isolation (COOP/COEP); on hosts that cannot send those headers,
      such as GitHub Pages, this service worker adds them (it does nothing where the server does) -->
 <script src="coi-serviceworker.js"></script>
@@ -14,9 +14,9 @@
 <meta property="og:image" content="https://raw.githubusercontent.com/congzhangzh/freerdp-web/main/docs/media/windows-host.jpg">
 <link rel="manifest" href=".well-known/manifest.webmanifest">
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css?v=20261229.3">
-<script src="theme.js?v=20261229.3"></script>
-<script src="i18n.js?v=20261229.3"></script>
+<link rel="stylesheet" href="ui.css?v=20261229.4">
+<script src="theme.js?v=20261229.4"></script>
+<script src="i18n.js?v=20261229.4"></script>
 </head>
 <body>
 <!-- the first visit's demo videos (splash.js); only where the site has them -->
@@ -327,6 +327,7 @@
   <button id="tbFs">Full screen</button>
   <button id="tbScreens" title="The remote desktop on every screen: a window on each other screen shows its part" data-i18n-attr="title:tb.screensTitle" hidden>All screens</button>
   <button id="tbServerScreens" title="Which of the server's screens this session shows; a change applies at once, without reconnecting" data-i18n="tb.serverScreens" data-i18n-attr="title:tb.serverScreensTitle" hidden>Server screens ▾</button>
+  <button id="tbDevices" title="Sound, microphone and cameras in this session; a change applies at once" data-i18n="tb.devices" hidden>Devices ▾</button>
   <button id="tbCapture" title="Capture the mouse and keyboard; Ctrl + Alt releases them" data-i18n="tb.capture" data-i18n-attr="title:tb.captureTitle">Capture</button>
   <button id="tbInfo" title="This session: the server, the codecs in use, decoding, frame rate, network" data-i18n="tb.info" data-i18n-attr="title:tb.infoTitle">Info</button>
   <button id="tbAbout" title="This client: its version and what it was built with" data-i18n="tb.about" data-i18n-attr="title:tb.aboutTitle">About</button>
@@ -340,7 +341,9 @@
   <button role="menuitem" data-mode="span"><span data-i18n="screens.span">One wide desktop</span><small data-i18n="screens.spanSub">one monitor across all of them</small></button>
 </div>
 <div id="serverScreensMenu" role="menu" aria-label="Server screens" data-i18n-attr="aria-label:abilities.serverScreens" hidden></div>
+<div id="devicesMenu" role="menu" aria-label="Devices" data-i18n-attr="aria-label:set.devices" hidden></div>
 <div id="tbGrip" aria-hidden="true"></div>
+<div id="devMark" role="status"></div>
 <button id="tbFab" type="button" aria-label="Show the session toolbar" data-i18n-attr="aria-label:tb.fab">⋯</button>
 <div id="info" hidden><table id="infoTable"></table></div>
 <canvas id="canvas" tabindex="-1"></canvas>
@@ -351,6 +354,11 @@
     <button id="saveLater" class="small" data-i18n="save.later">Not now</button><button id="saveNever" class="small" data-i18n="save.never">Never for this host</button></span>
 </div>
 <div id="lnaBar" role="status" hidden></div>
+<div id="devBar" role="status" hidden>
+  <span id="devText"></span>
+  <span class="row" id="devAnswers"><button id="devUse" class="small primary" data-i18n="dev.use">Use</button>
+    <button id="devLater" class="small" data-i18n="dev.notNow">Not now</button></span>
+</div>
 <div id="endBar" role="alert" hidden>
   <span id="endText"></span>
   <div id="endFix" hidden>
@@ -376,27 +384,29 @@ sudo systemctl restart xrdp</pre><button id="endCopy" type="button" class="small
   <pre id="log" tabindex="0" aria-label="Log" data-i18n-attr="aria-label:tb.log"></pre>
   <pre id="logLast" tabindex="0" aria-label="Last session" data-i18n-attr="aria-label:log.last" hidden></pre></details>
 </div>
-<script src="tt-policy.js?v=20261229.3"></script>
-<script src="tcp-shim.js?v=20261229.3"></script>
-<script src="wt-shim.js?v=20261229.3"></script>
-<script src="vault.js?v=20261229.3"></script>
-<script src="certs.js?v=20261229.3"></script>
-<script src="options.js?v=20261229.3"></script>
-<script src="keyboard.js?v=20261229.3"></script>
-<script src="screens.js?v=20261229.3"></script>
-<script src="clip-files.js?v=20261229.3"></script>
-<script src="abilities.js?v=20261229.3"></script>
-<script src="server-memory.js?v=20261229.3"></script>
-<script src="hosts.js?v=20261229.3"></script>
-<script src="hosts-ui.js?v=20261229.3"></script>
-<script src="about.js?v=20261229.3"></script>
-<script src="decode-stats.js?v=20261229.3"></script>
-<script src="codec-stats.js?v=20261229.3"></script>
-<script src="client-stats.js?v=20261229.3"></script>
-<script src="dead-watch.js?v=20261229.3"></script>
-<script src="app.js?v=20261229.3"></script>
-<script src="demo-groups.js?v=20261229.3"></script>
-<script src="splash.js?v=20261229.3"></script>
-<script src="engine.js?v=20261229.3"></script>
+<script src="tt-policy.js?v=20261229.4"></script>
+<script src="tcp-shim.js?v=20261229.4"></script>
+<script src="wt-shim.js?v=20261229.4"></script>
+<script src="vault.js?v=20261229.4"></script>
+<script src="certs.js?v=20261229.4"></script>
+<script src="options.js?v=20261229.4"></script>
+<script src="keyboard.js?v=20261229.4"></script>
+<script src="screens.js?v=20261229.4"></script>
+<script src="clip-files.js?v=20261229.4"></script>
+<script src="abilities.js?v=20261229.4"></script>
+<script src="server-memory.js?v=20261229.4"></script>
+<script src="hosts.js?v=20261229.4"></script>
+<script src="hosts-ui.js?v=20261229.4"></script>
+<script src="about.js?v=20261229.4"></script>
+<script src="decode-stats.js?v=20261229.4"></script>
+<script src="codec-stats.js?v=20261229.4"></script>
+<script src="client-stats.js?v=20261229.4"></script>
+<script src="dead-watch.js?v=20261229.4"></script>
+<script src="devices.js?v=20261229.4"></script>
+<script src="app.js?v=20261229.4"></script>
+<script src="devices-ui.js?v=20261229.4"></script>
+<script src="demo-groups.js?v=20261229.4"></script>
+<script src="splash.js?v=20261229.4"></script>
+<script src="engine.js?v=20261229.4"></script>
 </body>
 </html>

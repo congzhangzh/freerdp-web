@@ -376,14 +376,15 @@ const radio = (name) => document.querySelector(`input[name=${name}]:checked`)?.v
 const setRadio = (name, value) => { const r = document.querySelector(`input[name=${name}][value="${value}"]`); if (r) r.checked = true; };
 // Video's Custom list, as the host stores it; Least data and Least CPU show their own list
 let codecRows = FreeRDPOptions.normalize({}).codecs;
+let camerasOff = "";   // the cameras the host keeps off, switched in a session (devices-ui.js)
 function readSession() {
   return FreeRDPOptions.normalize({ audio: $("optAudio").checked, mic: $("optMic").checked,
-    camera: $("optCamera").checked && !$("optCamera").disabled, clipboard: $("optClipboard").checked,
+    camera: $("optCamera").checked && !$("optCamera").disabled, camerasOff, clipboard: $("optClipboard").checked,
     codec: radio("codec"), codecs: codecRows, strategy: radio("strategy"), scale: radio("scale"), screens: radio("screens") });
 }
 function showSession(session) {
   const s = FreeRDPOptions.normalize(session);
-  codecRows = s.codecs;
+  codecRows = s.codecs; camerasOff = s.camerasOff;
   $("optAudio").checked = s.audio; $("optMic").checked = s.mic; $("optCamera").checked = s.camera; $("optClipboard").checked = s.clipboard;
   setRadio("codec", s.codec); setRadio("strategy", s.strategy); setRadio("scale", s.scale); setRadio("screens", s.screens);
   setRadio("keys", FreeRDPKeyboard.get());
@@ -801,7 +802,10 @@ function moduleConfig() {
   // with All screens, the screens the canvas is split into (Separate screens; "All screens", below)
   freerdpMonitors: () => screensMonitors(),
   // the browser could not open a camera the server started (rdpecam "emscripten")
-  onFreerdpCameraError: (e) => log("[page] camera: " + (e?.name ? e.name + ": " + e.message : e)),
+  onFreerdpCameraError: (e, place) => { log("[page] camera: " + (e?.name ? e.name + ": " + e.message : e)); if (crash.abandoned !== m) globalThis.DevicesUI?.cameraFailed(e, place); },
+  // or its microphone (audin "emscripten"); and what the server takes and has open (devices-ui.js)
+  onFreerdpMicrophoneError: (e) => { if (crash.abandoned !== m) globalThis.DevicesUI?.micFailed(e); },
+  onFreerdpDevices: (live, recording) => { if (crash.abandoned !== m) globalThis.DevicesUI?.heard(live, recording); },
   onRuntimeInitialized() {
     runtimeReady = true; resolveRuntime(true);
     $("go").disabled = false; goReady = true; showGo(); status("ready", "status.ready"); window.freerdpPageReady = true;
@@ -829,7 +833,7 @@ function moduleConfig() {
   },
   onAbort(what) {
     if (crash.abandoned === m) { log("[page] the client the page had ended aborted now: " + what); return; }
-    runtimeFailed = true; resolveRuntime(false); HostsUI.lock(); log("[page] aborted: " + what); crashEnd(true, "wasm abort: " + what);
+    globalThis.DevicesUI?.stop(); runtimeFailed = true; resolveRuntime(false); HostsUI.lock(); log("[page] aborted: " + what); crashEnd(true, "wasm abort: " + what);
     // a client that never got ready: say so, or the button says "Loading…" for good (#368)
     // (not isolated on a first visit: once coi-serviceworker's reload has had its chance, tt-policy.js)
     if (!goReady) (window.freerdpAfterReloadChance ?? ((f) => f()))(() => {
@@ -2620,8 +2624,10 @@ async function connect(againPassword = null, retrying = false) {
   checkSelection();
   if (!await runtime) throw new Error(t("status.noRuntime", "WebAssembly runtime unavailable."));
   checkSelection();
-  // the cameras the client offers the server; each opens only when the server reads it
-  if (readSession().camera) { Module.freerdpCameraH264 = cameraH264 !== false; Module.freerdpCameras = await cameraList(); }
+  // the cameras of this browser; the client offers the server those that are on, each opens only when the server
+  // reads it. Without the host's Camera none is, and nothing is asked: they are listed for the session's Devices
+  Module.freerdpCameraH264 = cameraH264 !== false;
+  const cameras = await cameraList(readSession().camera);
   checkSelection();
   if ($("fs").checked) { if (filling || fillByDefault()) setFill(true); else await enterFullscreen(); }
   // SDL3 applies FreeRDP's windowed state with document.exitFullscreen(); the page owns full
@@ -2800,6 +2806,7 @@ async function connect(againPassword = null, retrying = false) {
     handedToWasm = true;
     try { writeHotkeys(); } catch (e) { log("[page] hotkeys not written, FreeRDP's defaults apply: " + e); }
     try { certsKept(args); } catch (e) { log("[page] the trusted certificates not written: " + e); }
+    try { globalThis.DevicesUI?.start(args, selectedId, cameras); } catch (e) { log("[page] devices: " + e); }
     try { Module.callMain(args); }
     catch (e) { if (e !== "unwind") log("[page] " + e); }
     finally { args.fill(""); sessionPassword = ""; HostsUI.lock(); }
@@ -3094,7 +3101,7 @@ async function wipe(client, text) {
   }
 }
 function sessionEnded(unexpected, why = "") {
-  retry.waits = false; pictureGone();
+  retry.waits = false; pictureGone(); globalThis.DevicesUI?.stop();
   const named = document.title; document.title = ownTitle;
   dropOver(); lnaBar("");
   try { certKeep?.(); } catch (e) { /* the client's files are gone */ }
@@ -3356,18 +3363,19 @@ async function askCamera() {
   }
 }
 $("optCamera").addEventListener("change", () => {
+  camerasOff = "";   // ticked by hand: all of them again
   if ($("optCamera").checked) askCamera(); else { cameraDenied = false; showCamera(); }
 });
-// the browser's cameras for the client (Module.freerdpCameras); names need the permission, which a
-// setting saved earlier may not have in this browser yet: ask then
-async function cameraList() {
+// the browser's cameras (devices-ui.js); names need the permission, which a setting saved earlier may not
+// have in this browser yet: ask then. Refused: what it threw, and the session starts without a camera
+async function cameraList(ask) {
+  let devs = [], refused = null;
   try {
-    let devs = await videoInputs();
-    if (!devs.some((d) => d.label)) { await cameraOnce(); devs = await videoInputs(); }
-    const list = devs.map((d) => ({ deviceId: d.deviceId, label: d.label }));
-    log("[page] cameras: " + (list.map((c) => c.label || "(no name)").join(", ") || "none, the browser's default"));
-    return list;
-  } catch (e) { log("[page] no camera list: " + (e?.name || e)); return []; }
+    if (navigator.mediaDevices) devs = await videoInputs();
+    if (ask && !devs.some((d) => d.label)) { await cameraOnce(); devs = await videoInputs(); }
+  } catch (e) { refused = e; }
+  log("[page] cameras: " + (devs.map((d) => d.label || "(no name)").join(", ") || "none") + (refused ? `; ${refused.name || refused}` : ""));
+  return { devs, refused };
 }
 // USB redirection (MS-RDPEUSB): WebUSB (navigator.usb: Chrome and Edge, a secure page) and a
 // client built with FreeRDP's urbdrc on libusb's WebUSB backend (Module._libusb_get_version

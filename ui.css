@@ -283,10 +283,10 @@ body.captured, body.captured * { cursor:none !important; }
   background:rgba(24,33,43,.92); color:#e3e9ef; font-size:13px; pointer-events:none; }
 /* after connecting: offer to keep the typed password in the passkey vault. It and the capture
    notice sit below the toolbar (--tbtop is 0 in full screen), never over its buttons */
-#saveBar, #endBar, #lnaBar { position:fixed; top:calc(var(--tbtop, 8px) + 52px); left:50%; transform:translateX(-50%); z-index:12;
+#saveBar, #endBar, #lnaBar, #devBar { position:fixed; top:calc(var(--tbtop, 8px) + 52px); left:50%; transform:translateX(-50%); z-index:12;
   display:flex; flex-wrap:wrap; align-items:center; gap:8px 12px; max-width:min(640px, calc(100vw - 32px)); padding:10px 14px;
   border-radius:8px; background:rgba(24,33,43,.95); color:#e3e9ef; font-size:13px; box-shadow:0 4px 16px rgba(0,0,0,.35); }
-#saveBar[hidden], #endBar[hidden], #lnaBar[hidden] { display:none; }
+#saveBar[hidden], #endBar[hidden], #lnaBar[hidden], #devBar[hidden], #devAnswers[hidden] { display:none; }
 #lnaBar { pointer-events:none; }
 /* files on their way, or ready to save: out of the way of the desktop's middle, a toolbar's reach away in full screen */
 #filesBar { position:fixed; right:16px; bottom:16px; z-index:12; display:flex; align-items:center; gap:10px; max-width:calc(100vw - 32px); padding:8px 8px 8px 14px; border-radius:8px; background:#1d2630; color:#fff; font-size:13px; box-shadow:0 2px 12px rgba(0,0,0,.45); }
@@ -298,8 +298,8 @@ body.captured, body.captured * { cursor:none !important; }
 #filesDrop { position:fixed; inset:0; z-index:13; display:flex; align-items:center; justify-content:center; background:rgba(47,111,222,.28); box-shadow:inset 0 0 0 4px #2f6fde; pointer-events:none; }
 #filesDrop[hidden] { display:none; }
 #filesDrop span { padding:12px 20px; border-radius:8px; background:#1d2630; color:#fff; font-size:16px; }
-#saveBar .row, #endBar .row { display:flex; gap:6px; }
-#saveBar button:not(.primary), #endBar button:not(.primary) { background:#34404d; color:#fff; border-color:#4a5866; }
+#saveBar .row, #endBar .row, #devBar .row { display:flex; gap:6px; }
+#saveBar button:not(.primary), #endBar button:not(.primary), #devBar button:not(.primary) { background:#34404d; color:#fff; border-color:#4a5866; }
 #hotkeyToast { top:calc(var(--tbtop, 8px) + 96px); max-width:min(640px, calc(100vw - 32px)); text-align:center; }
 #hotkeyToast[hidden] { display:none; }
 /* the last word of a connection (a certificate's two fingerprints to compare) is never covered by a session's hints */
@@ -328,12 +328,26 @@ body.captured, body.captured * { cursor:none !important; }
 .codec-list small.memory { grid-area:memory; color:var(--muted); font-style:italic; }
 #serverScreensTicks { display:flex; flex-direction:column; gap:4px; }
 /* Server screens: a tick per server screen (app.js, "W2") */
-#serverScreensMenu { position:fixed; z-index:13; display:flex; flex-direction:column; gap:3px; padding:4px; border-radius:8px;
+#serverScreensMenu, #devicesMenu { position:fixed; z-index:13; display:flex; flex-direction:column; gap:3px; padding:4px; border-radius:8px;
   background:rgba(24,33,43,.95); box-shadow:0 4px 14px rgba(0,0,0,.35); max-width:22em; }
-#serverScreensMenu[hidden] { display:none; }
-#serverScreensMenu button { font-size:12px; padding:6px 10px; border:0; border-radius:6px; background:#34404d; color:#fff; text-align:left; }
-#serverScreensMenu button:hover, #serverScreensMenu button:focus-visible { background:#2f6fde; }
-#serverScreensMenu small { display:block; padding:2px 6px; color:#d3dce5; font-size:11px; }
+#serverScreensMenu[hidden], #devicesMenu[hidden] { display:none; }
+#serverScreensMenu button, #devicesMenu button { font-size:12px; padding:6px 10px; border:0; border-radius:6px; background:#34404d; color:#fff; text-align:left; }
+#serverScreensMenu button:hover, #serverScreensMenu button:focus-visible, #devicesMenu button:hover, #devicesMenu button:focus-visible { background:#2f6fde; }
+#serverScreensMenu small, #devicesMenu small { display:block; padding:2px 6px; color:#d3dce5; font-size:11px; }
+/* Devices (devices-ui.js): red while the microphone is in use, green while a camera is; in the menu, on the toolbar's
+   button, on the round button, and at the top edge while the toolbar is hidden (there it never fades) */
+#devicesMenu .used::before, #tbDevices::before, #tbDevices::after, #tbFab::before, #tbFab::after, #devMark::before, #devMark::after {
+  content:none; display:inline-block; width:9px; height:9px; margin-right:5px; border-radius:50%; background:#e5484d; box-shadow:0 0 0 1px rgba(255,255,255,.7); }
+#devicesMenu .used::before { content:""; }
+#devicesMenu .used.cam::before, #tbDevices::after, #tbFab::after, #devMark::after { background:#30a46c; }
+#tbDevices::after { margin:0 0 0 5px; }
+body.dev-mic :is(#tbDevices, #tbFab, #devMark)::before, body.dev-cam :is(#tbDevices, #tbFab, #devMark)::after { content:""; }
+#tbFab::before, #tbFab::after { position:absolute; top:1px; left:1px; margin:0; }
+#tbFab::after { left:auto; right:1px; }
+#devMark { display:none; position:fixed; top:calc(env(safe-area-inset-top, 0px) + 7px); left:50%; z-index:10; width:32px; margin-left:-16px;
+  font-size:0; line-height:0; text-align:center; pointer-events:none; }
+#devMark::before, #devMark::after { margin:0 2px; }
+body.session.tbhide:is(.fs, .fill):not(.tbpinned) #devMark { display:block; }
 #serverScreensMenu small[hidden] { display:none; }
 #toolbar #tbPin { opacity:.55; } #toolbar #tbPin.on { opacity:1; background:#2f6fde; }
 /* connection info overlay, toggled from the toolbar */
