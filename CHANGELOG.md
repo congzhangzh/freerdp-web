@@ -21,7 +21,7 @@ idle).
   (`demo-groups.js` `next`). The groups and their words come from the release kit.
 - The first words of the page and the README: FreeRDP's own server on Linux, Windows and Mac first; xrdp is in
   the demos' last group, "Other servers".
-- `web/tests/demo-groups.test.cjs` follows the kit's new list (Soul is first; the Linux card has a film now).
+- `web/tests/demo-groups.test.cjs` and `test-demos.mjs` follow the kit's new list (Soul is first; the Linux card has a film now).
 
 ## 20261229.1
 

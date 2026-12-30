@@ -47,7 +47,7 @@ await send("Page.enable"); await send("Runtime.enable"); await send("Network.ena
 await send("Fetch.enable", { patterns: [{ urlPattern: ORIGIN + "/*" }] });
 await send("Page.addScriptToEvaluateOnNewDocument", { source: "if (location.protocol === 'http:' && !localStorage.getItem('freerdp-web-lang')) localStorage.setItem('freerdp-web-lang', 'en');" });
 
-const { groups } = JSON.parse(readFileSync(new URL("web/tests/fixtures/demo-groups.json", import.meta.url), "utf8")), GONE = "mac-host";
+const { groups } = JSON.parse(readFileSync(new URL("web/tests/fixtures/demo-groups.json", import.meta.url), "utf8")), GONE = "mac-host", FIRST = "web-soul";
 const ids = groups.flatMap((g) => ["web", "app"].flatMap((s) => g[s] || [])).map((d) => d.id).filter((x) => x && x !== GONE);
 const videos = ids.map((x) => ({ id: x, title: "Demo " + x, caption: "It shows " + x + ".", src: `demo/${x}.mp4`, poster: `demo/${x}.webp` }));
 const SAYS = { en: "This demo has no recording right now. Choose another one from the list.", zh: "这个演示目前没有录像。请从列表中选择另一个。",
@@ -61,13 +61,17 @@ check("a demo without a recording: its address says so, and no other demo plays"
 check("the list to choose from is there, its own group open, nothing chosen, Mac grey", g.groups.length === 5 && g.groups[0].endsWith("*") && g.tabs.includes("Mac-") && g.tabs.some((x) => x === "Windows") && !g.tabs.some((x) => x.includes("*")), g.tabs.join(", "));
 for (const l of ["zh", "ja", "fr", "en"]) { g = await language(l); check(`the sentence follows the language: ${l}`, g.says === SAYS[l] && !g.video && g.hash === "#" + GONE, g.says); }
 await click("#splashTabs [role=tab]"); g = await until((x) => x.video);
-check("a demo chosen from the list plays, with its own address and words", g.video && g.src === "demo/windows-host.mp4" && g.says === "It shows windows-host." && g.hash === "#windows-host" && g.copy === COPY.en, JSON.stringify(g));
+check("a demo chosen from the list plays, with its own address and words", g.video && g.src === `demo/${FIRST}.mp4` && g.says === `It shows ${FIRST}.` && g.hash === "#" + FIRST && g.copy === COPY.en, JSON.stringify(g));
 await ev(`(location.hash = "${GONE}", true)`); g = await until((x) => !x.video);
 check("the same address followed while the page is open", g.says === SAYS.en && !g.src && g.hash === "#" + GONE, JSON.stringify(g));
 await click("#splashSkip"); g = await until((x) => !x.open); const closed = !g.open && g.hash === ""; await click("#demoOpen"); g = await until((x) => x.open);
-check("Skip closes it and drops the address; Demo then opens the first", closed && g.video && g.hash === "#windows-host", JSON.stringify(g));
+check("Skip closes it and drops the address; Demo then opens the first", closed && g.video && g.hash === "#" + FIRST, JSON.stringify(g));
 for (const l of ["zh", "ja", "fr", "en"]) { g = await language(l); check(`Copy link follows the language while the window is open: ${l}`, same(l, g.copy) && g.video, g.copy); }
-for (const h of ["#no-such-demo", "#intro"]) { g = await open(h); check(`${h} opens the first`, g.video && g.hash === "#windows-host" && g.says === "It shows windows-host.", JSON.stringify(g)); }
+for (const h of ["#no-such-demo", "#intro"]) { g = await open(h); check(`${h} opens the first`, g.video && g.hash === "#" + FIRST && g.says === `It shows ${FIRST}.`, JSON.stringify(g)); }
+// Next leads from the first through every demo of the web page's side, Mac's left out, and back
+const row = groups.flatMap((x) => x.web).map((d) => d.id).filter((x) => ids.includes(x)), way = [];
+for (const want of [...row.slice(1), FIRST]) { await click("#splashNext"); g = await until((x) => x.hash === "#" + want, 2000); way.push(g.hash.slice(1)); }
+check("Next leads through every demo once and back to the first", way.join() === [...row.slice(1), FIRST].join(), way.join(", "));
 demo = { videos: videos.slice(0, 2), groups: [{ id: "x", title: "X", web: [{ id: GONE, title: "Mac" }] }] };
 g = await open("#" + GONE); check("a site whose groups have no recording at all: the flat list, and the same sentence", !g.groups.length && g.tabs.length === 2 && !g.tabs.some((x) => x.includes("*")) && g.says === SAYS.en && !g.video, JSON.stringify(g));
 
