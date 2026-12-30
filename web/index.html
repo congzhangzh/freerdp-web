@@ -8,9 +8,9 @@
 <script src="coi-serviceworker.js"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>FreeRDP Web</title>
-<meta name="description" content="Lightning-fast remote desktop in your browser: FreeRDP in WebAssembly. Show a computer's own screen with FreeRDP Shadow (Windows, Mac, Linux), or give each user a desktop of their own with xrdp. HEVC and AV1, nothing to install.">
+<meta name="description" content="Lightning-fast remote desktop in your browser: FreeRDP in WebAssembly. See and control your Linux, Windows or Mac computer from anywhere, with FreeRDP's own server. Nothing to install where you sit.">
 <meta property="og:title" content="FreeRDP Web">
-<meta property="og:description" content="Lightning-fast remote desktop in your browser: show a computer's own screen with FreeRDP Shadow (Windows, Mac, Linux), or give each user a desktop of their own with xrdp. HEVC and AV1, nothing to install. Free and open source.">
+<meta property="og:description" content="Lightning-fast remote desktop in your browser: see and control your Linux, Windows or Mac computer from anywhere, with FreeRDP's own server. Nothing to install where you sit.">
 <meta property="og:image" content="https://raw.githubusercontent.com/congzhangzh/freerdp-web/main/docs/media/windows-host.jpg">
 <link rel="manifest" href=".well-known/manifest.webmanifest">
 <link rel="icon" href="icon-256.png" type="image/png">
@@ -40,6 +40,7 @@
     <div class="row splash-foot">
       <p id="splashShare" class="splash-link hint">🔗 <a id="splashLink" href="#intro"></a>
         <button id="splashCopy" type="button" class="small">Copy link</button></p>
+      <button id="splashNext" type="button" hidden></button>
       <button id="splashStart" type="button" class="primary" data-i18n="splash.start">Start</button>
     </div>
   </div>
@@ -74,9 +75,9 @@
     here and you in the cloud.</figcaption>
 </figure>
 <!-- what this is, in one line, and who it is for -->
-<p class="tagline"><b data-i18n="tag.lead">Lightning-fast remote desktop in your browser:</b><span data-i18n="tag.rest"> show a computer's own screen with
-  FreeRDP Shadow (Windows, Mac, Linux), or give each user a desktop of their own with xrdp. The browser decodes the
-  video (HEVC and AV1); nothing to install.</span></p>
+<p class="tagline"><b data-i18n="tag.lead">Lightning-fast remote desktop in your browser:</b><span data-i18n="tag.rest"> see and control your Linux, Windows or Mac computer
+  from anywhere, with FreeRDP's own server. On Linux each person can have a desktop of their own. Nothing to install where
+  you sit: the browser decodes the video (HEVC and AV1).</span></p>
 <p class="tagline hint"><span data-i18n="tag.gift">A gift from a hobby to the world, for VDI, HPC, AI, VPS, research and the community:
   free and open source on </span><a href="https://github.com/congzhangzh/freerdp-web" target="_blank" rel="noopener">GitHub</a><span data-i18n="tag.giftEnd">.</span></p>
 

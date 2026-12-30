@@ -92,6 +92,14 @@
     $("splashFacts").textContent = [kitWords(v, "title"), ...G.recorded(v)].join(" · ");
     $("splashCaption").textContent = kitWords(v, "caption");
   }
+  // the way through the demos, group by group
+  function offerNext() {
+    const d = groups && current !== null ? G.next(groups, current) : null, b = $("splashNext"), title = d && kitWords(d, "title");
+    b.hidden = !d;
+    if (!d) return;
+    b.textContent = globalThis.FreeRDPi18n?.t("splash.next", `Next: ${title}`, { title }) ?? `Next: ${title}`;
+    b.onclick = () => choose(d.video);
+  }
   // a link, so a demo's address can be copied or opened in a new tab; a plain click stays here.
   // Without a video: grey, "not recorded yet"
   function tab(text, i, selected) {
@@ -110,6 +118,7 @@
     return a;
   }
   function draw() {
+    offerNext();
     const g = groups?.[group], shown = g && G.sideOf(g, side), focus = document.activeElement?.closest?.("#splashTabs, #splashGroups, #splashSides");
     $("splashGroups").hidden = $("splashSides").hidden = !g;
     if (g) {

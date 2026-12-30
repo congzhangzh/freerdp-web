@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20261230.1
+
+- The demos open with our own Linux desktop, Soul, and "Next" leads through all of them, group by group
+  (`demo-groups.js` `next`). The groups and their words come from the release kit.
+- The first words of the page and the README: FreeRDP's own server on Linux, Windows and Mac first; xrdp is in
+  the demos' last group, "Other servers".
+- `web/tests/demo-groups.test.cjs` follows the kit's new list (Soul is first; the Linux card has a film now).
+
 ## 20261229.1
 
 - Devices on the session's toolbar: sound, microphone and each camera are switched while the session runs, without

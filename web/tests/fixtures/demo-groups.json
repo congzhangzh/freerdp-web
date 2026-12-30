@@ -16,6 +16,21 @@
    },
    "web": [
     {
+     "id": "web-soul",
+     "title": "Linux, Soul",
+     "i18n": {
+      "zh": {
+       "title": "Linux，Soul"
+      },
+      "ja": {
+       "title": "Linux、Soul"
+      },
+      "fr": {
+       "title": "Linux, Soul"
+      }
+     }
+    },
+    {
      "id": "windows-host",
      "title": "Windows",
      "i18n": {
@@ -42,20 +57,6 @@
       },
       "fr": {
        "title": "Mac"
-      }
-     }
-    },
-    {
-     "title": "Linux",
-     "i18n": {
-      "zh": {
-       "title": "Linux"
-      },
-      "ja": {
-       "title": "Linux"
-      },
-      "fr": {
-       "title": "Linux"
       }
      }
     }
@@ -539,7 +540,8 @@
       }
      }
     }
-   ]
+   ],
+   "app": []
   }
  ]
 }

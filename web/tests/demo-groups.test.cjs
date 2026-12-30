@@ -19,13 +19,13 @@ test("the kit's list: five groups, at most six demos in a row, names of at most 
 test("groups and order are the kit's; every video is reachable, in its group", () => {
   const l = G.layout(demo());
   assert.deepEqual(l.map((g) => g.id), ["anywhere", "work", "fast", "connect", "others"]);
-  assert.equal(G.first(l[0], "web"), at("windows-host"));   // the page opens with Windows
+  assert.equal(G.first(l[0], "web"), at("web-soul"));   // the page opens with our own Linux desktop
   for (const id of ids) assert.ok(G.place(l, at(id)), id);
   assert.deepEqual(G.place(l, at("desktop-quic")), { group: 3, side: "app" });
 });
 test("a demo not recorded, or not on this site, is there without a video", () => {
   const l = G.layout(demo());
-  assert.equal(l[0].web.find((d) => d.title === "Linux").video, -1);
+  assert.equal(l[0].app.find((d) => d.title === "Mac").video, -1);
   const less = G.layout({ groups, videos: ids.filter((id) => id !== "mac-host").map(video) });
   assert.equal(less[0].web.find((d) => d.title === "Mac").video, -1);
 });
@@ -42,4 +42,12 @@ test("no groups, or none usable: the flat list, as before", () => {
 test("when and with which version, as far as the kit wrote it", () => {
   assert.deepEqual(G.recorded({ recorded: { recorded: "2026-12-18T15:16:14Z", freerdp: "20261218.4" } }), ["2026-12-18", "20261218.4"]);
   assert.deepEqual(G.recorded({ recorded: { host: "20261218.4," } }), []); assert.deepEqual(G.recorded({}), []);
+});
+test("Next leads through every demo of a side once, group by group, then back to the first", () => {
+  const l = G.layout(demo()), start = G.first(l[0], "web"), seen = [start];
+  for (let d = G.next(l, start); d.video !== start; d = G.next(l, d.video)) { seen.push(d.video); assert.ok(seen.length <= ids.length); }
+  const groupOf = seen.map((v) => G.place(l, v).group);
+  assert.deepEqual(groupOf, [...groupOf].sort((a, b) => a - b));
+  for (const g of l) for (const d of g.web) if (d.video >= 0) assert.ok(seen.includes(d.video), d.title);
+  assert.equal(G.next(G.layout({ groups, videos: [video("web-soul")] }), 0), null);   // one demo: nothing to lead to
 });

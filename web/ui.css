@@ -105,10 +105,12 @@ body.session .mascot { display:none; }
   .splash-tabs { flex-wrap:nowrap; overflow-x:auto; }
   .splash-tabs [role=tab] { white-space:nowrap; flex:none; }
 }
-.splash video { width:100%; aspect-ratio:16/9; background:#000; border-radius:6px; }
+/* never so tall that the words and the buttons under it (Next, Start) leave the window */
+.splash video { width:100%; aspect-ratio:16/9; max-height:max(180px, calc(100vh - 380px)); background:#000; border-radius:6px; }
 .splash .hint { margin:0; }
 .splash .row { justify-content:flex-end; }
 .splash .splash-foot { justify-content:space-between; }
+#splashNext { max-width:100%; }
 .splash-link { flex:1; min-width:0; overflow-wrap:anywhere; }
 .splash-link button { margin-left:6px; }
 
