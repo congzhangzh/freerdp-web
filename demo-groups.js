@@ -41,12 +41,22 @@
     const from = SIDES.flatMap((s) => group[s]).find((d) => d.video === video);
     return group[side].find((d) => d.video >= 0 && d.title === from?.title)?.video ?? first(group, side);
   };
+  // the demo after this one: along its row, then the next group's row on the same side (a group with nothing there: its
+  // other side), and from the last back to the first. { title, i18n, video }; null when there is no other
+  function next(groups, video) {
+    const at = place(groups, video);
+    if (!at) return null;
+    const rows = groups.map((g, i) => g[i === at.group ? at.side : sideOf(g, at.side)].filter((d) => d.video >= 0));
+    const all = [...rows.slice(at.group), ...rows.slice(0, at.group)].flat();
+    const d = all[(all.findIndex((x) => x.video === video) + 1) % all.length];
+    return d.video === video ? null : d;
+  }
   // when and with which version, as far as the kit wrote it: ["2026-12-18", "20261218.4"]
   const recorded = (v) => {
     const r = v.recorded || {}, date = String(r.date || r.recorded || "").match(/^\d{4}-\d\d-\d\d/), version = String(r.version || r.freerdp || "").match(/^\d{8}\.\d+/);
     return [date?.[0], version?.[0]].filter(Boolean);
   };
-  const api = { SIDES, fileId, idOf, layout, unrecorded, first, place, sideOf, across, recorded };
+  const api = { SIDES, fileId, idOf, layout, unrecorded, first, place, sideOf, across, next, recorded };
   root.FreeRDPDemoGroups = api;
   if (typeof module === "object" && module.exports) module.exports = api;
 })(globalThis);

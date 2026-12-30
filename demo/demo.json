@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-    "web": "web-20261230.2-00eaf091db29",
-    "xrdp": "xrdp-20261230.2-00eaf091db29",
+    "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+    "web": "web-20261230.4-35d310270b62",
+    "xrdp": "xrdp-20261230.4-35d310270b62",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -10,20 +10,20 @@
       "title": "xrdp + GNOME Wayland, AV1",
       "src": "demo/xrdp-gnome.mp4",
       "poster": "demo/xrdp-gnome.jpg",
-      "caption": "rdp-release-kit's xrdp with GNOME on Wayland, Fedora 45: sesman starts a GNOME session and xrdp sends it in AV1, decoded by the browser. The same visit, the terminal started from the search, then Firefox on the server with web video and WebGL, with sound. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "Our xrdp with the GNOME desktop: each person who logs in gets a desktop of their own. A terminal, then a web video and moving 3D, with sound (AV1, Fedora 45). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
-          "caption": "rdp-release-kit 的 xrdp，GNOME on Wayland，Fedora 45：sesman 启动一个 GNOME 会话，xrdp 以 AV1 发送画面，由浏览器解码。同样的流程：从搜索中打开终端，然后在服务器上的 Firefox 里播放网页视频和 WebGL，带声音。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "我们的 xrdp 配 GNOME 桌面：每个登录的人都有自己的桌面。先是终端，然后是网页视频和动态 3D，有声音（AV1，Fedora 45）。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
-          "caption": "rdp-release-kit の xrdp と Wayland 上の GNOME、Fedora 45 です。sesman が GNOME セッションを開始し、xrdp が AV1 で送り、ブラウザーがデコードします。同じ流れで、検索から端末を開き、サーバー上の Firefox で Web 動画と WebGL を音声付きで再生します。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "私たちの xrdp と GNOME デスクトップ。ログインした一人ひとりが自分のデスクトップを持ちます。端末、それから Web 動画と動く 3D を音声付きで（AV1、Fedora 45）。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
-          "caption": "Le xrdp de rdp-release-kit avec GNOME sous Wayland, Fedora 45 : sesman ouvre une session GNOME et xrdp l’envoie en AV1, décodé par le navigateur. La même visite : le terminal ouvert depuis la recherche, puis Firefox sur le serveur avec une vidéo web et du WebGL, avec le son. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "Notre xrdp avec le bureau GNOME : chaque personne qui se connecte a son propre bureau. Un terminal, puis une vidéo et de la 3D animée, avec le son (AV1, Fedora 45). Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "id": "xrdp-gnome",
@@ -37,23 +37,23 @@
       "title": "xrdp + GNOME Wayland, AV1, Two monitors",
       "src": "demo/xrdp-gnome-screens.mp4",
       "poster": "demo/xrdp-gnome-screens.jpg",
-      "caption": "The page's All screens on a computer with two screens, side by side: rdp-release-kit's xrdp with GNOME on Wayland, Fedora 45. Separate screens gives GNOME a monitor for each screen, the page's screen the primary, where the terminal stays; Super+Shift+Right moves it to the other screen, and closing the second screen's window brings one screen back.",
+      "caption": "Two screens on your computer, two on the remote desktop: All screens gives GNOME a monitor for each. A window moves from one to the other, and closing the second brings you back to one (our xrdp, Fedora 45).",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
           "title": "xrdp + GNOME Wayland，AV1，双显示器",
-          "caption": "页面的“所有屏幕”，在一台有两个并排屏幕的电脑上：rdp-release-kit 的 xrdp，GNOME on Wayland，Fedora 45。“独立屏幕”让 GNOME 为每个屏幕各建一个显示器，页面所在的屏幕是主屏，终端留在那里；Super+Shift+Right 把它移到另一个屏幕，关闭第二个屏幕的窗口后回到一个屏幕。"
+          "caption": "你的电脑有两个屏幕，远程桌面也有两个：“所有屏幕”为 GNOME 的每个屏幕各建一个显示器。窗口可以从一个移到另一个，关掉第二个就回到一个屏幕（我们的 xrdp，Fedora 45）。"
         },
         "ja": {
           "title": "xrdp + GNOME Wayland、AV1、2 画面",
-          "caption": "2 台の画面を並べたコンピューターで、ページの「すべての画面」を使います。rdp-release-kit の xrdp と Wayland 上の GNOME、Fedora 45 です。「別々の画面」では GNOME が画面ごとにモニターを持ち、ページのある画面がプライマリで、端末はそこに残ります。Super+Shift+Right で端末をもう一方の画面へ移し、2 台目の画面のウィンドウを閉じると 1 画面に戻ります。"
+          "caption": "パソコンに 2 画面、リモートデスクトップにも 2 画面。「すべての画面」を選ぶと、GNOME に画面ごとのモニターができます。ウィンドウは画面の間を移動でき、2 枚目を閉じると 1 画面に戻ります（私たちの xrdp、Fedora 45）。"
         },
         "fr": {
           "title": "xrdp + GNOME Wayland, AV1, deux écrans",
-          "caption": "« Tous les écrans » de la page, sur un ordinateur à deux écrans côte à côte : le xrdp de rdp-release-kit avec GNOME sous Wayland, Fedora 45. « Écrans séparés » donne à GNOME un moniteur par écran, celui de la page étant le principal, où le terminal reste ; Super+Maj+Droite le déplace sur l’autre écran, et fermer la fenêtre du deuxième écran ramène un seul écran."
+          "caption": "Deux écrans chez vous, deux sur le bureau à distance : « Tous les écrans » donne à GNOME un moniteur pour chacun. Une fenêtre passe de l’un à l’autre, et fermer le second ramène à un seul (notre xrdp, Fedora 45)."
         }
       },
       "id": "xrdp-gnome-screens",
@@ -66,20 +66,20 @@
       "title": "xrdp + KDE Plasma Wayland, AV1",
       "src": "demo/xrdp-kde.mp4",
       "poster": "demo/xrdp-kde.jpg",
-      "caption": "rdp-release-kit's xrdp with KDE Plasma on Wayland (KWin 6.8, Arch): sesman starts Plasma, KWin renders in software (no GPU) and xrdp sends it in AV1, decoded by the browser. The same visit, Konsole started from the launcher, then Firefox on the server with web video and WebGL, with sound. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "Our xrdp with the KDE Plasma desktop, on a computer without a graphics card: a terminal, then a web video and moving 3D, with sound (AV1, Arch Linux). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
-          "caption": "rdp-release-kit 的 xrdp，KDE Plasma on Wayland（KWin 6.8，Arch）：sesman 启动 Plasma，KWin 用软件渲染（无 GPU），xrdp 以 AV1 发送画面，由浏览器解码。同样的流程：从启动器打开 Konsole，然后在服务器上的 Firefox 里播放网页视频和 WebGL，带声音。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "我们的 xrdp 配 KDE Plasma 桌面，电脑没有显卡：先是终端，然后是网页视频和动态 3D，有声音（AV1，Arch Linux）。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
-          "caption": "rdp-release-kit の xrdp と Wayland 上の KDE Plasma（KWin 6.8、Arch）です。sesman が Plasma を開始し、KWin がソフトウェアで描画し（GPU なし）、xrdp が AV1 で送り、ブラウザーがデコードします。同じ流れで、ランチャーから Konsole を開き、サーバー上の Firefox で Web 動画と WebGL を音声付きで再生します。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "私たちの xrdp と KDE Plasma デスクトップを、グラフィックカードのないコンピューターで。端末、それから Web 動画と動く 3D を音声付きで（AV1、Arch Linux）。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
-          "caption": "Le xrdp de rdp-release-kit avec KDE Plasma sous Wayland (KWin 6.8, Arch) : sesman lance Plasma, KWin dessine en logiciel (sans GPU) et xrdp l’envoie en AV1, décodé par le navigateur. La même visite : Konsole ouvert depuis le lanceur, puis Firefox sur le serveur avec une vidéo web et du WebGL, avec le son. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "Notre xrdp avec le bureau KDE Plasma, sur un ordinateur sans carte graphique : un terminal, puis une vidéo et de la 3D animée, avec le son (AV1, Arch Linux). Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "id": "xrdp-kde",
@@ -93,23 +93,23 @@
       "title": "upstream xrdp + Xfce Xorg",
       "src": "demo/xrdp-original-xfce.mp4",
       "poster": "demo/xrdp-original-xfce.jpg",
-      "caption": "Debian 13's own xrdp (xrdp's upstream release) with Xfce, reached over SSH and websockify: the page, a session, typing, then Firefox on the server with web video and WebGL, with sound. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "The xrdp that comes with Debian 13, unchanged, with the Xfce desktop: log in, type, then a web video and moving 3D, with sound. The browser gets there through SSH and a small gateway (websockify). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
           "title": "上游 xrdp + Xfce Xorg",
-          "caption": "Debian 13 自带的 xrdp（xrdp 上游发布版）与 Xfce，经 SSH 和 websockify 访问：页面、一个会话、打字，然后在服务器上的 Firefox 里播放网页视频和 WebGL，带声音。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "Debian 13 自带的 xrdp，未作改动，配 Xfce 桌面：登录、打字，然后看网页视频和动态 3D，有声音。浏览器通过 SSH 和一个小网关（websockify）到达那里。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
           "title": "上流の xrdp + Xfce Xorg",
-          "caption": "Debian 13 標準の xrdp（xrdp の上流リリース）と Xfce に、SSH と websockify で接続します。ページ、セッション、入力のあと、サーバー上の Firefox で Web 動画と WebGL を音声付きで再生します。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "Debian 13 に付属の xrdp をそのまま、Xfce デスクトップで。ログインして文字を打ち、Web 動画と動く 3D を音声付きで見ます。ブラウザーは SSH と小さなゲートウェイ（websockify）を通ってつながります。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
           "title": "xrdp en amont + Xfce Xorg",
-          "caption": "Le xrdp de Debian 13 (la version publiée en amont) avec Xfce, joint par SSH et websockify : la page, une session, de la saisie, puis Firefox sur le serveur avec une vidéo web et du WebGL, avec le son. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "Le xrdp fourni avec Debian 13, tel quel, avec le bureau Xfce : se connecter, écrire, puis une vidéo et de la 3D animée, avec le son. Le navigateur y arrive par SSH et une petite passerelle (websockify). Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "id": "xrdp-xfce",
@@ -123,20 +123,20 @@
       "title": "gnome-remote-desktop + GNOME Wayland",
       "src": "demo/grd-gnome.mp4",
       "poster": "demo/grd-gnome.jpg",
-      "caption": "gnome-remote-desktop with GNOME Shell on Wayland, headless, on Debian 13: the same visit, with GNOME Console started from the search. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "GNOME's own remote desktop server on Debian 13: the page logs in and starts a program, on a computer without a screen. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
-          "caption": "gnome-remote-desktop 与 Wayland 上的 GNOME Shell，无头模式，Debian 13：同样的流程，从搜索中打开 GNOME Console。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "Debian 13 上 GNOME 自带的远程桌面服务器：在一台没有屏幕的电脑上，网页登录并启动一个程序。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
-          "caption": "gnome-remote-desktop と Wayland 上の GNOME Shell（ヘッドレス、Debian 13）です。同じ流れで、検索から GNOME Console を開きます。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "Debian 13 の GNOME に付属のリモートデスクトップ サーバー。画面のないコンピューターに、ページからログインしてプログラムを起動します。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
-          "caption": "gnome-remote-desktop avec GNOME Shell sous Wayland, sans écran, sur Debian 13 : la même visite, avec GNOME Console ouvert depuis la recherche. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "Le serveur de bureau à distance de GNOME, sur Debian 13 : la page se connecte et lance un programme, sur un ordinateur sans écran. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "id": "gnome-remote-desktop",
@@ -152,24 +152,79 @@
       "recorded": {
         "date": "2026-12-30"
       },
-      "caption": "The shadow shares one X screen as one desktop, and the client spreads it over its two screens. A server with two monitors shares only one (/monitors:N). The shadow doesn't resize. Real multi-monitor and resizing: see the xrdp demo.",
+      "caption": "One Linux desktop spread over two screens of your computer, in the desktop app. This film shows an X11 desktop, shared as it is; on Wayland desktops the server can also give you a monitor for each of your screens.",
+      "i18n": {
+        "zh": {
+          "caption": "在桌面应用里，把一个 Linux 桌面铺到你电脑的两个屏幕上。这段影片是一个按原样共享的 X11 桌面；在 Wayland 桌面上，服务器还可以为你的每个屏幕各建一个显示器。"
+        },
+        "ja": {
+          "caption": "一つの Linux デスクトップを、デスクトップ アプリでパソコンの 2 画面に広げます。この映像は、そのまま共有した X11 デスクトップです。Wayland のデスクトップでは、サーバーが画面ごとにモニターを用意することもできます。"
+        },
+        "fr": {
+          "caption": "Un bureau Linux étalé sur les deux écrans de votre ordinateur, dans l’application de bureau. Ce film montre un bureau X11 partagé tel quel ; sur les bureaux Wayland, le serveur peut aussi vous donner un moniteur par écran."
+        }
+      },
       "id": "linux-shadow-two-screens",
       "aliases": [
         "shadow-multimon"
       ]
     },
     {
-      "title": "Web page, clipboard: text and pictures, both ways",
-      "src": "demo/web-clip-text.mp4",
-      "poster": "demo/web-clip-text.jpg",
-      "caption": "The clipboard between the browser's computer and the remote desktop (GNOME on Wayland, the FreeRDP shadow server), both ways, once the browser has asked to let the page read it: a line copied on this computer is pasted in Text Editor there; a line copied there arrives here. A picture copied here is pasted in Files there as a new picture file; a screenshot of a window there arrives here as a picture.",
+      "title": "Your Linux desktop in the browser: Soul",
+      "src": "demo/web-soul.mp4",
+      "poster": "demo/web-soul.jpg",
+      "caption": "A link from the server, your password, and the desktop is there: start a program, write, move a window, watch a video. Soul is our own small Linux desktop. One port, 3388, straight from the browser (WebTransport), no gateway and no tunnel. Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
+      },
+      "checks": [
+        "PASS  the server's WebTransport certificate hashes: 31 hashes",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fill=1",
+        "PASS  a session started",
+        "PASS  Soul's screen follows the browser's size: 1920x1080 in a page of 1920x1080",
+        "PASS  the editor opened from the dock: org.gnome.TextEditor",
+        "PASS  the editor, moved with the mouse: 610,262,700,520 -> 71,74,700,520",
+        "PASS  a video plays (bed.sh scene): == bed dg-web-soul-server: scene playing (mpv on Soul)",
+        "PASS  the video, moved with the mouse: 548,289,880,523 -> 960,110,880,523",
+        "PASS  the overview opened from the dock",
+        "PASS  the stats panel's Transport row says WebTransport to 127.0.0.1:3388, UDP: \"WebTransport (127.0.0.1:3388, UDP) (forced)\""
+      ],
+      "i18n": {
+        "zh": {
+          "title": "浏览器里的 Linux 桌面：Soul",
+          "caption": "打开服务器给出的链接，输入密码，桌面就在眼前：启动程序、写字、移动窗口、看视频。Soul 是我们自己的小巧 Linux 桌面。只用一个端口 3388，浏览器直接连接（WebTransport），不需要网关，也不需要隧道。Big Buck Bunny © Blender Foundation，CC BY 3.0。"
+        },
+        "ja": {
+          "title": "ブラウザーで使う Linux デスクトップ：Soul",
+          "caption": "サーバーが出すリンクを開き、パスワードを入れると、デスクトップがそこにあります。プログラムを起動し、文字を書き、ウィンドウを動かし、動画を見ます。Soul は私たちの小さな Linux デスクトップです。ポートは 3388 の一つだけ、ブラウザーから直接つながり（WebTransport）、ゲートウェイもトンネルも要りません。Big Buck Bunny © Blender Foundation、CC BY 3.0。"
+        },
+        "fr": {
+          "title": "Votre bureau Linux dans le navigateur : Soul",
+          "caption": "Un lien donné par le serveur, votre mot de passe, et le bureau est là : lancer un programme, écrire, déplacer une fenêtre, regarder une vidéo. Soul est notre petit bureau Linux. Un seul port, 3388, directement depuis le navigateur (WebTransport), sans passerelle ni tunnel. Big Buck Bunny © Blender Foundation, CC BY 3.0."
+        }
+      },
+      "id": "web-soul",
+      "aliases": [
+        "web-soul"
+      ]
+    },
+    {
+      "title": "Copy here, paste there: text and pictures",
+      "src": "demo/web-clip-text.mp4",
+      "poster": "demo/web-clip-text.jpg",
+      "caption": "Copy a line on your computer and paste it on the remote desktop, then the other way round. A picture and a screenshot travel too. The browser asks once whether the page may use the clipboard.",
+      "recorded": {
+        "date": "2026-12-30",
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -177,8 +232,8 @@
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-clip-text-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  Text Editor is on the remote desktop: 640x495 at 930,60",
-        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 02:23:19",
-        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 02-23-26",
+        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 18:21:58",
+        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 18-22-06",
         "PASS  picture, this computer -> the remote desktop: GNOME's clipboard offers image/png (wl-paste -l): image/png image/bmp",
         "PASS  picture: pasted in Files as a new PNG file, 480 x 270: Pasted image.png: 480 x 270",
         "PASS  picture copied on the remote desktop: GNOME's clipboard holds it: 880 x 495",
@@ -186,16 +241,16 @@
       ],
       "i18n": {
         "zh": {
-          "title": "网页，剪贴板：文字和图片，双向",
-          "caption": "浏览器所在电脑与远程桌面（Wayland 上的 GNOME，FreeRDP 影子服务器）之间的剪贴板，双向，浏览器询问一次允许页面读取之后即可：在这台电脑上复制的一行字，粘贴到那边的文本编辑器；在那边复制的一行字，来到这边。在这边复制的图片，在那边的“文件”里粘贴为新的图片文件；那边一个窗口的截图，作为图片来到这边。"
+          "title": "这边复制，那边粘贴：文字和图片",
+          "caption": "在自己的电脑上复制一行字，粘贴到远程桌面，再反过来。图片和截图也一样。浏览器会问一次，页面是否可以使用剪贴板。"
         },
         "ja": {
-          "title": "Web ページ、クリップボード：テキストと画像、双方向",
-          "caption": "ブラウザーのコンピューターとリモート デスクトップ（Wayland 上の GNOME、FreeRDP シャドウサーバー）の間のクリップボードを、双方向で使います。ページに読み取りを許すかブラウザーが一度確認したあとです。このコンピューターでコピーした行はあちらのテキスト エディターに貼り付けられ、あちらでコピーした行はこちらに届きます。こちらでコピーした画像はあちらのファイルに新しい画像ファイルとして貼り付けられ、あちらのウィンドウのスクリーンショットは画像としてこちらに届きます。"
+          "title": "こちらでコピー、向こうで貼り付け：文字と画像",
+          "caption": "自分のパソコンで一行コピーして、リモート デスクトップに貼り付け、その逆もします。画像もスクリーンショットも行き来します。ページがクリップボードを使ってよいか、ブラウザーが一度だけ尋ねます。"
         },
         "fr": {
-          "title": "Page web, presse-papiers : texte et images, dans les deux sens",
-          "caption": "Le presse-papiers entre l’ordinateur du navigateur et le bureau distant (GNOME sous Wayland, le serveur miroir FreeRDP), dans les deux sens, une fois que le navigateur a demandé de laisser la page le lire : une ligne copiée sur cet ordinateur est collée dans l’Éditeur de texte là-bas ; une ligne copiée là-bas arrive ici. Une image copiée ici est collée dans Fichiers là-bas comme un nouveau fichier image ; une capture d’une fenêtre là-bas arrive ici comme une image."
+          "title": "Copier ici, coller là-bas : texte et images",
+          "caption": "Copiez une ligne sur votre ordinateur et collez-la sur le bureau distant, puis dans l’autre sens. Une image et une capture d’écran voyagent aussi. Le navigateur demande une fois si la page peut utiliser le presse-papiers."
         }
       },
       "id": "web-clip-text",
@@ -204,17 +259,17 @@
       ]
     },
     {
-      "title": "Web page, files both ways",
+      "title": "Files, both ways",
       "src": "demo/web-clip-files.mp4",
       "poster": "demo/web-clip-files.jpg",
-      "caption": "Files between the browser's computer and the remote desktop, both ways. A browser sends a file you pick with the toolbar's Files, or drop on the page, not from this computer's own clipboard: pasted in Files on the remote desktop, it opens there with the same bytes. A file copied in Files there comes with the page's Save bar: saved here as a download (Chrome and Edge can also save into a folder you pick), and opened.",
+      "caption": "Pick a file with Files, or drop it on the page, and paste it on the remote desktop. A file copied over there comes back with the page's Save bar. Each one opens on the other side, unchanged.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -232,16 +287,16 @@
       ],
       "i18n": {
         "zh": {
-          "title": "网页，文件双向传输",
-          "caption": "浏览器所在电脑与远程桌面之间的文件，双向。浏览器发送的是你用工具栏“文件”选中、或拖到页面上的文件，而不是这台电脑自己的剪贴板：在远程桌面的“文件”里粘贴后，在那边打开，字节完全相同。在那边“文件”里复制的文件，经页面的保存栏到来：在这边保存为下载（Chrome 和 Edge 也能存到你选的文件夹），并打开。"
+          "title": "文件，双向传送",
+          "caption": "用“文件”按钮选择文件，或把它拖到页面上，然后在远程桌面粘贴。在那边复制的文件，会出现在页面的保存栏里。每个文件在另一边都能原样打开。"
         },
         "ja": {
-          "title": "Web ページ、ファイルを双方向に",
-          "caption": "ブラウザーのコンピューターとリモート デスクトップの間のファイルを、双方向で扱います。ブラウザーが送るのは、ツールバーの「ファイル」で選んだファイルか、ページにドロップしたファイルで、このコンピューター自身のクリップボードからではありません。リモート デスクトップのファイルに貼り付けると、同じバイトのまま開けます。あちらのファイルでコピーしたファイルはページの保存バーで届き、こちらにダウンロードとして保存して開きます（Chrome と Edge では選んだフォルダーにも保存できます）。"
+          "title": "ファイルを双方向に",
+          "caption": "「ファイル」で選ぶか、ページにドロップして、リモート デスクトップに貼り付けます。向こうでコピーしたファイルは、ページの保存バーから受け取ります。どちらのファイルも、そのままの内容で開きます。"
         },
         "fr": {
-          "title": "Page web, fichiers dans les deux sens",
-          "caption": "Des fichiers entre l’ordinateur du navigateur et le bureau distant, dans les deux sens. Un navigateur envoie un fichier que vous choisissez avec Fichiers dans la barre d’outils, ou que vous déposez sur la page, pas depuis le presse-papiers de cet ordinateur : collé dans Fichiers sur le bureau distant, il s’y ouvre, avec les mêmes octets. Un fichier copié dans Fichiers là-bas arrive par la barre Enregistrer de la page : enregistré ici comme un téléchargement (Chrome et Edge peuvent aussi l’enregistrer dans un dossier de votre choix), puis ouvert."
+          "title": "Des fichiers dans les deux sens",
+          "caption": "Choisissez un fichier avec Fichiers, ou déposez-le sur la page, puis collez-le sur le bureau distant. Un fichier copié là-bas revient par la barre d’enregistrement de la page. Chacun s’ouvre de l’autre côté, intact."
         }
       },
       "id": "web-clip-files",
@@ -250,17 +305,17 @@
       ]
     },
     {
-      "title": "Web page, the browser's camera",
+      "title": "Your camera on the remote desktop",
       "src": "demo/web-camera.mp4",
       "poster": "demo/web-camera.jpg",
-      "caption": "Session settings: Camera sends the browser's camera to the remote desktop (the browser asks first; here Chromium's own test camera, a moving pattern). The page encodes it in H.264 and the FreeRDP shadow server gives GNOME a camera: Camera (Snapshot) on the remote desktop shows the picture.",
+      "caption": "Switch the camera on in Session settings, and the camera app on the remote desktop shows your picture. The browser asks you first. Here a test picture stands in for a real camera.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -269,21 +324,21 @@
         "PASS  Camera is on",
         "PASS  a session started",
         "NOTE  overview before Snapshot: visible false",
-        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":15,\"keys\":1,\"skipped\":0,\"bytes\":38314,\"encodeMs\":55.119999999937136,\"firstMs\":276.570000000007,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
-        "PASS  the server's camera streams (its log): [02:26:13:821] [571:000002a1] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [02:26:13:927] [571:000002a1] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [02:26:14:190] [571:000002a1] [INFO][com."
+        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":11,\"keys\":1,\"skipped\":0,\"bytes\":29363,\"encodeMs\":42.48499999998603,\"firstMs\":334.32500000001164,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
+        "PASS  the server's camera streams (its log): [18:21:50:724] [577:000002ab] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [18:21:50:774] [577:000002ab] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [18:21:51:090] [577:000002ab] [INFO][com."
       ],
       "i18n": {
         "zh": {
-          "title": "网页，浏览器的摄像头",
-          "caption": "会话设置：“摄像头”把浏览器的摄像头送到远程桌面（浏览器会先询问；这里用 Chromium 自带的测试摄像头，一个运动的图案）。页面用 H.264 编码，FreeRDP 影子服务器为 GNOME 提供一个摄像头：远程桌面上的“相机”(Snapshot) 显示这个画面。"
+          "title": "远程桌面用上你的摄像头",
+          "caption": "在会话设置里打开摄像头，远程桌面上的相机程序就会显示你的画面。浏览器会先征求你的同意。这里用测试画面代替真实摄像头。"
         },
         "ja": {
-          "title": "Web ページ、ブラウザーのカメラ",
-          "caption": "セッション設定の「カメラ」で、ブラウザーのカメラをリモート デスクトップに送ります（ブラウザーが先に確認します。ここでは Chromium のテスト用カメラ、動く模様です）。ページが H.264 でエンコードし、FreeRDP シャドウサーバーが GNOME にカメラを用意します。リモート デスクトップのカメラ (Snapshot) にその映像が映ります。"
+          "title": "リモート デスクトップで自分のカメラ",
+          "caption": "セッション設定でカメラをオンにすると、リモート デスクトップのカメラ アプリにあなたの映像が出ます。ブラウザーが先に許可を求めます。ここでは本物のカメラの代わりにテスト映像を使っています。"
         },
         "fr": {
-          "title": "Page web, la caméra du navigateur",
-          "caption": "Réglages de la session : Caméra envoie la caméra du navigateur au bureau distant (le navigateur demande d’abord ; ici la caméra de test de Chromium, un motif animé). La page l’encode en H.264 et le serveur miroir FreeRDP donne une caméra à GNOME : Caméra (Snapshot) sur le bureau distant affiche l’image."
+          "title": "Votre caméra sur le bureau distant",
+          "caption": "Activez la caméra dans les réglages de session : l’application photo du bureau distant montre votre image. Le navigateur demande d’abord votre accord. Ici, une image de test remplace une vraie caméra."
         }
       },
       "id": "web-camera",
@@ -292,17 +347,17 @@
       ]
     },
     {
-      "title": "Web page, a USB device through the browser (WebUSB)",
+      "title": "A USB device through the browser",
       "src": "demo/web-usb.mp4",
       "poster": "demo/web-usb.jpg",
-      "caption": "A USB device the browser lets the page use (WebUSB; a visitor picks it in the browser's list, here an admin's policy allows a test device) is lent to the remote desktop: the FreeRDP shadow server plugs in its copy, and lsusb lists it there. WebUSB takes devices of their own class only (a vendor's): a browser never gives a page a USB stick, a keyboard, a camera or a headset.",
+      "caption": "Lend a USB device to the remote desktop: you pick it in the browser's list, and it appears over there. Browsers allow special devices only, never a USB stick, a keyboard, a camera or a headset; for those, use the desktop app.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -314,16 +369,16 @@
       ],
       "i18n": {
         "zh": {
-          "title": "网页，经浏览器的 USB 设备 (WebUSB)",
-          "caption": "浏览器允许页面使用的 USB 设备（WebUSB；访客在浏览器的列表里选择，这里由管理员策略允许一个测试设备）被借给远程桌面：FreeRDP 影子服务器插入它的副本，lsusb 在那里列出它。WebUSB 只接受自定义类（厂商类）的设备：浏览器从不把 U 盘、键盘、摄像头或耳机交给网页。"
+          "title": "通过浏览器使用 USB 设备",
+          "caption": "把一个 USB 设备借给远程桌面：在浏览器的列表里选中它，它就会出现在那一边。浏览器只允许专用设备，不允许 U 盘、键盘、摄像头或耳机；这些请用桌面应用。"
         },
         "ja": {
-          "title": "Web ページ、ブラウザー経由の USB デバイス (WebUSB)",
-          "caption": "ブラウザーがページに使わせる USB デバイス（WebUSB。訪問者はブラウザーの一覧から選びます。ここでは管理者ポリシーがテスト用デバイスを許可）をリモート デスクトップに貸し出します。FreeRDP シャドウサーバーがその複製を接続し、そこで lsusb が一覧に出します。WebUSB が扱うのは独自クラス（ベンダー）のデバイスだけです。ブラウザーは USB メモリー、キーボード、カメラ、ヘッドセットをページに渡しません。"
+          "title": "ブラウザー経由の USB デバイス",
+          "caption": "USB デバイスをリモート デスクトップに貸します。ブラウザーの一覧で選ぶと、向こう側に現れます。ブラウザーが許すのは専用のデバイスだけで、USB メモリー、キーボード、カメラ、ヘッドセットは使えません。それらにはデスクトップ アプリを使ってください。"
         },
         "fr": {
-          "title": "Page web, un périphérique USB par le navigateur (WebUSB)",
-          "caption": "Un périphérique USB que le navigateur laisse utiliser à la page (WebUSB ; un visiteur le choisit dans la liste du navigateur, ici une stratégie d’administrateur autorise un périphérique de test) est prêté au bureau distant : le serveur miroir FreeRDP branche sa copie, et lsusb l’y liste. WebUSB ne prend que les périphériques d’une classe propre (celle d’un fabricant) : un navigateur ne donne jamais à une page une clé USB, un clavier, une caméra ou un casque."
+          "title": "Un appareil USB par le navigateur",
+          "caption": "Prêtez un appareil USB au bureau distant : choisissez-le dans la liste du navigateur, il apparaît de l’autre côté. Les navigateurs n’autorisent que des appareils particuliers, jamais une clé USB, un clavier, une caméra ou un casque ; pour ceux-là, prenez l’application de bureau."
         }
       },
       "id": "web-usb",
@@ -338,17 +393,17 @@
       "caption": "Copy on the laptop, paste on the remote desktop, and back: a line of text and a picture each way.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  clip-text: the remote's line reached the laptop's clipboard",
-        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12078 bytes)",
+        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12459 bytes)",
         "PASS  clip-text: the laptop's text is in Text Editor's file",
-        "PASS  clip-text: the laptop's picture, 495x270, is a PNG in Files on the remote"
+        "PASS  clip-text: the laptop's picture, 487x270, is a PNG in Files on the remote"
       ],
       "i18n": {
         "zh": {
@@ -376,11 +431,11 @@
       "caption": "Copy a file in Files on the remote desktop, paste it on the laptop, and back; each opens on the other side.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  clip-files: the remote's file reached the laptop with its content",
@@ -388,7 +443,7 @@
       ],
       "i18n": {
         "zh": {
-          "title": "文件，双向复制",
+          "title": "文件，双向传送",
           "caption": "在远程桌面的“文件”中复制一个文件，粘贴到笔记本上，再反过来；每个文件都在另一端打开。"
         },
         "ja": {
@@ -396,7 +451,7 @@
           "caption": "リモートデスクトップの「ファイル」でコピーしてノート PC に貼り付け、その逆も。それぞれ相手側で開きます。"
         },
         "fr": {
-          "title": "Des fichiers, dans les deux sens",
+          "title": "Des fichiers dans les deux sens",
           "caption": "Copier un fichier dans Fichiers sur le bureau distant, le coller sur le portable, et l'inverse ; chacun s'ouvre de l'autre côté."
         }
       },
@@ -412,11 +467,11 @@
       "caption": "The desktop app sends the laptop's camera; Snapshot on the remote desktop shows it as the FreeRDP Camera.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  camera: the laptop's camera is the remote's FreeRDP Camera, read by Snapshot (freerdp-shadow- pipewire )"
@@ -447,11 +502,11 @@
       "caption": "A USB stick on the laptop appears on the remote desktop and opens in Files, no password asked.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  usb: the laptop's USB stick is mounted on the remote, its file read (mount: /run/media/tester/LAPTOP (by udisksctl))",
@@ -478,17 +533,17 @@
       ]
     },
     {
-      "title": "Web page, AV1 and AV2, 4:2:0 and 4:4:4",
+      "title": "The same picture in four forms",
       "src": "demo/web-codecs.mp4",
       "poster": "demo/web-codecs.jpg",
-      "caption": "The same moving picture in four forms, each asked with Extra options and named by the stats panel: AV1 4:2:0 and 4:4:4, decoded by the page's own dav1d (as in a browser without WebCodecs), and AV2 4:2:0 and 4:4:4, decoded by the page's own libavm, all in software; the server encodes with libaom and libavm. HEVC on the web is the browser's (WebCodecs, with a hardware decoder): not shown here, the recording machine has none.",
+      "caption": "AV1 and the newer AV2, each with normal colour (4:2:0) and with full colour (4:4:4), which keeps coloured text sharp. The stats panel names each one. Everything runs in software here: this machine has no graphics card.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -496,39 +551,39 @@
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:2:0: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:2:0 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 9/s 54 kbit/s",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=6cbe581e598bbae440bc9091083f46dccc0e27d5572b8ed9e6d21a55ba3aa1a3,6c9931e04a8923c288e784793f58a9fc3c9382f0a7c32963ec7145e1bd5240e1,d5aff71f36e5f1329324e711c285be2afa8f94a2a419798cdfef1831ecef1dc1,7d9631ea271e4c844e9629fe98c05f17a7cc8fd3ffe7d501061fb41dbcde1788,e6b051b7f49bce7f4a391a7cd96b1df355492cc969b3a810297ec42fb899c6b1,38a6b7ecaa19a6df7bbe9a4eff526d1be1fbc3b921c537bcf9aab640247cfa27,b7a64356005e105a3044b887ce0d4f037d9051c6b2f96996f80087f944314905,a3133c13bc89ec7bca6cf5f152c15aa69b0eb6319c2a241129d70e9c2e66ff4f,e2b084d43a1a1d153027a2cc0ed538e65e9a0d31ef579645d3109be47ade31b5,272ad68a4fb366ceceb77d7c31100595d066f5f3b61598299fcd9358aeef6eee,4c2711aedd84140fa2a79fade8519c7d981ca320b6de0535f370362361c984d1,576be85ac8e31744a2e07ffd862760504be23113e508cc617d376ae6c0640635,963f96ee386943e61516e01f410f93f1794df32091c0890ab22a997cb9cf640f,8f2be4cf65303f6f1646f9ac837aa6efda80bac188ccf84bd09cd05e1b9f1912,a3f57f6f5567d7c687c67a6acc9c33e2b281b91cb868cc062eccab58ce1b0454,0aadb79ac19d6672b0e1396dceffeb3ece8e7b89a0c412571a06e0b5bb3587c8,6e98ec6b5c0feb645655cd7dee1be62e66a77b30124938127a48bbe4e6008f8b,c2f5ea92fb864819cc5b6da86b94e13c0283941b0ac13a84d7cab234b64973c2,4df2a03166846bba057cce5bad2e7c201a2c832e90bd49a022d4e918f77794d0,e9f005edb7ad655780b00ab4abf37d61704e093d2163dad48b1c09bd5abdec69,264db7fb11708e8632338abb7eb46a4d8ab0a9e64aaa42d79178029dcec02198,89bb4dec0458a1a4d7acd53947f9d33255dd63b4199c6dcbfbc12d40d0d774d7,6e9053e56842987b6dc2d5ee147ccd6a4bad36a558128cb79a8588b0e4c7e37a,70be5713570d2b7ead5f760629332347311235e63c50fde7453242a7fbac69d2,a8aff147d0a1717d8e83fc9eb5f6e04b5f340abecc7f5d5e2d819da7b8fedf2a,bf042701bd87704751dc3a09a2c129528db0f2ec7011cc0034a3cede801c6a76,cf8a09ab6496bbcc426074aa9372e16327b34b8c01c112fbbfc60eab834b20cf,97de526c72566d60bad6fa3c1c5d50d3f466fd86c631823c443d132f1ea876be,7072b814d441bec7965bd2258247b2b3dbd0cd85faa2992ca9ef520322663d66,d7e43618b3b24e3f784555f7cb02d51d3cce5f22ccd6ce83db901567a954cfb0,4a5bd977b6a8de2c86467d7b4ff97038b81fd9d0419d6c28e412cc58cbddbe84&user=tester",
+        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 12/s 94 kbit/s",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=8791727c918c8ac3f79a42d92f01d9a06d6316f37b49c3dd53fafb66d4088df6,47ea9f7398790cc08f30bd15fa546914462bc2065e189867b53d5b697724711e,c4c80264a13801474fbf2c7b46c82bebc463d32c1b2882ebe39127642517a6d2,791ac90759d329630e9b92eb90da1613fd4e62c5e8a091e395238e0d5c7e23f6,3d34d75c8e309462fbcf541d5e61edbd982a31e7946ba9d5eb97230327250d7c,25ea09c8bf643c7a93ebf330e38dde0077d0478da3c74fe517785d75b59e285a,d99262abe17e714fdb2298c1d026f7f6d57dc5950d0f5511764b7d278acbd250,6a405dd37c449e417f3a7851695275b82c074e09950e75639d92a0b87573ea78,ce82c87dcc7fc6d877c460c301fd20eaeaeb3e524cc7a513b41e3c10c113ac20,309e5808643fc1b093617981180ade90b4bcd31b2b5d2b5db6369a91c3966683,af3b65e7b15343ac70126248026949ce8840ce958acf9b44ce08b2cf6e006240,bd77fe51a2b78fac01492165a2aa0b5a5a724a9fedee492439b668ad1e5936c8,cf3169922abff7d98deeadd33009dbf369cb0e6be7541a1d408cc702c53d5597,8ae496a925f0ae25099ff6c7cb9a6aa0c39bef41c09c7e46d89b565eec644c13,e4bf5f7e0372fb9c6e402d979f738d6ba5f161a325def9f8a496a3bd444f31a9,b0147aee35fc802977dcb20a8b1d94045871327a7510eadbcec9c749f820c7fd,c7de4f0e7ff30026e2ba0b2b74fcf79a1a5a90fb95df8a5c617b78eac6e1f592,da69a0e5962572c666851e8a9858262d5de837fa178f00e8c3a17e06589ca758,ce1a7f9317c47aa5c78611c68cebe2f07bbc2c9973d0b7ed69dd5d35e8722372,8c627a41bf08d63a258e5d56b062663d09cbcaf12b6e91d121104dcd942367ad,990c7e5e02947b19fdaa3a384e9477891d93900ec7b62fc5d1e7289a6becd03e,b64d897d37a44af3e6a5ba13cef9df96e776b6d8896bb7db299d26eebac4de6d,1c9658372fb91c76614ca69dd8c4de55fa4b7155a28e2d0a2e3b034e18625c35,467a6b1f8f7a46edf59c277602a37cf7e4f2fdd6b4400b035989313535b09951,644ecfb170eeb34235ec8f7b794a53f2bd3e6c3b3362bde939007c968c384230,c1daeec1afd9ff9f67debe71079e2067b1c5baf8b8e3e39af32f9c7b7f943ecb,7268475dd8c9aea2ef67ba9af2227393c69a59b2d3fdba137a7501c6f0fedf41,e32de9e8940bcdc819ef9e69581e44976746690efcbf6393b5b01c0a0ebbe76d,2dbe85de4ea933c7a930ada842f0ced90c9c84def7b46b359f6daf286e673505,e1554b2bff8168de5e2c3ffc0e76e2b4b08d4198293e063cbd6349631e8eef9b,6aec7b4dae57421a8fb706a6f86d8b9d419128e9060a61166f690b538edca350&user=tester",
         "PASS  AV1 4:4:4: the form's Extra options hold /gfx:AV1:i444: \"/gfx:AV1:i444\"",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:4:4: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:4:4 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 9/s 92 kbit/s",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=6cbe581e598bbae440bc9091083f46dccc0e27d5572b8ed9e6d21a55ba3aa1a3,6c9931e04a8923c288e784793f58a9fc3c9382f0a7c32963ec7145e1bd5240e1,d5aff71f36e5f1329324e711c285be2afa8f94a2a419798cdfef1831ecef1dc1,7d9631ea271e4c844e9629fe98c05f17a7cc8fd3ffe7d501061fb41dbcde1788,e6b051b7f49bce7f4a391a7cd96b1df355492cc969b3a810297ec42fb899c6b1,38a6b7ecaa19a6df7bbe9a4eff526d1be1fbc3b921c537bcf9aab640247cfa27,b7a64356005e105a3044b887ce0d4f037d9051c6b2f96996f80087f944314905,a3133c13bc89ec7bca6cf5f152c15aa69b0eb6319c2a241129d70e9c2e66ff4f,e2b084d43a1a1d153027a2cc0ed538e65e9a0d31ef579645d3109be47ade31b5,272ad68a4fb366ceceb77d7c31100595d066f5f3b61598299fcd9358aeef6eee,4c2711aedd84140fa2a79fade8519c7d981ca320b6de0535f370362361c984d1,576be85ac8e31744a2e07ffd862760504be23113e508cc617d376ae6c0640635,963f96ee386943e61516e01f410f93f1794df32091c0890ab22a997cb9cf640f,8f2be4cf65303f6f1646f9ac837aa6efda80bac188ccf84bd09cd05e1b9f1912,a3f57f6f5567d7c687c67a6acc9c33e2b281b91cb868cc062eccab58ce1b0454,0aadb79ac19d6672b0e1396dceffeb3ece8e7b89a0c412571a06e0b5bb3587c8,6e98ec6b5c0feb645655cd7dee1be62e66a77b30124938127a48bbe4e6008f8b,c2f5ea92fb864819cc5b6da86b94e13c0283941b0ac13a84d7cab234b64973c2,4df2a03166846bba057cce5bad2e7c201a2c832e90bd49a022d4e918f77794d0,e9f005edb7ad655780b00ab4abf37d61704e093d2163dad48b1c09bd5abdec69,264db7fb11708e8632338abb7eb46a4d8ab0a9e64aaa42d79178029dcec02198,89bb4dec0458a1a4d7acd53947f9d33255dd63b4199c6dcbfbc12d40d0d774d7,6e9053e56842987b6dc2d5ee147ccd6a4bad36a558128cb79a8588b0e4c7e37a,70be5713570d2b7ead5f760629332347311235e63c50fde7453242a7fbac69d2,a8aff147d0a1717d8e83fc9eb5f6e04b5f340abecc7f5d5e2d819da7b8fedf2a,bf042701bd87704751dc3a09a2c129528db0f2ec7011cc0034a3cede801c6a76,cf8a09ab6496bbcc426074aa9372e16327b34b8c01c112fbbfc60eab834b20cf,97de526c72566d60bad6fa3c1c5d50d3f466fd86c631823c443d132f1ea876be,7072b814d441bec7965bd2258247b2b3dbd0cd85faa2992ca9ef520322663d66,d7e43618b3b24e3f784555f7cb02d51d3cce5f22ccd6ce83db901567a954cfb0,4a5bd977b6a8de2c86467d7b4ff97038b81fd9d0419d6c28e412cc58cbddbe84&user=tester",
+        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 10/s 856 kbit/s",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=8791727c918c8ac3f79a42d92f01d9a06d6316f37b49c3dd53fafb66d4088df6,47ea9f7398790cc08f30bd15fa546914462bc2065e189867b53d5b697724711e,c4c80264a13801474fbf2c7b46c82bebc463d32c1b2882ebe39127642517a6d2,791ac90759d329630e9b92eb90da1613fd4e62c5e8a091e395238e0d5c7e23f6,3d34d75c8e309462fbcf541d5e61edbd982a31e7946ba9d5eb97230327250d7c,25ea09c8bf643c7a93ebf330e38dde0077d0478da3c74fe517785d75b59e285a,d99262abe17e714fdb2298c1d026f7f6d57dc5950d0f5511764b7d278acbd250,6a405dd37c449e417f3a7851695275b82c074e09950e75639d92a0b87573ea78,ce82c87dcc7fc6d877c460c301fd20eaeaeb3e524cc7a513b41e3c10c113ac20,309e5808643fc1b093617981180ade90b4bcd31b2b5d2b5db6369a91c3966683,af3b65e7b15343ac70126248026949ce8840ce958acf9b44ce08b2cf6e006240,bd77fe51a2b78fac01492165a2aa0b5a5a724a9fedee492439b668ad1e5936c8,cf3169922abff7d98deeadd33009dbf369cb0e6be7541a1d408cc702c53d5597,8ae496a925f0ae25099ff6c7cb9a6aa0c39bef41c09c7e46d89b565eec644c13,e4bf5f7e0372fb9c6e402d979f738d6ba5f161a325def9f8a496a3bd444f31a9,b0147aee35fc802977dcb20a8b1d94045871327a7510eadbcec9c749f820c7fd,c7de4f0e7ff30026e2ba0b2b74fcf79a1a5a90fb95df8a5c617b78eac6e1f592,da69a0e5962572c666851e8a9858262d5de837fa178f00e8c3a17e06589ca758,ce1a7f9317c47aa5c78611c68cebe2f07bbc2c9973d0b7ed69dd5d35e8722372,8c627a41bf08d63a258e5d56b062663d09cbcaf12b6e91d121104dcd942367ad,990c7e5e02947b19fdaa3a384e9477891d93900ec7b62fc5d1e7289a6becd03e,b64d897d37a44af3e6a5ba13cef9df96e776b6d8896bb7db299d26eebac4de6d,1c9658372fb91c76614ca69dd8c4de55fa4b7155a28e2d0a2e3b034e18625c35,467a6b1f8f7a46edf59c277602a37cf7e4f2fdd6b4400b035989313535b09951,644ecfb170eeb34235ec8f7b794a53f2bd3e6c3b3362bde939007c968c384230,c1daeec1afd9ff9f67debe71079e2067b1c5baf8b8e3e39af32f9c7b7f943ecb,7268475dd8c9aea2ef67ba9af2227393c69a59b2d3fdba137a7501c6f0fedf41,e32de9e8940bcdc819ef9e69581e44976746690efcbf6393b5b01c0a0ebbe76d,2dbe85de4ea933c7a930ada842f0ced90c9c84def7b46b359f6daf286e673505,e1554b2bff8168de5e2c3ffc0e76e2b4b08d4198293e063cbd6349631e8eef9b,6aec7b4dae57421a8fb706a6f86d8b9d419128e9060a61166f690b538edca350&user=tester",
         "PASS  AV2 4:2:0: the form's Extra options hold /gfx:AV2:i420: \"/gfx:AV2:i420\"",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:2:0: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:2:0 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 5/s 181 kbit/s",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=6cbe581e598bbae440bc9091083f46dccc0e27d5572b8ed9e6d21a55ba3aa1a3,6c9931e04a8923c288e784793f58a9fc3c9382f0a7c32963ec7145e1bd5240e1,d5aff71f36e5f1329324e711c285be2afa8f94a2a419798cdfef1831ecef1dc1,7d9631ea271e4c844e9629fe98c05f17a7cc8fd3ffe7d501061fb41dbcde1788,e6b051b7f49bce7f4a391a7cd96b1df355492cc969b3a810297ec42fb899c6b1,38a6b7ecaa19a6df7bbe9a4eff526d1be1fbc3b921c537bcf9aab640247cfa27,b7a64356005e105a3044b887ce0d4f037d9051c6b2f96996f80087f944314905,a3133c13bc89ec7bca6cf5f152c15aa69b0eb6319c2a241129d70e9c2e66ff4f,e2b084d43a1a1d153027a2cc0ed538e65e9a0d31ef579645d3109be47ade31b5,272ad68a4fb366ceceb77d7c31100595d066f5f3b61598299fcd9358aeef6eee,4c2711aedd84140fa2a79fade8519c7d981ca320b6de0535f370362361c984d1,576be85ac8e31744a2e07ffd862760504be23113e508cc617d376ae6c0640635,963f96ee386943e61516e01f410f93f1794df32091c0890ab22a997cb9cf640f,8f2be4cf65303f6f1646f9ac837aa6efda80bac188ccf84bd09cd05e1b9f1912,a3f57f6f5567d7c687c67a6acc9c33e2b281b91cb868cc062eccab58ce1b0454,0aadb79ac19d6672b0e1396dceffeb3ece8e7b89a0c412571a06e0b5bb3587c8,6e98ec6b5c0feb645655cd7dee1be62e66a77b30124938127a48bbe4e6008f8b,c2f5ea92fb864819cc5b6da86b94e13c0283941b0ac13a84d7cab234b64973c2,4df2a03166846bba057cce5bad2e7c201a2c832e90bd49a022d4e918f77794d0,e9f005edb7ad655780b00ab4abf37d61704e093d2163dad48b1c09bd5abdec69,264db7fb11708e8632338abb7eb46a4d8ab0a9e64aaa42d79178029dcec02198,89bb4dec0458a1a4d7acd53947f9d33255dd63b4199c6dcbfbc12d40d0d774d7,6e9053e56842987b6dc2d5ee147ccd6a4bad36a558128cb79a8588b0e4c7e37a,70be5713570d2b7ead5f760629332347311235e63c50fde7453242a7fbac69d2,a8aff147d0a1717d8e83fc9eb5f6e04b5f340abecc7f5d5e2d819da7b8fedf2a,bf042701bd87704751dc3a09a2c129528db0f2ec7011cc0034a3cede801c6a76,cf8a09ab6496bbcc426074aa9372e16327b34b8c01c112fbbfc60eab834b20cf,97de526c72566d60bad6fa3c1c5d50d3f466fd86c631823c443d132f1ea876be,7072b814d441bec7965bd2258247b2b3dbd0cd85faa2992ca9ef520322663d66,d7e43618b3b24e3f784555f7cb02d51d3cce5f22ccd6ce83db901567a954cfb0,4a5bd977b6a8de2c86467d7b4ff97038b81fd9d0419d6c28e412cc58cbddbe84&user=tester",
+        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 11/s 27 kbit/s",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=8791727c918c8ac3f79a42d92f01d9a06d6316f37b49c3dd53fafb66d4088df6,47ea9f7398790cc08f30bd15fa546914462bc2065e189867b53d5b697724711e,c4c80264a13801474fbf2c7b46c82bebc463d32c1b2882ebe39127642517a6d2,791ac90759d329630e9b92eb90da1613fd4e62c5e8a091e395238e0d5c7e23f6,3d34d75c8e309462fbcf541d5e61edbd982a31e7946ba9d5eb97230327250d7c,25ea09c8bf643c7a93ebf330e38dde0077d0478da3c74fe517785d75b59e285a,d99262abe17e714fdb2298c1d026f7f6d57dc5950d0f5511764b7d278acbd250,6a405dd37c449e417f3a7851695275b82c074e09950e75639d92a0b87573ea78,ce82c87dcc7fc6d877c460c301fd20eaeaeb3e524cc7a513b41e3c10c113ac20,309e5808643fc1b093617981180ade90b4bcd31b2b5d2b5db6369a91c3966683,af3b65e7b15343ac70126248026949ce8840ce958acf9b44ce08b2cf6e006240,bd77fe51a2b78fac01492165a2aa0b5a5a724a9fedee492439b668ad1e5936c8,cf3169922abff7d98deeadd33009dbf369cb0e6be7541a1d408cc702c53d5597,8ae496a925f0ae25099ff6c7cb9a6aa0c39bef41c09c7e46d89b565eec644c13,e4bf5f7e0372fb9c6e402d979f738d6ba5f161a325def9f8a496a3bd444f31a9,b0147aee35fc802977dcb20a8b1d94045871327a7510eadbcec9c749f820c7fd,c7de4f0e7ff30026e2ba0b2b74fcf79a1a5a90fb95df8a5c617b78eac6e1f592,da69a0e5962572c666851e8a9858262d5de837fa178f00e8c3a17e06589ca758,ce1a7f9317c47aa5c78611c68cebe2f07bbc2c9973d0b7ed69dd5d35e8722372,8c627a41bf08d63a258e5d56b062663d09cbcaf12b6e91d121104dcd942367ad,990c7e5e02947b19fdaa3a384e9477891d93900ec7b62fc5d1e7289a6becd03e,b64d897d37a44af3e6a5ba13cef9df96e776b6d8896bb7db299d26eebac4de6d,1c9658372fb91c76614ca69dd8c4de55fa4b7155a28e2d0a2e3b034e18625c35,467a6b1f8f7a46edf59c277602a37cf7e4f2fdd6b4400b035989313535b09951,644ecfb170eeb34235ec8f7b794a53f2bd3e6c3b3362bde939007c968c384230,c1daeec1afd9ff9f67debe71079e2067b1c5baf8b8e3e39af32f9c7b7f943ecb,7268475dd8c9aea2ef67ba9af2227393c69a59b2d3fdba137a7501c6f0fedf41,e32de9e8940bcdc819ef9e69581e44976746690efcbf6393b5b01c0a0ebbe76d,2dbe85de4ea933c7a930ada842f0ced90c9c84def7b46b359f6daf286e673505,e1554b2bff8168de5e2c3ffc0e76e2b4b08d4198293e063cbd6349631e8eef9b,6aec7b4dae57421a8fb706a6f86d8b9d419128e9060a61166f690b538edca350&user=tester",
         "PASS  AV2 4:4:4: the form's Extra options hold /gfx:AV2:i444: \"/gfx:AV2:i444\"",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:4:4: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:4:4 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 3/s 318 kbit/s",
+        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 6/s 533 kbit/s",
         "NOTE  HEVC: this browser does not decode HEVC through WebCodecs here; the page has no HEVC decoder of its own: the HEVC parts are not recorded"
       ],
       "i18n": {
         "zh": {
-          "title": "网页，AV1 和 AV2，4:2:0 与 4:4:4",
-          "caption": "同一段运动画面的四种格式，每种都用“额外选项”指定，并由统计面板标明：AV1 4:2:0 和 4:4:4，由页面自带的 dav1d 解码（如同没有 WebCodecs 的浏览器）；AV2 4:2:0 和 4:4:4，由页面自带的 libavm 解码，全部为软件解码；服务器用 libaom 和 libavm 编码。网页上的 HEVC 依赖浏览器（WebCodecs，需要硬件解码器）：这里不展示，录制的机器没有。"
+          "title": "同一画面，四种格式",
+          "caption": "AV1 和更新的 AV2，各有普通色彩（4:2:0）和完整色彩（4:4:4）两种；完整色彩让彩色文字保持清晰。统计面板会写明每一种。这里全部由软件完成：这台机器没有显卡。"
         },
         "ja": {
-          "title": "Web ページ、AV1 と AV2、4:2:0 と 4:4:4",
-          "caption": "同じ動く映像を 4 つの形式で示します。それぞれ追加オプションで指定し、統計パネルが名前を示します。AV1 4:2:0 と 4:4:4 はページ自身の dav1d が（WebCodecs のないブラウザーと同じように）、AV2 4:2:0 と 4:4:4 はページ自身の libavm がデコードし、すべてソフトウェアです。サーバーは libaom と libavm でエンコードします。Web の HEVC はブラウザー任せ（WebCodecs、ハードウェア デコーダーが必要）なので、録画したマシンにはなく、ここでは示しません。"
+          "title": "同じ映像を四つの形式で",
+          "caption": "AV1 と、より新しい AV2 を、通常の色（4:2:0）と完全な色（4:4:4）で比べます。完全な色では、色付きの文字もくっきりします。それぞれの名前は統計パネルに出ます。ここではすべてソフトウェア処理です。この機械にはグラフィックカードがありません。"
         },
         "fr": {
-          "title": "Page web, AV1 et AV2, 4:2:0 et 4:4:4",
-          "caption": "La même image animée sous quatre formes, chacune demandée par les options supplémentaires et nommée par le panneau de statistiques : AV1 4:2:0 et 4:4:4, décodées par le dav1d de la page elle-même (comme dans un navigateur sans WebCodecs), et AV2 4:2:0 et 4:4:4, décodées par le libavm de la page, le tout en logiciel ; le serveur encode avec libaom et libavm. Le HEVC sur le web dépend du navigateur (WebCodecs, avec un décodeur matériel) : pas montré ici, la machine d’enregistrement n’en a pas."
+          "title": "La même image sous quatre formes",
+          "caption": "AV1 et le plus récent AV2, chacun en couleur normale (4:2:0) et en couleur complète (4:4:4), qui garde nets les textes colorés. Le panneau de statistiques nomme chacun. Ici tout est logiciel : cette machine n’a pas de carte graphique."
         }
       },
       "id": "web-codecs",
@@ -537,17 +592,17 @@
       ]
     },
     {
-      "title": "Web page, the stats panel",
+      "title": "Live numbers while you work",
       "src": "demo/web-stats.mp4",
       "poster": "demo/web-stats.jpg",
-      "caption": "The page's stats panel (Info) on a FreeRDP shadow server session (GNOME on Wayland), a video playing beside a text: the codec and its colour form, the server's encoder and the page's decoder, frames per second and bit rate, the transport (WebTransport, QUIC) and the round trip the server measures.",
+      "caption": "One click on Info shows how the session really runs: the way it is connected, the picture form, frames per second, the data rate and the delay. A video plays beside a text meanwhile.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -555,21 +610,21 @@
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-stats-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  the stats panel names the transport: WebTransport (127.0.0.1:3388, UDP) (forced)",
         "PASS  the stats panel names the codec, its colour form and the decoder (Live): AV1 4:4:4 8-bit: libaom (software) » WebCodecs (software)",
-        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 14/s 1529 kbit/s",
-        "PASS  the stats panel has the round trip: 157 ms (lowest 1)"
+        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 11/s 1235 kbit/s",
+        "PASS  the stats panel has the round trip: 212 ms (lowest 1)"
       ],
       "i18n": {
         "zh": {
-          "title": "网页，统计面板",
-          "caption": "页面的统计面板（信息），在 FreeRDP 影子服务器的会话上（Wayland 上的 GNOME），一段视频在一段文字旁播放：编解码器及其色度格式，服务器的编码器和页面的解码器，每秒帧数和码率，传输方式（WebTransport，QUIC），以及服务器测得的往返时间。"
+          "title": "边用边看实时数据",
+          "caption": "点一下“信息”，就能看到会话的真实状态：连接方式、画面格式、每秒帧数、数据速率和延迟。同时一段视频在文字旁边播放。"
         },
         "ja": {
-          "title": "Web ページ、統計パネル",
-          "caption": "FreeRDP シャドウサーバーのセッション（Wayland 上の GNOME）でのページの統計パネル（情報）です。テキストの隣で動画が流れています。コーデックとその色形式、サーバーのエンコーダーとページのデコーダー、毎秒のフレーム数とビットレート、転送方式（WebTransport、QUIC）、サーバーが測る往復時間を示します。"
+          "title": "使いながら見る実際の数値",
+          "caption": "「情報」を一度クリックすると、接続の方法、映像の形式、毎秒のフレーム数、通信量、遅延など、セッションの実際の様子が見えます。その間、文章の隣で動画が流れています。"
         },
         "fr": {
-          "title": "Page web, le panneau de statistiques",
-          "caption": "Le panneau de statistiques de la page (Info) sur une session du serveur miroir FreeRDP (GNOME sous Wayland), une vidéo à côté d’un texte : le codec et sa forme de couleur, l’encodeur du serveur et le décodeur de la page, les images par seconde et le débit, le transport (WebTransport, QUIC) et l’aller-retour que mesure le serveur."
+          "title": "Les chiffres en direct pendant le travail",
+          "caption": "Un clic sur Infos montre comment la session tourne vraiment : le mode de connexion, le format d’image, les images par seconde, le débit et le délai. Pendant ce temps, une vidéo passe à côté d’un texte."
         }
       },
       "id": "web-stats",
@@ -578,38 +633,38 @@
       ]
     },
     {
-      "title": "HEVC, AV1 and AV2 in 4:2:0 and 4:4:4",
+      "title": "The same picture in six forms",
       "src": "demo/desktop-codecs.mp4",
       "poster": "demo/desktop-codecs.jpg",
-      "caption": "Six forms, each asked for strictly and encoded in software on the server; the overlay names each.",
+      "caption": "HEVC, AV1 and AV2, each with normal colour (4:2:0) and full colour (4:4:4). The panel names each one. The server makes them all in software here.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
-        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 387 pictures of it",
-        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 307 pictures of it",
-        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 485 pictures of it",
-        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 394 pictures of it",
-        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 131 pictures of it",
-        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 95 pictures of it"
+        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 354 pictures of it",
+        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 278 pictures of it",
+        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 419 pictures of it",
+        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 339 pictures of it",
+        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 118 pictures of it",
+        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 107 pictures of it"
       ],
       "i18n": {
         "zh": {
-          "title": "HEVC、AV1、AV2，4:2:0 与 4:4:4",
-          "caption": "六种形式，每种都严格指定，由服务器以软件编码；叠加面板逐一标出。"
+          "title": "同一画面，六种格式",
+          "caption": "HEVC、AV1 和 AV2，各有普通色彩（4:2:0）和完整色彩（4:4:4）。面板会写明每一种。这里服务器全部用软件生成。"
         },
         "ja": {
-          "title": "HEVC・AV1・AV2 を 4:2:0 と 4:4:4 で",
-          "caption": "6 つの形式をそれぞれ厳密に指定し、サーバーがソフトウェアでエンコードします。オーバーレイが各形式を示します。"
+          "title": "同じ映像を六つの形式で",
+          "caption": "HEVC、AV1、AV2 を、通常の色（4:2:0）と完全な色（4:4:4）で。パネルにそれぞれの名前が出ます。ここではサーバーがすべてソフトウェアで作っています。"
         },
         "fr": {
-          "title": "HEVC, AV1 et AV2 en 4:2:0 et 4:4:4",
-          "caption": "Six formes, chacune demandée strictement et encodée en logiciel par le serveur ; le panneau nomme chacune."
+          "title": "La même image sous six formes",
+          "caption": "HEVC, AV1 et AV2, chacun en couleur normale (4:2:0) et complète (4:4:4). Le panneau nomme chacun. Ici, le serveur les produit tous en logiciel."
         }
       },
       "id": "desktop-codecs",
@@ -618,33 +673,33 @@
       ]
     },
     {
-      "title": "The desktop app's stats panel",
+      "title": "What the app and the server can do",
       "src": "demo/desktop-stats.mp4",
       "poster": "demo/desktop-stats.jpg",
-      "caption": "What this client and the server can do, and live numbers: transport, codec, frames, times.",
+      "caption": "The app's panel lists what both sides can do, and shows live numbers: the connection, the picture form, frames and times.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  stats: the overlay shows TCP | HEVC | Kvazaar"
       ],
       "i18n": {
         "zh": {
-          "title": "桌面应用的统计面板",
-          "caption": "本客户端和服务器各能做什么，以及实时数字：传输、编码、帧数、耗时。"
+          "title": "应用和服务器能做什么",
+          "caption": "应用的面板列出两边的能力，并显示实时数据：连接方式、画面格式、帧数和时间。"
         },
         "ja": {
-          "title": "デスクトップアプリの統計パネル",
-          "caption": "このクライアントとサーバーにできること、そしてライブの数値：トランスポート、コーデック、フレーム、時間。"
+          "title": "アプリとサーバーにできること",
+          "caption": "アプリのパネルに両方の機能が並び、接続、映像の形式、フレーム、時間などの実際の数値も出ます。"
         },
         "fr": {
-          "title": "Le panneau de statistiques de l'application de bureau",
-          "caption": "Ce que ce client et le serveur savent faire, et les chiffres en direct : transport, codec, images, temps."
+          "title": "Ce que l’application et le serveur savent faire",
+          "caption": "Le panneau de l’application liste ce que savent faire les deux côtés et montre des chiffres en direct : connexion, format d’image, images et temps."
         }
       },
       "id": "desktop-stats",
@@ -653,17 +708,17 @@
       ]
     },
     {
-      "title": "Web page, WebTransport (QUIC)",
+      "title": "Straight from the browser",
       "src": "demo/web-connect-wt.mp4",
       "poster": "demo/web-connect-wt.jpg",
-      "caption": "FreeRDP Web opened from the server's ready link (its address, 127.0.0.1:3388, and the certificates to trust): WebTransport, HTTP/3 over QUIC on UDP, straight to the FreeRDP shadow server's port 3388, no gateway. The stats panel's Transport row says it: WebTransport (127.0.0.1:3388, UDP).",
+      "caption": "Open the link the server printed, type your password, connect. The page talks to the server itself on port 3388, with no gateway in between. The Transport row shows it: WebTransport, that is QUIC over UDP.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the server's WebTransport certificate hashes: 31 hashes",
@@ -674,16 +729,16 @@
       ],
       "i18n": {
         "zh": {
-          "title": "网页，WebTransport (QUIC)",
-          "caption": "从服务器的就绪链接（地址 127.0.0.1:3388 和要信任的证书）打开 FreeRDP Web：WebTransport，即基于 UDP 上 QUIC 的 HTTP/3，直接连到 FreeRDP 影子服务器的 3388 端口，无需网关。统计面板的“传输”一行写明：WebTransport (127.0.0.1:3388, UDP)。"
+          "title": "浏览器直接连接",
+          "caption": "打开服务器给出的链接，输入密码，连接。页面自己与服务器的 3388 端口通信，中间没有网关。“Transport”一行会显示：WebTransport，也就是基于 UDP 的 QUIC。"
         },
         "ja": {
-          "title": "Web ページ、WebTransport (QUIC)",
-          "caption": "サーバーの準備済みリンク（アドレス 127.0.0.1:3388 と信頼する証明書）から開いた FreeRDP Web です。WebTransport、つまり UDP 上の QUIC による HTTP/3 で、ゲートウェイなしで FreeRDP シャドウサーバーのポート 3388 に直接つなぎます。統計パネルの「転送」行が WebTransport (127.0.0.1:3388, UDP) と示します。"
+          "title": "ブラウザーから直接",
+          "caption": "サーバーが出したリンクを開き、パスワードを入れて接続します。ページがサーバーのポート 3388 と直接やり取りし、間にゲートウェイはありません。Transport の行に WebTransport（UDP 上の QUIC）と表示されます。"
         },
         "fr": {
-          "title": "Page web, WebTransport (QUIC)",
-          "caption": "FreeRDP Web ouverte depuis le lien prêt du serveur (son adresse, 127.0.0.1:3388, et les certificats à approuver) : WebTransport, HTTP/3 sur QUIC en UDP, directement vers le port 3388 du serveur miroir FreeRDP, sans passerelle. La ligne Transport du panneau de statistiques le dit : WebTransport (127.0.0.1:3388, UDP)."
+          "title": "Directement depuis le navigateur",
+          "caption": "Ouvrez le lien donné par le serveur, tapez votre mot de passe, connectez-vous. La page parle elle-même au serveur, port 3388, sans passerelle. La ligne Transport l’indique : WebTransport, c’est-à-dire QUIC sur UDP."
         }
       },
       "id": "web-connect-wt",
@@ -692,17 +747,17 @@
       ]
     },
     {
-      "title": "Web page, WebSocket through a gateway",
+      "title": "Through a gateway",
       "src": "demo/web-connect-ws.mp4",
       "poster": "demo/web-connect-ws.jpg",
-      "caption": "FreeRDP Web in a browser, with websockify beside it as the gateway: the page speaks WebSocket to the gateway, which speaks TCP to the FreeRDP shadow server's port 3388 (GNOME on Wayland). Advanced: Transport TCP only, the gateway's address. The stats panel's Transport row says it: WebSocket gateway (forced). For a network that lets no UDP through, or a browser without WebTransport.",
+      "caption": "For a network that lets no UDP through, or a browser without WebTransport. A small gateway (websockify) stands beside the browser and passes everything on to the server's port 3388. You set it once, in Advanced.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -714,16 +769,16 @@
       ],
       "i18n": {
         "zh": {
-          "title": "网页，经网关的 WebSocket",
-          "caption": "浏览器中的 FreeRDP Web，旁边运行 websockify 作为网关：页面用 WebSocket 连到网关，网关再用 TCP 连到 FreeRDP 影子服务器的 3388 端口（Wayland 上的 GNOME）。高级：传输方式选“只用 TCP”，填入网关地址。统计面板的“传输”一行写明：WebSocket 网关（强制）。适用于不放行 UDP 的网络，或不支持 WebTransport 的浏览器。"
+          "title": "经过网关",
+          "caption": "适合不让 UDP 通过的网络，或没有 WebTransport 的浏览器。浏览器旁边有一个小网关（websockify），把所有数据转给服务器的 3388 端口。只需在“高级”里设置一次。"
         },
         "ja": {
-          "title": "Web ページ、ゲートウェイ経由の WebSocket",
-          "caption": "ブラウザーの FreeRDP Web と、その隣でゲートウェイとして動く websockify です。ページは WebSocket でゲートウェイに、ゲートウェイは TCP で FreeRDP シャドウサーバーのポート 3388（Wayland 上の GNOME）につなぎます。詳細設定で転送方式を「TCP のみ」にし、ゲートウェイのアドレスを入れます。統計パネルの「転送」行が WebSocket ゲートウェイ（強制）と示します。UDP を通さないネットワークや、WebTransport のないブラウザー向けです。"
+          "title": "ゲートウェイ経由",
+          "caption": "UDP を通さないネットワークや、WebTransport のないブラウザーのための方法です。ブラウザーのそばの小さなゲートウェイ（websockify）が、すべてをサーバーのポート 3388 へ渡します。設定は「詳細」で一度だけです。"
         },
         "fr": {
-          "title": "Page web, WebSocket par une passerelle",
-          "caption": "FreeRDP Web dans un navigateur, avec websockify à côté comme passerelle : la page parle WebSocket à la passerelle, qui parle TCP au port 3388 du serveur miroir FreeRDP (GNOME sous Wayland). Avancé : transport TCP seulement, l’adresse de la passerelle. La ligne Transport du panneau de statistiques le dit : passerelle WebSocket (imposé). Pour un réseau qui ne laisse pas passer l’UDP, ou un navigateur sans WebTransport."
+          "title": "Par une passerelle",
+          "caption": "Pour un réseau qui bloque l’UDP, ou un navigateur sans WebTransport. Une petite passerelle (websockify), à côté du navigateur, transmet tout au port 3388 du serveur. Un seul réglage, dans Avancé."
         }
       },
       "id": "web-connect-ws",
@@ -732,21 +787,21 @@
       ]
     },
     {
-      "title": "Web page installed as an app, its own TCP",
+      "title": "The page as an installed app",
       "src": "demo/web-connect-iwa.mp4",
       "poster": "demo/web-connect-iwa.jpg",
-      "caption": "FreeRDP Web installed as an app (an Isolated Web App, here in Chromium's developer mode): the app may open a TCP connection itself (Direct Sockets), straight to the FreeRDP shadow server's port 3388, no gateway. Advanced: Direct TCP, then the server; the browser asks once before an app reaches a local address. The stats panel's Transport row says it: TCP + RDP-UDP (installed app, Direct Sockets).",
+      "caption": "Installed as an app in Chromium, the page opens its own connection to the server's port 3388, as a desktop program does: TCP, with UDP beside it for the picture. No gateway. This way still needs the browser's developer mode.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
-        "PASS  the page is installed as an Isolated Web App: isolated-app://knwfhl2ufu5awlirr5mappskn77jwey23rhrlopddgrvl6vjjbvaaaac",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://knwfhl2ufu5awlirr5mappskn77jwey23rhrlopddgrvl6vjjbvaaaac/?fs=0",
+        "PASS  the page is installed as an Isolated Web App: isolated-app://xxc2vedwpbwmg6ycmkv7lsvjxqwoxw7dosqvcxfbj5lzp472fjdaaaac",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://xxc2vedwpbwmg6ycmkv7lsvjxqwoxw7dosqvcxfbj5lzp472fjdaaaac/?fs=0",
         "NOTE  the app's permissions: loopback-network=granted, local-network-access=granted, local-network=granted",
         "PASS  Local Network Access allowed for the app (a user answers Chrome's prompt once): loopbackNetwork, localNetworkAccess, localNetwork, set:loopback-network, set:local-network-access, set:local-network",
         "PASS  the app has Direct Sockets (TCPSocket)",
@@ -756,16 +811,16 @@
       ],
       "i18n": {
         "zh": {
-          "title": "安装为应用的网页，自己的 TCP",
-          "caption": "把 FreeRDP Web 安装为应用（隔离 Web 应用，这里用 Chromium 的开发者模式）：应用可以自己打开 TCP 连接（Direct Sockets），直接连到 FreeRDP 影子服务器的 3388 端口，无需网关。高级：先选“直连 TCP”，再填服务器；应用首次连接本地地址前，浏览器会询问一次。统计面板的“传输”一行写明：TCP + RDP-UDP (installed app, Direct Sockets)。"
+          "title": "把网页装成应用",
+          "caption": "在 Chromium 里装成应用后，页面可以像桌面程序一样自己连接服务器的 3388 端口：TCP，画面另走 UDP。不需要网关。目前仍需要浏览器的开发者模式。"
         },
         "ja": {
-          "title": "アプリとしてインストールした Web ページ、独自の TCP",
-          "caption": "アプリとしてインストールした FreeRDP Web（Isolated Web App、ここでは Chromium の開発者モード）です。アプリは自分で TCP 接続を開けるので（Direct Sockets）、ゲートウェイなしで FreeRDP シャドウサーバーのポート 3388 に直接つなぎます。詳細設定で直接 TCP を選んでからサーバーを入れます。アプリがローカルのアドレスにつなぐ前に、ブラウザーが一度だけ確認します。統計パネルの「転送」行が TCP + RDP-UDP (installed app, Direct Sockets) と示します。"
+          "title": "アプリとして入れたページ",
+          "caption": "Chromium にアプリとして入れると、ページはデスクトップのプログラムと同じように、自分でサーバーのポート 3388 につながります。TCP と、映像のための UDP です。ゲートウェイは要りません。今はまだブラウザーの開発者モードが必要です。"
         },
         "fr": {
-          "title": "Page web installée comme application, son propre TCP",
-          "caption": "FreeRDP Web installée comme application (une Isolated Web App, ici dans le mode développeur de Chromium) : l’application peut ouvrir elle-même une connexion TCP (Direct Sockets), directement vers le port 3388 du serveur miroir FreeRDP, sans passerelle. Avancé : TCP direct, puis le serveur ; le navigateur demande une fois avant qu’une application atteigne une adresse locale. La ligne Transport du panneau de statistiques le dit : TCP + RDP-UDP (installed app, Direct Sockets)."
+          "title": "La page installée comme application",
+          "caption": "Installée comme application dans Chromium, la page ouvre sa propre connexion au port 3388 du serveur, comme un programme de bureau : TCP, et UDP à côté pour l’image. Sans passerelle. Il faut encore le mode développeur du navigateur."
         }
       },
       "id": "web-connect-iwa",
@@ -777,30 +832,30 @@
       "title": "Desktop app over QUIC",
       "src": "demo/desktop-quic.mp4",
       "poster": "demo/desktop-quic.jpg",
-      "caption": "One UDP connection, QUIC with BBRv3; the overlay names it.",
+      "caption": "Everything in one modern connection over UDP. The panel names it. Same port, 3388.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  quic: the client reports transport \"QUIC (UDP 127.0.0.1:3388, BBRv3) (auto)\""
       ],
       "i18n": {
         "zh": {
-          "title": "桌面应用，经 QUIC",
-          "caption": "一条 UDP 连接，QUIC 加 BBRv3；叠加面板标出它。"
+          "title": "桌面应用，QUIC",
+          "caption": "所有数据都走一条基于 UDP 的现代连接。面板会写明。同一个端口 3388。"
         },
         "ja": {
-          "title": "デスクトップアプリ（QUIC）",
-          "caption": "UDP 接続ひとつ、QUIC と BBRv3。オーバーレイに表示されます。"
+          "title": "デスクトップ アプリ、QUIC",
+          "caption": "すべてが UDP 上の一つの新しい接続を通ります。パネルに名前が出ます。ポートは同じ 3388 です。"
         },
         "fr": {
-          "title": "L'application de bureau en QUIC",
-          "caption": "Une seule connexion UDP, QUIC avec BBRv3 ; le panneau le nomme."
+          "title": "Application de bureau en QUIC",
+          "caption": "Tout passe par une seule connexion moderne sur UDP. Le panneau la nomme. Même port, 3388."
         }
       },
       "id": "desktop-quic",
@@ -812,30 +867,30 @@
       "title": "Desktop app over TCP + UDP",
       "src": "demo/desktop-udp.mp4",
       "poster": "demo/desktop-udp.jpg",
-      "caption": "The picture rides the RDP-UDP tunnel beside TCP; the overlay names it.",
+      "caption": "The picture takes UDP beside the TCP connection, so one lost packet doesn't hold up the rest. The panel names it. Same port, 3388.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  udp: the client reports transport \"TCP + RDP-UDP (UDP 127.0.0.1:3388, dynamic channels)\""
       ],
       "i18n": {
         "zh": {
-          "title": "桌面应用，经 TCP + UDP",
-          "caption": "画面走 TCP 旁边的 RDP-UDP 隧道；叠加面板标出它。"
+          "title": "桌面应用，TCP + UDP",
+          "caption": "画面在 TCP 连接旁边走 UDP，丢一个数据包不会拖住其他数据。面板会写明。同一个端口 3388。"
         },
         "ja": {
-          "title": "デスクトップアプリ（TCP + UDP）",
-          "caption": "映像は TCP と並ぶ RDP-UDP トンネルで届きます。オーバーレイに表示されます。"
+          "title": "デスクトップ アプリ、TCP + UDP",
+          "caption": "映像は TCP の隣で UDP を通るので、パケットが一つ失われても残りは待ちません。パネルに名前が出ます。ポートは同じ 3388 です。"
         },
         "fr": {
-          "title": "L'application de bureau en TCP + UDP",
-          "caption": "L'image passe par le tunnel RDP-UDP, à côté du TCP ; le panneau le nomme."
+          "title": "Application de bureau en TCP + UDP",
+          "caption": "L’image passe en UDP à côté de la connexion TCP : un paquet perdu ne retarde pas le reste. Le panneau la nomme. Même port, 3388."
         }
       },
       "id": "desktop-udp",
@@ -847,30 +902,30 @@
       "title": "Desktop app over TCP",
       "src": "demo/desktop-tcp.mp4",
       "poster": "demo/desktop-tcp.jpg",
-      "caption": "The kit's desktop app joins the FreeRDP Shadow server on GNOME over plain TCP; its overlay names the transport.",
+      "caption": "The plain way, which works on nearly every network. The panel in the picture names it. Same server, same port, 3388.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2",
-        "kit": "00eaf091db29b8e555f2ae2e60af7383c51299ce",
-        "page": "c277eaddd0d0222bc67052519a3dd087300ecdf2",
-        "freerdp": "20261230.2",
-        "host": "20261230.2"
+        "version": "20261230.3",
+        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
+        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
+        "freerdp": "20261230.3",
+        "host": "20261230.3"
       },
       "checks": [
         "PASS  tcp: the client reports transport \"TCP\""
       ],
       "i18n": {
         "zh": {
-          "title": "桌面应用，经 TCP",
-          "caption": "套件的桌面应用经普通 TCP 连接 GNOME 上的 FreeRDP Shadow 服务器；叠加面板标出所用的传输。"
+          "title": "桌面应用，TCP",
+          "caption": "最普通的方式，几乎在任何网络上都能用。画面里的面板会写明。同一台服务器，同一个端口 3388。"
         },
         "ja": {
-          "title": "デスクトップアプリ（TCP）",
-          "caption": "キットのデスクトップアプリが GNOME 上の FreeRDP Shadow サーバーに素の TCP で接続します。オーバーレイにトランスポートが表示されます。"
+          "title": "デスクトップ アプリ、TCP",
+          "caption": "ほとんどのネットワークで使える、ふつうの方法です。画面のパネルに名前が出ます。サーバーもポートも同じ 3388 です。"
         },
         "fr": {
-          "title": "L'application de bureau en TCP",
-          "caption": "L'application de bureau du kit rejoint le serveur FreeRDP Shadow sous GNOME en TCP simple ; son panneau nomme le transport."
+          "title": "Application de bureau en TCP",
+          "caption": "La voie simple, qui marche sur presque tous les réseaux. Le panneau à l’image la nomme. Même serveur, même port, 3388."
         }
       },
       "id": "desktop-tcp",
@@ -882,24 +937,24 @@
       "title": "FreeRDP shadow server + Windows Server 2025, AV1",
       "src": "demo/windows-host.mp4",
       "poster": "demo/windows-host.jpg",
-      "caption": "FreeRDP Web in a browser on a Windows Server 2025 machine of the CI, through websockify, to FreeRDP's shadow server run by freerdp-shadow-service as SYSTEM on the console session: Notepad from Win+R, typing, then Firefox there with web video and WebGL; the picture in AV1 (the CI machine has no sound card, so no sound here). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "A Windows PC's own screen, in a browser: open Notepad, type, then watch a web video and moving 3D. A small gateway (websockify) stands in between here. No sound: the machine that recorded this has no sound card. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "i18n": {
         "zh": {
           "title": "FreeRDP 影子服务器 + Windows Server 2025，AV1",
-          "caption": "在 CI 的一台 Windows Server 2025 机器上，浏览器里的 FreeRDP Web 经 websockify 连接 FreeRDP 影子服务器；该服务器由 freerdp-shadow-service 以 SYSTEM 身份在控制台会话中运行：用 Win+R 打开记事本、打字，然后在那里的 Firefox 里播放网页视频和 WebGL；画面为 AV1（CI 机器没有声卡，所以这里没有声音）。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "在浏览器里看到 Windows 电脑自己的屏幕：打开记事本、打字，然后看网页视频和动态 3D。这里中间有一个小网关（websockify）。没有声音：录制用的机器没有声卡。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
           "title": "FreeRDP シャドウサーバー + Windows Server 2025、AV1",
-          "caption": "CI の Windows Server 2025 マシン上のブラウザーで動く FreeRDP Web から、websockify を通して FreeRDP のシャドウサーバーに接続します。サーバーは freerdp-shadow-service が SYSTEM としてコンソール セッションで動かしています。Win+R でメモ帳を開いて入力し、そこで Firefox の Web 動画と WebGL を再生します。画面は AV1 です（CI マシンにはサウンドカードがないため、音声はありません）。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "Windows パソコンの画面そのものをブラウザーで。メモ帳を開いて文字を打ち、Web 動画と動く 3D を見ます。ここでは間に小さなゲートウェイ（websockify）があります。録画した機械にサウンドカードがないため、音はありません。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
           "title": "Serveur miroir FreeRDP + Windows Server 2025, AV1",
-          "caption": "FreeRDP Web dans un navigateur, sur une machine Windows Server 2025 de la CI, via websockify, vers le serveur miroir de FreeRDP lancé par freerdp-shadow-service en tant que SYSTEM sur la session console : le Bloc-notes depuis Win+R, de la saisie, puis Firefox avec une vidéo web et du WebGL ; l’image en AV1 (la machine de CI n’a pas de carte son, donc pas de son ici). Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "L’écran d’un PC Windows, dans un navigateur : ouvrir le Bloc-notes, écrire, puis regarder une vidéo et de la 3D animée. Une petite passerelle (websockify) se trouve ici entre les deux. Pas de son : la machine d’enregistrement n’a pas de carte son. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.3"
       },
       "id": "windows-host",
       "aliases": [
@@ -910,24 +965,24 @@
       "title": "Windows Server 2025's own Remote Desktop",
       "src": "demo/windows-rdp.mp4",
       "poster": "demo/windows-rdp.jpg",
-      "caption": "FreeRDP Web in a browser to Windows Server 2025's own Remote Desktop on a CI machine, through websockify: a session of its own for the user, Notepad from Win+R, then Firefox in the session with web video and WebGL, with sound. Nothing installed on Windows. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "Windows' own Remote Desktop, with nothing installed on Windows: open Notepad, then a web video and moving 3D, with sound (Windows Server 2025). A small gateway (websockify) stands in between. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "i18n": {
         "zh": {
           "title": "Windows Server 2025 自带的远程桌面",
-          "caption": "浏览器里的 FreeRDP Web 经 websockify 连接 CI 机器上 Windows Server 2025 自带的远程桌面：为用户单独开一个会话，用 Win+R 打开记事本，然后在会话里的 Firefox 中播放网页视频和 WebGL，带声音。Windows 上无需安装任何东西。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "Windows 自带的远程桌面，Windows 上什么都不用安装：打开记事本，然后看网页视频和动态 3D，有声音（Windows Server 2025）。中间有一个小网关（websockify）。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
           "title": "Windows Server 2025 標準のリモート デスクトップ",
-          "caption": "ブラウザーの FreeRDP Web から、websockify を通して CI マシン上の Windows Server 2025 標準のリモート デスクトップに接続します。ユーザー専用のセッションで、Win+R からメモ帳を開き、セッション内の Firefox で Web 動画と WebGL を音声付きで再生します。Windows には何もインストールしていません。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "Windows に付属のリモートデスクトップ。Windows には何もインストールしません。メモ帳を開き、それから Web 動画と動く 3D を音声付きで見ます（Windows Server 2025）。間に小さなゲートウェイ（websockify）があります。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
           "title": "Le Bureau à distance de Windows Server 2025",
-          "caption": "FreeRDP Web dans un navigateur vers le Bureau à distance de Windows Server 2025, sur une machine de CI, via websockify : une session propre à l’utilisateur, le Bloc-notes depuis Win+R, puis Firefox dans la session avec une vidéo web et du WebGL, avec le son. Rien d’installé sur Windows. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "Le Bureau à distance de Windows, sans rien installer sous Windows : ouvrir le Bloc-notes, puis une vidéo et de la 3D animée, avec le son (Windows Server 2025). Une petite passerelle (websockify) se trouve entre les deux. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       },
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.3"
       },
       "id": "windows-rdp",
       "aliases": [
@@ -938,7 +993,7 @@
       "title": "FreeRDP shadow server + Windows Server 2025, native client, AV1",
       "src": "demo/windows-native.mp4",
       "poster": "demo/windows-native.jpg",
-      "caption": "The kit's native client (sdl-freerdp) on a Windows Server 2025 machine of the CI, to FreeRDP's shadow server on the same machine (loopback, no network in between): the server shares only the first monitor (/monitors:0), where Edge plays web video, and the client's window sits on a second, virtual monitor, so it doesn't show itself. AV1 4:2:0, decoded in software (dav1d: the CI machine has no GPU); the label's rate is the server encoder's own (the CI machine has no sound card, so no sound here). Big Buck Bunny © Blender Foundation, CC BY 3.0.",
+      "caption": "A Windows PC's screen in the desktop app, while a web video plays there. The server and the app run on the same machine here, without a graphics card, so everything is done in software (AV1). The rate on the label is the server's own count. Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
         "recorded": "2026-12-29T11:14:02Z",
         "run": "52505870477",
@@ -953,15 +1008,15 @@
       "i18n": {
         "zh": {
           "title": "FreeRDP 影子服务器 + Windows Server 2025，原生客户端，AV1",
-          "caption": "在 CI 的一台 Windows Server 2025 机器上，套件的原生客户端（sdl-freerdp）连接同一台机器上的 FreeRDP 影子服务器（本机回环，中间没有网络）：服务器只共享第一个显示器（/monitors:0），Edge 在那里播放网页视频；客户端窗口放在第二个虚拟显示器上，所以画面里不会出现它自己。AV1 4:2:0，软件解码（dav1d：CI 机器没有 GPU）；标签上的帧率是服务器编码器自己的数字（CI 机器没有声卡，所以这里没有声音）。Big Buck Bunny © Blender Foundation，CC BY 3.0。"
+          "caption": "在桌面应用里看到 Windows 电脑的屏幕，那边正在播放网页视频。这里服务器和应用在同一台没有显卡的机器上，所以全部由软件完成（AV1）。标签上的帧率是服务器自己统计的。Big Buck Bunny © Blender Foundation，CC BY 3.0。"
         },
         "ja": {
           "title": "FreeRDP シャドウサーバー + Windows Server 2025、ネイティブ クライアント、AV1",
-          "caption": "CI の Windows Server 2025 マシン上で、キットのネイティブ クライアント（sdl-freerdp）から同じマシンの FreeRDP シャドウサーバーに接続します（ループバックで、間にネットワークはありません）。サーバーは 1 台目のモニター（/monitors:0）だけを共有し、そこで Edge が Web 動画を再生します。クライアントのウィンドウは 2 台目の仮想モニターにあるため、画面に自分自身は映りません。AV1 4:2:0、ソフトウェアでデコードしています（dav1d：CI マシンには GPU がありません）。ラベルのレートはサーバーのエンコーダー自身の値です（CI マシンにはサウンドカードがないため、音声はありません）。Big Buck Bunny © Blender Foundation、CC BY 3.0。"
+          "caption": "Windows パソコンの画面をデスクトップ アプリで。向こうでは Web 動画が流れています。ここではサーバーとアプリが、グラフィックカードのない同じ機械で動くため、すべてソフトウェア処理です（AV1）。ラベルのレートはサーバー自身の計測値です。Big Buck Bunny © Blender Foundation、CC BY 3.0。"
         },
         "fr": {
           "title": "Serveur miroir FreeRDP + Windows Server 2025, client natif, AV1",
-          "caption": "Le client natif du kit (sdl-freerdp), sur une machine Windows Server 2025 de la CI, vers le serveur miroir de FreeRDP sur la même machine (boucle locale, aucun réseau entre les deux) : le serveur ne partage que le premier écran (/monitors:0), où Edge lit une vidéo web, et la fenêtre du client se trouve sur un second écran, virtuel, pour qu’elle ne se montre pas elle-même. AV1 4:2:0, décodé en logiciel (dav1d : la machine de CI n’a pas de GPU) ; le débit de l’étiquette est celui de l’encodeur du serveur (la machine de CI n’a pas de carte son, donc pas de son ici). Big Buck Bunny © Blender Foundation, CC BY 3.0."
+          "caption": "L’écran d’un PC Windows dans l’application de bureau, pendant qu’une vidéo y passe. Ici, serveur et application tournent sur la même machine, sans carte graphique : tout est logiciel (AV1). La cadence affichée est celle que compte le serveur. Big Buck Bunny © Blender Foundation, CC BY 3.0."
         }
       },
       "id": "windows-shadow-native-client",
@@ -978,7 +1033,7 @@
       "caption": "RDP Kit Client, the connection window that comes with the kit's native clients, on a Linux desktop (Debian 13): the Linux client unpacked from the kit's release, RDP Kit Client started from it (it takes the release's own FreeRDP, though Debian's is installed too), a connection filled in and saved, the password kept in the system keyring. The kit's FreeRDP connects in AV1 to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound; then RDP Kit Client is started again and a double-click on the saved connection logs in, the password from the keyring. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
@@ -1002,7 +1057,7 @@
       "caption": "RDP Kit Client from PyPI with plain uvx on a Linux desktop (Debian 13) whose Python has no Tk: RDP Kit Client starts again with uv's own Python, which has it. With the FreeRDP client in its package, the kit's own, taken before Debian's: the same connection, saved with its password in the system keyring, to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound, in AV1. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
         "date": "2026-12-30",
-        "version": "20261230.2"
+        "version": "20261230.4"
       },
       "i18n": {
         "zh": {
@@ -1045,19 +1100,19 @@
       "title": "FreeRDP Web on a Windows host, AV1",
       "src": "demo/windows-host.mp4",
       "poster": "demo/windows-host.jpg",
-      "caption": "FreeRDP Web in a browser on a Windows Server 2025 machine of the CI, through websockify, to FreeRDP's shadow server run by freerdp-shadow-service as SYSTEM on the console session: Notepad from Win+R, typing, then Firefox there with web video and WebGL; the picture in AV1 (the CI machine has no sound card, so no sound here). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "A Windows PC's own screen, in a browser: open Notepad, type, then watch a web video and moving 3D. A small gateway (websockify) stands in between here. No sound: the machine that recorded this has no sound card. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "i18n": {
         "zh": {
           "title": "FreeRDP Web 连接 Windows 主机，AV1",
-          "caption": "在 CI 的一台 Windows Server 2025 机器上，浏览器里的 FreeRDP Web 经 websockify 连接 FreeRDP 影子服务器；该服务器由 freerdp-shadow-service 以 SYSTEM 身份在控制台会话中运行：用 Win+R 打开记事本、打字，然后在那里的 Firefox 里播放网页视频和 WebGL；画面为 AV1（CI 机器没有声卡，所以这里没有声音）。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "在浏览器里看到 Windows 电脑自己的屏幕：打开记事本、打字，然后看网页视频和动态 3D。这里中间有一个小网关（websockify）。没有声音：录制用的机器没有声卡。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
           "title": "Windows ホストへの FreeRDP Web、AV1",
-          "caption": "CI の Windows Server 2025 マシン上のブラウザーで動く FreeRDP Web から、websockify を通して FreeRDP のシャドウサーバーに接続します。サーバーは freerdp-shadow-service が SYSTEM としてコンソール セッションで動かしています。Win+R でメモ帳を開いて入力し、そこで Firefox の Web 動画と WebGL を再生します。画面は AV1 です（CI マシンにはサウンドカードがないため、音声はありません）。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "Windows パソコンの画面そのものをブラウザーで。メモ帳を開いて文字を打ち、Web 動画と動く 3D を見ます。ここでは間に小さなゲートウェイ（websockify）があります。録画した機械にサウンドカードがないため、音はありません。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
           "title": "FreeRDP Web sur un hôte Windows, AV1",
-          "caption": "FreeRDP Web dans un navigateur, sur une machine Windows Server 2025 de la CI, via websockify, vers le serveur miroir de FreeRDP lancé par freerdp-shadow-service en tant que SYSTEM sur la session console : le Bloc-notes depuis Win+R, de la saisie, puis Firefox avec une vidéo web et du WebGL ; l’image en AV1 (la machine de CI n’a pas de carte son, donc pas de son ici). Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "L’écran d’un PC Windows, dans un navigateur : ouvrir le Bloc-notes, écrire, puis regarder une vidéo et de la 3D animée. Une petite passerelle (websockify) se trouve ici entre les deux. Pas de son : la machine d’enregistrement n’a pas de carte son. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       }
     },
@@ -1065,19 +1120,19 @@
       "title": "FreeRDP Web to Windows' own Remote Desktop",
       "src": "demo/windows-rdp.mp4",
       "poster": "demo/windows-rdp.jpg",
-      "caption": "FreeRDP Web in a browser to Windows Server 2025's own Remote Desktop on a CI machine, through websockify: a session of its own for the user, Notepad from Win+R, then Firefox in the session with web video and WebGL, with sound. Nothing installed on Windows. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
+      "caption": "Windows' own Remote Desktop, with nothing installed on Windows: open Notepad, then a web video and moving 3D, with sound (Windows Server 2025). A small gateway (websockify) stands in between. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "i18n": {
         "zh": {
           "title": "FreeRDP Web 连接 Windows 自带的远程桌面",
-          "caption": "浏览器里的 FreeRDP Web 经 websockify 连接 CI 机器上 Windows Server 2025 自带的远程桌面：为用户单独开一个会话，用 Win+R 打开记事本，然后在会话里的 Firefox 中播放网页视频和 WebGL，带声音。Windows 上无需安装任何东西。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
+          "caption": "Windows 自带的远程桌面，Windows 上什么都不用安装：打开记事本，然后看网页视频和动态 3D，有声音（Windows Server 2025）。中间有一个小网关（websockify）。Big Buck Bunny © Blender Foundation，CC BY 3.0；WebGL Aquarium © Google，BSD。"
         },
         "ja": {
           "title": "Windows 標準のリモート デスクトップへの FreeRDP Web",
-          "caption": "ブラウザーの FreeRDP Web から、websockify を通して CI マシン上の Windows Server 2025 標準のリモート デスクトップに接続します。ユーザー専用のセッションで、Win+R からメモ帳を開き、セッション内の Firefox で Web 動画と WebGL を音声付きで再生します。Windows には何もインストールしていません。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
+          "caption": "Windows に付属のリモートデスクトップ。Windows には何もインストールしません。メモ帳を開き、それから Web 動画と動く 3D を音声付きで見ます（Windows Server 2025）。間に小さなゲートウェイ（websockify）があります。Big Buck Bunny © Blender Foundation、CC BY 3.0。WebGL Aquarium © Google、BSD。"
         },
         "fr": {
           "title": "FreeRDP Web vers le Bureau à distance de Windows",
-          "caption": "FreeRDP Web dans un navigateur vers le Bureau à distance de Windows Server 2025, sur une machine de CI, via websockify : une session propre à l’utilisateur, le Bloc-notes depuis Win+R, puis Firefox dans la session avec une vidéo web et du WebGL, avec le son. Rien d’installé sur Windows. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
+          "caption": "Le Bureau à distance de Windows, sans rien installer sous Windows : ouvrir le Bloc-notes, puis une vidéo et de la 3D animée, avec le son (Windows Server 2025). Une petite passerelle (websockify) se trouve entre les deux. Big Buck Bunny © Blender Foundation, CC BY 3.0 ; WebGL Aquarium © Google, BSD."
         }
       }
     }
@@ -1098,6 +1153,21 @@
         }
       },
       "web": [
+        {
+          "id": "web-soul",
+          "title": "Linux, Soul",
+          "i18n": {
+            "zh": {
+              "title": "Linux，Soul"
+            },
+            "ja": {
+              "title": "Linux、Soul"
+            },
+            "fr": {
+              "title": "Linux, Soul"
+            }
+          }
+        },
         {
           "id": "windows-host",
           "title": "Windows",
@@ -1125,20 +1195,6 @@
             },
             "fr": {
               "title": "Mac"
-            }
-          }
-        },
-        {
-          "title": "Linux",
-          "i18n": {
-            "zh": {
-              "title": "Linux"
-            },
-            "ja": {
-              "title": "Linux"
-            },
-            "fr": {
-              "title": "Linux"
             }
           }
         }
