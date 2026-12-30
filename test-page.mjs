@@ -110,7 +110,7 @@ if (hasDemo) {
     && await ev("document.querySelectorAll('#splashTabs [role=tab]').length") >= 2);
   await screenshot("page-splash.png");
   // Shadow first: where the site has a demo of FreeRDP's shadow server, the first tab is one
-  const shadowIds = ["#windows-host", "#mac-host", "#linux-shadow-two-screens", "#windows-shadow-native-client"];
+  const shadowIds = ["#web-soul", "#windows-host", "#mac-host", "#linux-shadow-two-screens", "#windows-shadow-native-client"];
   const firstTabs = await ev("[...document.querySelectorAll('#splashTabs [role=tab]')].map(a => a.hash)");
   if (firstTabs.some((h) => shadowIds.includes(h)))
     check("Shadow first: the first demo is FreeRDP's shadow server", shadowIds.includes(firstTabs[0]), firstTabs.join(" "));
