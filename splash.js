@@ -1,5 +1,5 @@
 // The splash: on a first visit, the demo videos (a minute or so each) before the client, with
-// Skip; the header's "Demo" shows it again. Only where the site has them: the release kit,
+// Skip; the header's "Demos" shows it again. Only where the site has them: the release kit,
 // publishing the site, puts the videos and demo/demo.json next to the page (site.sh does the
 // same locally, with fetch-media.sh); without them nothing shows.
 //
@@ -184,6 +184,24 @@
   $("splash").addEventListener("click", (e) => { if (e.target === $("splash")) close(); });
   $("splash").addEventListener("keydown", (e) => { if (e.key === "Escape") { e.preventDefault(); close(); } });
   $("demoOpen").onclick = () => open(current ?? firstDemo());
+  // the first page's picture cards, "See it work": one demo of each group, its film's own picture; Soul's stands above
+  // them (index.html). A card opens the film at its address
+  function cards() {
+    const box = $("showCards");
+    if (!box || !groups) return;
+    const picks = groups.filter((g) => g.id !== "soul").map((g) => ({ g, d: g[G.sideOf(g, "web")].find((d) => d.video >= 0 && idOf(videos[d.video]) !== "web-soul") })).filter((x) => x.d);
+    box.replaceChildren(...picks.map(({ g, d }) => {
+      const v = videos[d.video], a = document.createElement("a"), img = document.createElement("img"), b = document.createElement("b"), small = document.createElement("span");
+      a.className = "show-card"; a.href = "#" + encodeURIComponent(idOf(v));
+      if (v.poster) img.src = v.poster;
+      img.alt = ""; img.loading = "lazy"; img.width = 1280; img.height = 720;
+      b.textContent = kitWords(g, "title"); small.textContent = "▶ " + kitWords(d, "title");
+      a.append(img, b, small);
+      // the same card again, after its film was closed: the address may be the same, so no hashchange tells of it
+      a.addEventListener("click", (e) => { e.preventDefault(); open(d.video); });
+      return a;
+    }));
+  }
   // connecting closes it (the remote desktop takes the window), and it doesn't open by itself after that:
   // on a slow line Connect can come before the list of demos
   let connected = false;
@@ -194,16 +212,18 @@
     if (!d || !Array.isArray(d.videos) || !d.videos.length) return;
     list = d; videos = d.videos; groups = G.layout(d); current = firstDemo();
     $("demoOpen").hidden = false;
+    cards();
     if (connected) return;
     let seen = false;
     try { seen = localStorage.getItem(KEY) === "seen"; } catch (e) {}
-    // index.html#intro (the help pages' ▶ Intro) or a demo's address opens it as well
+    // index.html#intro (the help pages' ▶ Demos) or a demo's address opens it as well
     const asked = indexOf(location.hash);
     if (asked !== -1) open(asked);
     else if (!seen && !new URLSearchParams(location.search).has("autoconnect")) open();
   }).catch(() => {});
   // a new language: the tabs, the caption and Copy link in it
   globalThis.FreeRDPi18n?.onChange(() => {
+    cards();
     if (videos.length && !$("splash").hidden) { draw(); describe(videos[current]); }
   });
 })();

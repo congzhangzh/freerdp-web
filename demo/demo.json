@@ -1,8 +1,8 @@
 {
   "recorded": {
-    "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-    "web": "web-20261230.4-35d310270b62",
-    "xrdp": "xrdp-20261230.4-35d310270b62",
+    "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+    "web": "web-20261231.1-bef2f55ef474",
+    "xrdp": "xrdp-20261231.1-bef2f55ef474",
     "pipewire-module-xrdp": "pipewire-module-xrdp-20261031.1-1b78a2c01cc2"
   },
   "videos": [
@@ -12,8 +12,8 @@
       "poster": "demo/xrdp-gnome.jpg",
       "caption": "Our xrdp with the GNOME desktop: each person who logs in gets a desktop of their own. A terminal, then a web video and moving 3D, with sound (AV1, Fedora 45). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -39,8 +39,8 @@
       "poster": "demo/xrdp-gnome-screens.jpg",
       "caption": "Two screens on your computer, two on the remote desktop: All screens gives GNOME a monitor for each. A window moves from one to the other, and closing the second brings you back to one (our xrdp, Fedora 45).",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -68,8 +68,8 @@
       "poster": "demo/xrdp-kde.jpg",
       "caption": "Our xrdp with the KDE Plasma desktop, on a computer without a graphics card: a terminal, then a web video and moving 3D, with sound (AV1, Arch Linux). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -95,8 +95,8 @@
       "poster": "demo/xrdp-original-xfce.jpg",
       "caption": "The xrdp that comes with Debian 13, unchanged, with the Xfce desktop: log in, type, then a web video and moving 3D, with sound. The browser gets there through SSH and a small gateway (websockify). Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -125,8 +125,8 @@
       "poster": "demo/grd-gnome.jpg",
       "caption": "GNOME's own remote desktop server on Debian 13: the page logs in and starts a program, on a computer without a screen. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -150,7 +150,7 @@
       "src": "demo/shadow-multimon.mp4",
       "poster": "demo/shadow-multimon.jpg",
       "recorded": {
-        "date": "2026-12-30"
+        "date": "2026-12-31"
       },
       "caption": "One Linux desktop spread over two screens of your computer, in the desktop app. This film shows an X11 desktop, shared as it is; on Wayland desktops the server can also give you a monitor for each of your screens.",
       "i18n": {
@@ -175,12 +175,12 @@
       "poster": "demo/web-soul.jpg",
       "caption": "A link from the server, your password, and the desktop is there: start a program, write, move a window, watch a video. Soul is our own small Linux desktop. One port, 3388, straight from the browser (WebTransport), no gateway and no tunnel. Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the server's WebTransport certificate hashes: 31 hashes",
@@ -214,30 +214,80 @@
       ]
     },
     {
+      "title": "Log in, and your own desktop starts: the session manager",
+      "src": "demo/web-sesman-soul.mp4",
+      "poster": "demo/web-sesman-soul.jpg",
+      "caption": "Nobody is logged in on the server. One login, and the session manager starts your own desktop, here Soul. Close the page, and it keeps running; log in again, and everything is where you left it. Log out, and it is gone. One port, 3388, for every user. In this film a small gateway stands beside the browser.",
+      "recorded": {
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
+      },
+      "checks": [
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fill=1",
+        "PASS  nobody is logged in on the server, no desktop runs",
+        "PASS  the form's Server is the server's 3388",
+        "PASS  a session started",
+        "PASS  Soul's screen follows the browser's size: 1920x1080 in a page of 1920x1080",
+        "PASS  Files opened from the dock: org.gnome.Nautilus",
+        "PASS  Super+ArrowRight: half of the screen: 964,37,948,971",
+        "PASS  the editor opened from the dock: org.gnome.TextEditor",
+        "PASS  Super+ArrowLeft: half of the screen: 8,37,948,971",
+        "PASS  without a viewer the desktop runs on, both windows open: Home, Started at the office (Draft) - Text Editor",
+        "PASS  the caption stands in the picture",
+        "PASS  a session started",
+        "PASS  Soul's screen follows the browser's size: 1280x800 in a page of 1280x800",
+        "PASS  the same desktop, the same two windows: 2 Home 644,37,628,691, 3 Started at the office (Draft) - Text Editor 8,37,628,691",
+        "PASS  the logout closed the remote desktop, and the page says so: logged off",
+        "PASS  the desktop has ended on the server too"
+      ],
+      "i18n": {
+        "zh": {
+          "title": "登录，你自己的桌面就启动：会话管理器",
+          "caption": "服务器上没有人登录。登录一次，会话管理器就启动你自己的桌面，这里是 Soul。关闭网页，它继续运行；再次登录，一切都在原来的位置。注销后，它就结束了。所有用户共用一个端口 3388。在这段影片里，浏览器旁边有一个小网关。"
+        },
+        "ja": {
+          "title": "ログインすると自分のデスクトップが始まる：セッションマネージャー",
+          "caption": "サーバーには誰もログインしていません。ログインすると、セッションマネージャーがあなた自身のデスクトップ、ここでは Soul を起動します。ページを閉じても動き続け、もう一度ログインすれば、すべてが元のままです。ログアウトすると終わります。すべての利用者にポートは 3388 の一つだけ。この動画ではブラウザーの横に小さなゲートウェイがあります。"
+        },
+        "fr": {
+          "title": "Connectez-vous, et votre propre bureau démarre : le gestionnaire de sessions",
+          "caption": "Personne n’a ouvert de session sur le serveur. Une connexion, et le gestionnaire de sessions démarre votre propre bureau, ici Soul. Fermez la page, il continue de tourner ; reconnectez-vous, et tout est là où vous l’avez laissé. Fermez la session, et il disparaît. Un seul port, 3388, pour tous les utilisateurs. Dans ce film, une petite passerelle se trouve à côté du navigateur."
+        }
+      },
+      "id": "web-sesman-soul",
+      "aliases": [
+        "web-sesman-soul"
+      ]
+    },
+    {
       "title": "Copy here, paste there: text and pictures",
       "src": "demo/web-clip-text.mp4",
       "poster": "demo/web-clip-text.jpg",
       "caption": "Copy a line on your computer and paste it on the remote desktop, then the other way round. A picture and a screenshot travel too. The browser asks once whether the page may use the clipboard.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
         "PASS  clipboard permission for the page (a visitor answers the browser's question once): clipboardReadWrite, clipboardSanitizedWrite",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-clip-text-server: scene playing (mpv + Text Editor), overview (true, 'false')",
-        "PASS  Text Editor is on the remote desktop: 640x495 at 930,60",
-        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 18:21:58",
-        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 18-22-06",
+        "PASS  Text Editor is on the remote desktop: 700x520 at 450,206",
+        "PASS  text, this computer -> the remote desktop: GNOME's clipboard holds it (wl-paste): Copied on this computer at 02:56:46",
+        "PASS  text, the remote desktop -> this computer: the browser's clipboard holds it: copied in gnome 02-56-54",
         "PASS  picture, this computer -> the remote desktop: GNOME's clipboard offers image/png (wl-paste -l): image/png image/bmp",
         "PASS  picture: pasted in Files as a new PNG file, 480 x 270: Pasted image.png: 480 x 270",
-        "PASS  picture copied on the remote desktop: GNOME's clipboard holds it: 880 x 495",
-        "PASS  picture, the remote desktop -> this computer: the browser's clipboard holds the remote picture (880 x 495): 880 x 495"
+        "PASS  picture copied on the remote desktop: GNOME's clipboard holds it: 940 x 600",
+        "PASS  picture, the remote desktop -> this computer: the browser's clipboard holds the remote picture (940 x 600): 940 x 600"
       ],
       "i18n": {
         "zh": {
@@ -264,12 +314,12 @@
       "poster": "demo/web-clip-files.jpg",
       "caption": "Pick a file with Files, or drop it on the page, and paste it on the remote desktop. A file copied over there comes back with the page's Save bar. Each one opens on the other side, unchanged.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -310,12 +360,12 @@
       "poster": "demo/web-camera.jpg",
       "caption": "Switch the camera on in Session settings, and the camera app on the remote desktop shows your picture. The browser asks you first. Here a test picture stands in for a real camera.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -324,8 +374,8 @@
         "PASS  Camera is on",
         "PASS  a session started",
         "NOTE  overview before Snapshot: visible false",
-        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":11,\"keys\":1,\"skipped\":0,\"bytes\":29363,\"encodeMs\":42.48499999998603,\"firstMs\":334.32500000001164,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
-        "PASS  the server's camera streams (its log): [18:21:50:724] [577:000002ab] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [18:21:50:774] [577:000002ab] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [18:21:51:090] [577:000002ab] [INFO][com."
+        "PASS  the page encodes and sends the camera (its camera counters): {\"0\":{\"format\":\"H264\",\"codec\":\"avc1.42E01F\",\"width\":1280,\"height\":720,\"bitrate\":3000000,\"chunks\":17,\"keys\":1,\"skipped\":0,\"bytes\":46441,\"encodeMs\":280.9399999998859,\"firstMs\":488.6499999999651,\"encoder\":\"avc1.42E01F 3000 kbit/s\"}}",
+        "PASS  the server's camera streams (its log): [02:56:30:366] [574:000002a4] [INFO][com.freerdp.server.shadow.camera] - [camera_device_apply_demand]: camera: \"fake_device_0\" of client 127.0.0.1: Start Streams #1 (an app reads the camera) | [02:56:30:542] [574:000002a4] [INFO][com.freerdp.server.shadow.camera] - [camera_device_success]: camera: \"fake_device_0\" of client 127.0.0.1 streams H264 1280x720 | [02:56:31:026] [574:000002a4] [INFO][com."
       ],
       "i18n": {
         "zh": {
@@ -352,12 +402,12 @@
       "poster": "demo/web-usb.jpg",
       "caption": "Lend a USB device to the remote desktop: you pick it in the browser's list, and it appears over there. Browsers allow special devices only, never a USB stick, a keyboard, a camera or a headset; for those, use the desktop app.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the server has its devices (DEMO_DEVICES=on, a CI runner: never a developer's machine): on",
@@ -392,18 +442,18 @@
       "poster": "demo/desktop-clip-text.jpg",
       "caption": "Copy on the laptop, paste on the remote desktop, and back: a line of text and a picture each way.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  clip-text: the remote's line reached the laptop's clipboard",
-        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12459 bytes)",
+        "PASS  clip-text: the remote's screenshot reached the laptop as a PNG (12467 bytes)",
         "PASS  clip-text: the laptop's text is in Text Editor's file",
-        "PASS  clip-text: the laptop's picture, 487x270, is a PNG in Files on the remote"
+        "PASS  clip-text: the laptop's picture, 497x270, is a PNG in Files on the remote"
       ],
       "i18n": {
         "zh": {
@@ -430,12 +480,12 @@
       "poster": "demo/desktop-clip-files.jpg",
       "caption": "Copy a file in Files on the remote desktop, paste it on the laptop, and back; each opens on the other side.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  clip-files: the remote's file reached the laptop with its content",
@@ -466,12 +516,12 @@
       "poster": "demo/desktop-camera.jpg",
       "caption": "The desktop app sends the laptop's camera; Snapshot on the remote desktop shows it as the FreeRDP Camera.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  camera: the laptop's camera is the remote's FreeRDP Camera, read by Snapshot (freerdp-shadow- pipewire )"
@@ -501,12 +551,12 @@
       "poster": "demo/desktop-usb.jpg",
       "caption": "A USB stick on the laptop appears on the remote desktop and opens in Files, no password asked.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  usb: the laptop's USB stick is mounted on the remote, its file read (mount: /run/media/tester/LAPTOP (by udisksctl))",
@@ -538,12 +588,12 @@
       "poster": "demo/web-codecs.jpg",
       "caption": "AV1 and the newer AV2, each with normal colour (4:2:0) and with full colour (4:4:4), which keeps coloured text sharp. The stats panel names each one. Everything runs in software here: this machine has no graphics card.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -551,25 +601,25 @@
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:2:0: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:2:0 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 12/s 94 kbit/s",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=8791727c918c8ac3f79a42d92f01d9a06d6316f37b49c3dd53fafb66d4088df6,47ea9f7398790cc08f30bd15fa546914462bc2065e189867b53d5b697724711e,c4c80264a13801474fbf2c7b46c82bebc463d32c1b2882ebe39127642517a6d2,791ac90759d329630e9b92eb90da1613fd4e62c5e8a091e395238e0d5c7e23f6,3d34d75c8e309462fbcf541d5e61edbd982a31e7946ba9d5eb97230327250d7c,25ea09c8bf643c7a93ebf330e38dde0077d0478da3c74fe517785d75b59e285a,d99262abe17e714fdb2298c1d026f7f6d57dc5950d0f5511764b7d278acbd250,6a405dd37c449e417f3a7851695275b82c074e09950e75639d92a0b87573ea78,ce82c87dcc7fc6d877c460c301fd20eaeaeb3e524cc7a513b41e3c10c113ac20,309e5808643fc1b093617981180ade90b4bcd31b2b5d2b5db6369a91c3966683,af3b65e7b15343ac70126248026949ce8840ce958acf9b44ce08b2cf6e006240,bd77fe51a2b78fac01492165a2aa0b5a5a724a9fedee492439b668ad1e5936c8,cf3169922abff7d98deeadd33009dbf369cb0e6be7541a1d408cc702c53d5597,8ae496a925f0ae25099ff6c7cb9a6aa0c39bef41c09c7e46d89b565eec644c13,e4bf5f7e0372fb9c6e402d979f738d6ba5f161a325def9f8a496a3bd444f31a9,b0147aee35fc802977dcb20a8b1d94045871327a7510eadbcec9c749f820c7fd,c7de4f0e7ff30026e2ba0b2b74fcf79a1a5a90fb95df8a5c617b78eac6e1f592,da69a0e5962572c666851e8a9858262d5de837fa178f00e8c3a17e06589ca758,ce1a7f9317c47aa5c78611c68cebe2f07bbc2c9973d0b7ed69dd5d35e8722372,8c627a41bf08d63a258e5d56b062663d09cbcaf12b6e91d121104dcd942367ad,990c7e5e02947b19fdaa3a384e9477891d93900ec7b62fc5d1e7289a6becd03e,b64d897d37a44af3e6a5ba13cef9df96e776b6d8896bb7db299d26eebac4de6d,1c9658372fb91c76614ca69dd8c4de55fa4b7155a28e2d0a2e3b034e18625c35,467a6b1f8f7a46edf59c277602a37cf7e4f2fdd6b4400b035989313535b09951,644ecfb170eeb34235ec8f7b794a53f2bd3e6c3b3362bde939007c968c384230,c1daeec1afd9ff9f67debe71079e2067b1c5baf8b8e3e39af32f9c7b7f943ecb,7268475dd8c9aea2ef67ba9af2227393c69a59b2d3fdba137a7501c6f0fedf41,e32de9e8940bcdc819ef9e69581e44976746690efcbf6393b5b01c0a0ebbe76d,2dbe85de4ea933c7a930ada842f0ced90c9c84def7b46b359f6daf286e673505,e1554b2bff8168de5e2c3ffc0e76e2b4b08d4198293e063cbd6349631e8eef9b,6aec7b4dae57421a8fb706a6f86d8b9d419128e9060a61166f690b538edca350&user=tester",
+        "PASS  AV1 4:2:0: frames arrive: AV1 4:2:0 9/s 1125 kbit/s",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=c974d0c03429ae9086be2d57f60057d77cbc837da8852dac81142e755a7b41e3,75cb86254239b273b2b471239f1b37613bf72ff369f992cd002590304bc8d0e3,7f61217c921ce19252f44b97634e5913d885a038572237afafea097da6d0c064,07641a013645798d4581e0bad8c32a8f5316346ccd0c63e8feb255ce92b952cf,14ec531c18d09e0beee9c2fc2f262e65b6aab5f1c4cc69765358db61958676ef,139a4930d5026426a23a569e125c993210cea85ef3b66db8dff7d039b2d88226,913e6c86bb0e08b832f0785e7d0b68d11747b82e32d46c157a9a126df4f03fce,472c7a536fcde305c2b9c53f6ccc2194d3faf52ef0fc8d8d0bdd76e07c2c24cc,e7b6a3051a4d6334bccc034f420b08b8449d1c507a300e2284bdde634f2097e7,585c10a6cc749b64d79846653eadb7ae5e6e738df9a0baa87bc7a90bb30ffef4,bd4752e91c58f48ce6d1548c0365cd4b7f7f1120635aa702e26450d82ece1f9b,05230a99e20aa3f858568fda94a186ef11ff2bae0fb1aa99a84a4ef458e9e762,de43615a0e2aac05723f5e0dbd7ae115206b06610c4989fe3d5db03e650b1f8f,6873bd6dbb474c921346ab7714d9880c78cffd577b56da11fd191f7a1a3c5ca9,1f0a4d077ce4e4b6053a191b9622a53b1a9d10bd1acea6fff8e329c158584cc6,f89124ba0ddd1e29a829f9e64a6dea8e1f5fc336527abec41e796fccfb66f1dd,84ac710186d4cb16283492546f933df00f17309269c4c0720cdab5d53ae6c894,b665654db0e9ddabb88908a40f0fd3dc1acaa5c6b3a850b81c796b8f6fd67d9c,de5f329e74efde2e88670546dfb7ae15316964a4d54e5517853fbaaad3c2d6d1,ba6340dac20c160b35165ef5cc89c00a9a17204590bf24bfcf1c5a20682d184b,a75fb1c0decc98b45dfb86a5c6eac1a0f0008db6b79c737afa9214c06549775f,76540fff488fd3cd8831938eb15a770bb540ed1b68cbd451deac187d678cf4d2,1855ac4041371483dabfc42c802025c2ea292b486382dfe923dc029ad40d526c,faba6ced18fca3cb5ef87d97c640c226e726b360fae158b2c26312f9102f14e7,a4862069537e25bab10db7472833a17f40d880506e8559bdcf4eca9ce20f9ad8,77ffe50cd6977dd4d446c057c25a0f668a5d9364a81a848dd115cd5d84871d47,aaf1354a277bb96e6596a67a959024e8ba47cbb95e88955081f75b7166983f71,0d274d915c2385ba5e284e537fb1648dce15bed9cd2a63f9bb67909d85f8cae9,417b503ebe3ede3013e739fa6af05e94bebc0e5c935b48ad408abeb6d82d999f,60bc040e214bf5d6fd23437a272add30b51fd0cb6cb8a3af499490fbedcbfe07,0d21f5141c14900f49593f22df434cab771aca9bc74c96c5a2b3e7e84bf3c2fa&user=tester",
         "PASS  AV1 4:4:4: the form's Extra options hold /gfx:AV1:i444: \"/gfx:AV1:i444\"",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV1 4:4:4: the stats panel's Live row names it, decoded by » dav1d (software, in this page): AV1 4:4:4 8-bit: libaom (software) » dav1d (software, in this page)",
-        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 10/s 856 kbit/s",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=8791727c918c8ac3f79a42d92f01d9a06d6316f37b49c3dd53fafb66d4088df6,47ea9f7398790cc08f30bd15fa546914462bc2065e189867b53d5b697724711e,c4c80264a13801474fbf2c7b46c82bebc463d32c1b2882ebe39127642517a6d2,791ac90759d329630e9b92eb90da1613fd4e62c5e8a091e395238e0d5c7e23f6,3d34d75c8e309462fbcf541d5e61edbd982a31e7946ba9d5eb97230327250d7c,25ea09c8bf643c7a93ebf330e38dde0077d0478da3c74fe517785d75b59e285a,d99262abe17e714fdb2298c1d026f7f6d57dc5950d0f5511764b7d278acbd250,6a405dd37c449e417f3a7851695275b82c074e09950e75639d92a0b87573ea78,ce82c87dcc7fc6d877c460c301fd20eaeaeb3e524cc7a513b41e3c10c113ac20,309e5808643fc1b093617981180ade90b4bcd31b2b5d2b5db6369a91c3966683,af3b65e7b15343ac70126248026949ce8840ce958acf9b44ce08b2cf6e006240,bd77fe51a2b78fac01492165a2aa0b5a5a724a9fedee492439b668ad1e5936c8,cf3169922abff7d98deeadd33009dbf369cb0e6be7541a1d408cc702c53d5597,8ae496a925f0ae25099ff6c7cb9a6aa0c39bef41c09c7e46d89b565eec644c13,e4bf5f7e0372fb9c6e402d979f738d6ba5f161a325def9f8a496a3bd444f31a9,b0147aee35fc802977dcb20a8b1d94045871327a7510eadbcec9c749f820c7fd,c7de4f0e7ff30026e2ba0b2b74fcf79a1a5a90fb95df8a5c617b78eac6e1f592,da69a0e5962572c666851e8a9858262d5de837fa178f00e8c3a17e06589ca758,ce1a7f9317c47aa5c78611c68cebe2f07bbc2c9973d0b7ed69dd5d35e8722372,8c627a41bf08d63a258e5d56b062663d09cbcaf12b6e91d121104dcd942367ad,990c7e5e02947b19fdaa3a384e9477891d93900ec7b62fc5d1e7289a6becd03e,b64d897d37a44af3e6a5ba13cef9df96e776b6d8896bb7db299d26eebac4de6d,1c9658372fb91c76614ca69dd8c4de55fa4b7155a28e2d0a2e3b034e18625c35,467a6b1f8f7a46edf59c277602a37cf7e4f2fdd6b4400b035989313535b09951,644ecfb170eeb34235ec8f7b794a53f2bd3e6c3b3362bde939007c968c384230,c1daeec1afd9ff9f67debe71079e2067b1c5baf8b8e3e39af32f9c7b7f943ecb,7268475dd8c9aea2ef67ba9af2227393c69a59b2d3fdba137a7501c6f0fedf41,e32de9e8940bcdc819ef9e69581e44976746690efcbf6393b5b01c0a0ebbe76d,2dbe85de4ea933c7a930ada842f0ced90c9c84def7b46b359f6daf286e673505,e1554b2bff8168de5e2c3ffc0e76e2b4b08d4198293e063cbd6349631e8eef9b,6aec7b4dae57421a8fb706a6f86d8b9d419128e9060a61166f690b538edca350&user=tester",
+        "PASS  AV1 4:4:4: frames arrive: AV1 4:4:4 8/s 860 kbit/s",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=c974d0c03429ae9086be2d57f60057d77cbc837da8852dac81142e755a7b41e3,75cb86254239b273b2b471239f1b37613bf72ff369f992cd002590304bc8d0e3,7f61217c921ce19252f44b97634e5913d885a038572237afafea097da6d0c064,07641a013645798d4581e0bad8c32a8f5316346ccd0c63e8feb255ce92b952cf,14ec531c18d09e0beee9c2fc2f262e65b6aab5f1c4cc69765358db61958676ef,139a4930d5026426a23a569e125c993210cea85ef3b66db8dff7d039b2d88226,913e6c86bb0e08b832f0785e7d0b68d11747b82e32d46c157a9a126df4f03fce,472c7a536fcde305c2b9c53f6ccc2194d3faf52ef0fc8d8d0bdd76e07c2c24cc,e7b6a3051a4d6334bccc034f420b08b8449d1c507a300e2284bdde634f2097e7,585c10a6cc749b64d79846653eadb7ae5e6e738df9a0baa87bc7a90bb30ffef4,bd4752e91c58f48ce6d1548c0365cd4b7f7f1120635aa702e26450d82ece1f9b,05230a99e20aa3f858568fda94a186ef11ff2bae0fb1aa99a84a4ef458e9e762,de43615a0e2aac05723f5e0dbd7ae115206b06610c4989fe3d5db03e650b1f8f,6873bd6dbb474c921346ab7714d9880c78cffd577b56da11fd191f7a1a3c5ca9,1f0a4d077ce4e4b6053a191b9622a53b1a9d10bd1acea6fff8e329c158584cc6,f89124ba0ddd1e29a829f9e64a6dea8e1f5fc336527abec41e796fccfb66f1dd,84ac710186d4cb16283492546f933df00f17309269c4c0720cdab5d53ae6c894,b665654db0e9ddabb88908a40f0fd3dc1acaa5c6b3a850b81c796b8f6fd67d9c,de5f329e74efde2e88670546dfb7ae15316964a4d54e5517853fbaaad3c2d6d1,ba6340dac20c160b35165ef5cc89c00a9a17204590bf24bfcf1c5a20682d184b,a75fb1c0decc98b45dfb86a5c6eac1a0f0008db6b79c737afa9214c06549775f,76540fff488fd3cd8831938eb15a770bb540ed1b68cbd451deac187d678cf4d2,1855ac4041371483dabfc42c802025c2ea292b486382dfe923dc029ad40d526c,faba6ced18fca3cb5ef87d97c640c226e726b360fae158b2c26312f9102f14e7,a4862069537e25bab10db7472833a17f40d880506e8559bdcf4eca9ce20f9ad8,77ffe50cd6977dd4d446c057c25a0f668a5d9364a81a848dd115cd5d84871d47,aaf1354a277bb96e6596a67a959024e8ba47cbb95e88955081f75b7166983f71,0d274d915c2385ba5e284e537fb1648dce15bed9cd2a63f9bb67909d85f8cae9,417b503ebe3ede3013e739fa6af05e94bebc0e5c935b48ad408abeb6d82d999f,60bc040e214bf5d6fd23437a272add30b51fd0cb6cb8a3af499490fbedcbfe07,0d21f5141c14900f49593f22df434cab771aca9bc74c96c5a2b3e7e84bf3c2fa&user=tester",
         "PASS  AV2 4:2:0: the form's Extra options hold /gfx:AV2:i420: \"/gfx:AV2:i420\"",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:2:0: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:2:0 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 11/s 27 kbit/s",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=8791727c918c8ac3f79a42d92f01d9a06d6316f37b49c3dd53fafb66d4088df6,47ea9f7398790cc08f30bd15fa546914462bc2065e189867b53d5b697724711e,c4c80264a13801474fbf2c7b46c82bebc463d32c1b2882ebe39127642517a6d2,791ac90759d329630e9b92eb90da1613fd4e62c5e8a091e395238e0d5c7e23f6,3d34d75c8e309462fbcf541d5e61edbd982a31e7946ba9d5eb97230327250d7c,25ea09c8bf643c7a93ebf330e38dde0077d0478da3c74fe517785d75b59e285a,d99262abe17e714fdb2298c1d026f7f6d57dc5950d0f5511764b7d278acbd250,6a405dd37c449e417f3a7851695275b82c074e09950e75639d92a0b87573ea78,ce82c87dcc7fc6d877c460c301fd20eaeaeb3e524cc7a513b41e3c10c113ac20,309e5808643fc1b093617981180ade90b4bcd31b2b5d2b5db6369a91c3966683,af3b65e7b15343ac70126248026949ce8840ce958acf9b44ce08b2cf6e006240,bd77fe51a2b78fac01492165a2aa0b5a5a724a9fedee492439b668ad1e5936c8,cf3169922abff7d98deeadd33009dbf369cb0e6be7541a1d408cc702c53d5597,8ae496a925f0ae25099ff6c7cb9a6aa0c39bef41c09c7e46d89b565eec644c13,e4bf5f7e0372fb9c6e402d979f738d6ba5f161a325def9f8a496a3bd444f31a9,b0147aee35fc802977dcb20a8b1d94045871327a7510eadbcec9c749f820c7fd,c7de4f0e7ff30026e2ba0b2b74fcf79a1a5a90fb95df8a5c617b78eac6e1f592,da69a0e5962572c666851e8a9858262d5de837fa178f00e8c3a17e06589ca758,ce1a7f9317c47aa5c78611c68cebe2f07bbc2c9973d0b7ed69dd5d35e8722372,8c627a41bf08d63a258e5d56b062663d09cbcaf12b6e91d121104dcd942367ad,990c7e5e02947b19fdaa3a384e9477891d93900ec7b62fc5d1e7289a6becd03e,b64d897d37a44af3e6a5ba13cef9df96e776b6d8896bb7db299d26eebac4de6d,1c9658372fb91c76614ca69dd8c4de55fa4b7155a28e2d0a2e3b034e18625c35,467a6b1f8f7a46edf59c277602a37cf7e4f2fdd6b4400b035989313535b09951,644ecfb170eeb34235ec8f7b794a53f2bd3e6c3b3362bde939007c968c384230,c1daeec1afd9ff9f67debe71079e2067b1c5baf8b8e3e39af32f9c7b7f943ecb,7268475dd8c9aea2ef67ba9af2227393c69a59b2d3fdba137a7501c6f0fedf41,e32de9e8940bcdc819ef9e69581e44976746690efcbf6393b5b01c0a0ebbe76d,2dbe85de4ea933c7a930ada842f0ced90c9c84def7b46b359f6daf286e673505,e1554b2bff8168de5e2c3ffc0e76e2b4b08d4198293e063cbd6349631e8eef9b,6aec7b4dae57421a8fb706a6f86d8b9d419128e9060a61166f690b538edca350&user=tester",
+        "PASS  AV2 4:2:0: frames arrive: AV2 4:2:0 7/s 16 kbit/s",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0#wt=127.0.0.1:3388&hashes=c974d0c03429ae9086be2d57f60057d77cbc837da8852dac81142e755a7b41e3,75cb86254239b273b2b471239f1b37613bf72ff369f992cd002590304bc8d0e3,7f61217c921ce19252f44b97634e5913d885a038572237afafea097da6d0c064,07641a013645798d4581e0bad8c32a8f5316346ccd0c63e8feb255ce92b952cf,14ec531c18d09e0beee9c2fc2f262e65b6aab5f1c4cc69765358db61958676ef,139a4930d5026426a23a569e125c993210cea85ef3b66db8dff7d039b2d88226,913e6c86bb0e08b832f0785e7d0b68d11747b82e32d46c157a9a126df4f03fce,472c7a536fcde305c2b9c53f6ccc2194d3faf52ef0fc8d8d0bdd76e07c2c24cc,e7b6a3051a4d6334bccc034f420b08b8449d1c507a300e2284bdde634f2097e7,585c10a6cc749b64d79846653eadb7ae5e6e738df9a0baa87bc7a90bb30ffef4,bd4752e91c58f48ce6d1548c0365cd4b7f7f1120635aa702e26450d82ece1f9b,05230a99e20aa3f858568fda94a186ef11ff2bae0fb1aa99a84a4ef458e9e762,de43615a0e2aac05723f5e0dbd7ae115206b06610c4989fe3d5db03e650b1f8f,6873bd6dbb474c921346ab7714d9880c78cffd577b56da11fd191f7a1a3c5ca9,1f0a4d077ce4e4b6053a191b9622a53b1a9d10bd1acea6fff8e329c158584cc6,f89124ba0ddd1e29a829f9e64a6dea8e1f5fc336527abec41e796fccfb66f1dd,84ac710186d4cb16283492546f933df00f17309269c4c0720cdab5d53ae6c894,b665654db0e9ddabb88908a40f0fd3dc1acaa5c6b3a850b81c796b8f6fd67d9c,de5f329e74efde2e88670546dfb7ae15316964a4d54e5517853fbaaad3c2d6d1,ba6340dac20c160b35165ef5cc89c00a9a17204590bf24bfcf1c5a20682d184b,a75fb1c0decc98b45dfb86a5c6eac1a0f0008db6b79c737afa9214c06549775f,76540fff488fd3cd8831938eb15a770bb540ed1b68cbd451deac187d678cf4d2,1855ac4041371483dabfc42c802025c2ea292b486382dfe923dc029ad40d526c,faba6ced18fca3cb5ef87d97c640c226e726b360fae158b2c26312f9102f14e7,a4862069537e25bab10db7472833a17f40d880506e8559bdcf4eca9ce20f9ad8,77ffe50cd6977dd4d446c057c25a0f668a5d9364a81a848dd115cd5d84871d47,aaf1354a277bb96e6596a67a959024e8ba47cbb95e88955081f75b7166983f71,0d274d915c2385ba5e284e537fb1648dce15bed9cd2a63f9bb67909d85f8cae9,417b503ebe3ede3013e739fa6af05e94bebc0e5c935b48ad408abeb6d82d999f,60bc040e214bf5d6fd23437a272add30b51fd0cb6cb8a3af499490fbedcbfe07,0d21f5141c14900f49593f22df434cab771aca9bc74c96c5a2b3e7e84bf3c2fa&user=tester",
         "PASS  AV2 4:4:4: the form's Extra options hold /gfx:AV2:i444: \"/gfx:AV2:i444\"",
         "PASS  a session started",
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-codecs-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  AV2 4:4:4: the stats panel's Live row names it, decoded by » libavm (software, in this page): AV2 4:4:4 8-bit: libavm (software) » libavm (software, in this page)",
-        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 6/s 533 kbit/s",
+        "PASS  AV2 4:4:4: frames arrive: AV2 4:4:4 8/s 19 kbit/s",
         "NOTE  HEVC: this browser does not decode HEVC through WebCodecs here; the page has no HEVC decoder of its own: the HEVC parts are not recorded"
       ],
       "i18n": {
@@ -597,12 +647,12 @@
       "poster": "demo/web-stats.jpg",
       "caption": "One click on Info shows how the session really runs: the way it is connected, the picture form, frames per second, the data rate and the delay. A video plays beside a text meanwhile.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -610,8 +660,8 @@
         "PASS  the moving content plays (bed.sh scene): == bed dg-web-stats-server: scene playing (mpv + Text Editor), overview (true, 'false')",
         "PASS  the stats panel names the transport: WebTransport (127.0.0.1:3388, UDP) (forced)",
         "PASS  the stats panel names the codec, its colour form and the decoder (Live): AV1 4:4:4 8-bit: libaom (software) » WebCodecs (software)",
-        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 11/s 1235 kbit/s",
-        "PASS  the stats panel has the round trip: 212 ms (lowest 1)"
+        "PASS  the stats panel counts frames and bit rate: AV1 4:4:4 10/s 1216 kbit/s",
+        "PASS  the stats panel has the round trip: 209 ms (lowest 1)"
       ],
       "i18n": {
         "zh": {
@@ -638,20 +688,20 @@
       "poster": "demo/desktop-codecs.jpg",
       "caption": "HEVC, AV1 and AV2, each with normal colour (4:2:0) and full colour (4:4:4). The panel names each one. The server makes them all in software here.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
-        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 354 pictures of it",
-        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 278 pictures of it",
-        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 419 pictures of it",
-        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 339 pictures of it",
-        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 118 pictures of it",
-        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 107 pictures of it"
+        "PASS  codec-HEVC-420: the server encodes HEVC 420 with Kvazaar; the client decoded 368 pictures of it",
+        "PASS  codec-HEVC-444: the server encodes HEVC 444 with Kvazaar; the client decoded 293 pictures of it",
+        "PASS  codec-AV1-420: the server encodes AV1 420 with libaom; the client decoded 435 pictures of it",
+        "PASS  codec-AV1-444: the server encodes AV1 444 with libaom; the client decoded 367 pictures of it",
+        "PASS  codec-AV2-420: the server encodes AV2 420 with libavm; the client decoded 130 pictures of it",
+        "PASS  codec-AV2-444: the server encodes AV2 444 with libavm; the client decoded 89 pictures of it"
       ],
       "i18n": {
         "zh": {
@@ -678,12 +728,12 @@
       "poster": "demo/desktop-stats.jpg",
       "caption": "The app's panel lists what both sides can do, and shows live numbers: the connection, the picture form, frames and times.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  stats: the overlay shows TCP | HEVC | Kvazaar"
@@ -713,12 +763,12 @@
       "poster": "demo/web-connect-wt.jpg",
       "caption": "Open the link the server printed, type your password, connect. The page talks to the server itself on port 3388, with no gateway in between. The Transport row shows it: WebTransport, that is QUIC over UDP.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the server's WebTransport certificate hashes: 31 hashes",
@@ -752,12 +802,12 @@
       "poster": "demo/web-connect-ws.jpg",
       "caption": "For a network that lets no UDP through, or a browser without WebTransport. A small gateway (websockify) stands beside the browser and passes everything on to the server's port 3388. You set it once, in Advanced.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  the page is ready (cross-origin isolated, the client loaded): http://127.0.0.1:8199/index.html?fs=0",
@@ -792,16 +842,16 @@
       "poster": "demo/web-connect-iwa.jpg",
       "caption": "Installed as an app in Chromium, the page opens its own connection to the server's port 3388, as a desktop program does: TCP, with UDP beside it for the picture. No gateway. This way still needs the browser's developer mode.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
-        "PASS  the page is installed as an Isolated Web App: isolated-app://xxc2vedwpbwmg6ycmkv7lsvjxqwoxw7dosqvcxfbj5lzp472fjdaaaac",
-        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://xxc2vedwpbwmg6ycmkv7lsvjxqwoxw7dosqvcxfbj5lzp472fjdaaaac/?fs=0",
+        "PASS  the page is installed as an Isolated Web App: isolated-app://g6tiqnxhhka3234gnz65ovxpvqdrmftayou2uqzgciod2oswmmpaaaac",
+        "PASS  the page is ready (cross-origin isolated, the client loaded): isolated-app://g6tiqnxhhka3234gnz65ovxpvqdrmftayou2uqzgciod2oswmmpaaaac/?fs=0",
         "NOTE  the app's permissions: loopback-network=granted, local-network-access=granted, local-network=granted",
         "PASS  Local Network Access allowed for the app (a user answers Chrome's prompt once): loopbackNetwork, localNetworkAccess, localNetwork, set:loopback-network, set:local-network-access, set:local-network",
         "PASS  the app has Direct Sockets (TCPSocket)",
@@ -834,12 +884,12 @@
       "poster": "demo/desktop-quic.jpg",
       "caption": "Everything in one modern connection over UDP. The panel names it. Same port, 3388.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  quic: the client reports transport \"QUIC (UDP 127.0.0.1:3388, BBRv3) (auto)\""
@@ -869,12 +919,12 @@
       "poster": "demo/desktop-udp.jpg",
       "caption": "The picture takes UDP beside the TCP connection, so one lost packet doesn't hold up the rest. The panel names it. Same port, 3388.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  udp: the client reports transport \"TCP + RDP-UDP (UDP 127.0.0.1:3388, dynamic channels)\""
@@ -904,12 +954,12 @@
       "poster": "demo/desktop-tcp.jpg",
       "caption": "The plain way, which works on nearly every network. The panel in the picture names it. Same server, same port, 3388.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3",
-        "kit": "35d310270b62d16c7be4ab3a929dfd05f746b134",
-        "page": "e08e763f774d6d383dd08fc5578e29f4a8d1f452",
-        "freerdp": "20261230.3",
-        "host": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1",
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "page": "9704b7223ceee88351a43ab16e05f31bdd42e1bc",
+        "freerdp": "20261231.1",
+        "host": "20261231.1"
       },
       "checks": [
         "PASS  tcp: the client reports transport \"TCP\""
@@ -953,8 +1003,8 @@
         }
       },
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "id": "windows-host",
       "aliases": [
@@ -981,8 +1031,8 @@
         }
       },
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.3"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "id": "windows-rdp",
       "aliases": [
@@ -995,15 +1045,14 @@
       "poster": "demo/windows-native.jpg",
       "caption": "A Windows PC's screen in the desktop app, while a web video plays there. The server and the app run on the same machine here, without a graphics card, so everything is done in software (AV1). The rate on the label is the server's own count. Big Buck Bunny © Blender Foundation, CC BY 3.0.",
       "recorded": {
-        "recorded": "2026-12-29T11:14:02Z",
-        "run": "52505870477",
+        "recorded": "2026-12-31T02:30:50Z",
+        "run": "52884670609",
         "run_attempt": "1",
-        "kit": "60d5d8499e823ef29c4b9ccac04c355e26852073",
-        "mean_fps": 19.2,
-        "written_fps": 25.5,
-        "label": "AV1 4:2:0 · dav1d (software) · 19/s",
-        "reused_from": "20261229.1",
-        "date": "2026-12-29"
+        "kit": "bef2f55ef474cd5dc610a388e0fe4618bb6f2596",
+        "mean_fps": 23.6,
+        "written_fps": 24.9,
+        "label": "AV1 4:2:0 · dav1d (software) · 24/s",
+        "date": "2026-12-31"
       },
       "i18n": {
         "zh": {
@@ -1032,8 +1081,8 @@
       "poster": "demo/freerdp-tk-release.jpg",
       "caption": "RDP Kit Client, the connection window that comes with the kit's native clients, on a Linux desktop (Debian 13): the Linux client unpacked from the kit's release, RDP Kit Client started from it (it takes the release's own FreeRDP, though Debian's is installed too), a connection filled in and saved, the password kept in the system keyring. The kit's FreeRDP connects in AV1 to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound; then RDP Kit Client is started again and a double-click on the saved connection logs in, the password from the keyring. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -1056,8 +1105,8 @@
       "poster": "demo/freerdp-tk-uvx.jpg",
       "caption": "RDP Kit Client from PyPI with plain uvx on a Linux desktop (Debian 13) whose Python has no Tk: RDP Kit Client starts again with uv's own Python, which has it. With the FreeRDP client in its package, the kit's own, taken before Debian's: the same connection, saved with its password in the system keyring, to rdp-release-kit's xrdp with GNOME on Wayland (Fedora 45): a terminal, then Firefox there with web video and WebGL, with sound, in AV1. Big Buck Bunny © Blender Foundation, CC BY 3.0; WebGL Aquarium © Google, BSD.",
       "recorded": {
-        "date": "2026-12-30",
-        "version": "20261230.4"
+        "date": "2026-12-31",
+        "version": "20261231.1"
       },
       "i18n": {
         "zh": {
@@ -1139,6 +1188,54 @@
   ],
   "groups": [
     {
+      "id": "soul",
+      "title": "Soul Desktop",
+      "i18n": {
+        "zh": {
+          "title": "Soul 桌面"
+        },
+        "ja": {
+          "title": "Soul デスクトップ"
+        },
+        "fr": {
+          "title": "Bureau Soul"
+        }
+      },
+      "web": [
+        {
+          "id": "web-soul",
+          "title": "In your browser",
+          "i18n": {
+            "zh": {
+              "title": "在浏览器里"
+            },
+            "ja": {
+              "title": "ブラウザーで"
+            },
+            "fr": {
+              "title": "Dans le navigateur"
+            }
+          }
+        },
+        {
+          "id": "web-sesman-soul",
+          "title": "Waits for you",
+          "i18n": {
+            "zh": {
+              "title": "等你回来"
+            },
+            "ja": {
+              "title": "待っていてくれる"
+            },
+            "fr": {
+              "title": "Il vous attend"
+            }
+          }
+        }
+      ],
+      "app": []
+    },
+    {
       "id": "anywhere",
       "title": "Your computer from anywhere",
       "i18n": {
@@ -1153,21 +1250,6 @@
         }
       },
       "web": [
-        {
-          "id": "web-soul",
-          "title": "Linux, Soul",
-          "i18n": {
-            "zh": {
-              "title": "Linux，Soul"
-            },
-            "ja": {
-              "title": "Linux、Soul"
-            },
-            "fr": {
-              "title": "Linux, Soul"
-            }
-          }
-        },
         {
           "id": "windows-host",
           "title": "Windows",
