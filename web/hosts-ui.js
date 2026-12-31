@@ -487,6 +487,8 @@
         throw Object.assign(new Error(t("status.gatewayFirst3", "This host is set to TCP only: enter the WebSocket gateway in Advanced, or tick Direct TCP in the installed app.")), { focus: "transport" });
       if (!address) throw Object.assign(new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.")
         : t("status.serverFirst", "Enter the server first: host:3388 for FreeRDP's server (its ready link fills it), or for xrdp a WebSocket gateway in Advanced.")), { focus: "server" });
+      const astray = globalThis.FreeRDPHub?.astray(h);
+      if (astray) throw Object.assign(new Error(t("hub.astray", `${astray} names no computer of a hub. Nothing was sent. Pick the computer from the list of your hub.`, { address: astray })), { focus: "server" });
       // host: the gateway ("" when none) or Direct TCP's server; server: the address it connects as (/v:);
       // transport, wtAddress, wtHashes: which way the connection goes (wt-shim.js plans it from these)
       const base = { host: h.direct ? h.directHost : h.host, server: address, username: h.user, extra: h.extra, direct: h.direct,

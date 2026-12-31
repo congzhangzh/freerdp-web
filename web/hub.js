@@ -29,6 +29,8 @@
     off: ["hub.off", "{name} is off."],
     refused: ["hub.refused", "The hub couldn't let this browser in. The hub's own messages say why."],
   };
+  // what may stand in the hub's list, as in hub_register.c: its words end up in addresses and in the page's memory
+  const ID = /^[1-9]\d{8}$/, NAME = /^(?=.{1,32}$)(?![-.])(?=.*[A-Za-z])[\w.-]+$/;
   class HubError extends Error { constructor(why, vars) { super(fill(WHY[why][1], vars)); this.why = why; this.vars = vars; } }
   const words = (e) => (e.why ? t(...WHY[e.why], e.vars) : e.message);
   const numbers = { openMs: 0, openBytes: 0, sealMs: 0, sealBytes: 0 };   // the second seal's own work
@@ -169,7 +171,7 @@
         if (line === "removed") throw removed();
         const [word, id, name, state] = line.split(" ");
         if (word === "cert" && /^[0-9a-f]{64}$/.test(id)) hashes.push(id);
-        if (word === "computer") out.push({ id, name: name === "-" ? "" : name, state });
+        if (word === "computer" && ID.test(id) && (name === "-" || NAME.test(name))) out.push({ id, name: name === "-" ? "" : name, state });
       }
       // the hub's certificates for the year from today: a browser that comes back within it needs no new link
       const hub = load();
@@ -199,11 +201,19 @@
     const l = await reach(id);
     try { const p = await l.pipe(ASK, ""), key = p.seal.key; p.free(); return key; } finally { l.close(); }
   }
-  const nameOf = (id) => load()?.names?.[id] || id;
+  const own = (o, id) => (o && Object.hasOwn(o, id) ? o[id] : "");
+  const nameOf = (id) => own(load()?.names, id) || id, keyOf = (id) => own(load()?.known, id);
   const trust = (id, key) => { const hub = load(); hub.known[id] = key; save(hub); };
+  // which computer a name led to the last time: pairs, for a name may be any word of JavaScript's too
+  const wentTo = (name) => new Map(load()?.went).get(name);
+  const went = (c) => { const hub = load(); hub.went = [...new Map(hub.went).set(c.name, c.id)]; save(hub); };
 
   // ---- FreeRDP's socket (the surface SOCKFS uses, as in wt-shim.js)
-  const idOf = (host) => /^(\d{9})\.hub(:\d+)?$/.exec(String(host || "").trim())?.[1] ?? "";
+  const idOf = (host) => /^([1-9]\d{8})\.hub(:\d+)?$/.exec(String(host || "").trim())?.[1] ?? "";
+  // an address of a hub that leads to no computer of one: it must not go to a gateway or a server, with the
+  // password behind it. @return that address, or ""
+  const astray = (h) => (h.direct ? [h.directHost, h.wtAddress] : [idOf(h.host) ? "" : h.host, h.wtAddress])
+    .find((a) => /\.hub\.?(:\d*)?\/*$/i.test(String(a || "").trim())) ?? "";
   function socketClass(id, hooks) {
     return class HubSocket extends EventTarget {
       static CONNECTING = 0; static OPEN = 1; static CLOSING = 2; static CLOSED = 3;
@@ -219,7 +229,7 @@
       get onerror() { return this._on.error ?? null; } set onerror(f) { this._on.error = f; }
       get onclose() { return this._on.close ?? null; } set onclose(f) { this._on.close = f; }
       async _run() {
-        const known = load()?.known[id];
+        const known = keyOf(id);
         try {
           if (!known) throw new Error("this computer's key is not known yet");   // never without one
           this._line = await reach(id);
@@ -284,7 +294,7 @@
       const rows = make("div", "", "hubList"); rows.className = "host-list";
       for (const c of all) {
         const b = button("", "hub-" + c.id, () => pick(c)); b.className = "host";
-        b.append(make("b", c.name || c.id), make("span", `${c.id.replace(/(...)(?=.)/g, "$1 ")} · ${c.state === "on" ? t("hub.on", "on") : t("hub.stateOff", "off")}`));
+        b.append(make("b", c.name || c.id), make("span", `${spaced(c.id)} · ${c.state === "on" ? t("hub.on", "on") : t("hub.stateOff", "off")}`));
         rows.append(b);
       }
       return [make("h2", t("hub.list", "Your computers")), all.length ? rows : line(t("hub.empty", "No computer has joined this hub yet.")),
@@ -293,12 +303,22 @@
     const look = async () => { all = await list(); const hub = load(); hub.names = Object.fromEntries(all.map((c) => [c.id, c.name])); save(hub); show(listing); };
 
     const fillForm = (c) => {
+      if (c.name) went(c);
       const address = c.id + ".hub:3388";
       FreeRDPHostsUI.openHub(address, c.name || c.id);
       show(listing); document.getElementById("user").focus();
     };
+    const spaced = (id) => id.replace(/(...)(?=.)/g, "$1 ");
     const pick = async (c) => {
-      if (load().known[c.id]) return fillForm(c);
+      const before = c.name && wentTo(c.name);
+      if (!before || before === c.id) return confirm(c);
+      show(() => [make("h2", t("hub.moved", "{name} is another computer than last time: {before} before, {now} now.", { name: c.name, before: spaced(before), now: spaced(c.id) })),
+        line(t("hub.movedWhy", "If you didn't set it up again, ask whoever runs the hub.")),
+        button(t("hub.movedYes", "Connect all the same"), "hubMovedYes", () => confirm(c)), " ", button(t("hub.no", "No"), "hubMovedNo", async () => show(listing))]);
+      document.getElementById("hubMovedNo").focus();   // No is the default
+    };
+    const confirm = async (c) => {
+      if (keyOf(c.id)) return fillForm(c);
       const key = await ask(c.id);
       show(() => [make("h2", t("hub.first", "First connection to {name}. Is this its key?", { name: c.name || c.id })), make("code", key, "hubKey"),
         line(t("hub.compare", "Compare it with the key that “hub join” printed on that computer.")),
@@ -324,5 +344,5 @@
   // before anything else of the page runs: the code must not stay in the address line, or in a picture of it
   if (/^#hub=/.test(location.hash)) { sessionStorage.setItem(LINK, location.hash); history.replaceState(null, "", location.pathname + location.search); }
   document.addEventListener("DOMContentLoaded", panel);
-  root.FreeRDPHub = { join, leave, list, ask, trust, idOf, socketClass, numbers };
+  root.FreeRDPHub = { join, leave, list, ask, trust, idOf, astray, socketClass, numbers };
 })(window);
