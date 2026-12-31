@@ -48,6 +48,7 @@ The page talks to the Linux server itself, over WebTransport (QUIC): no gateway 
 [Soul](https://congzhangzh.github.io/freerdp-web/soul.html), our own small desktop:
 
 ```sh
+sudo apt install pipewire wireplumber libxtst6   # Debian and Ubuntu: what the server itself needs
 uv tool install soul-desktop
 soul doctor                    # names the system packages that are missing, with the command
 uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic --mode headless
@@ -56,6 +57,9 @@ uvx rdp-kit-server desktop soul
 
 There the first login has to come from the desktop app (`uvx rdp-kit-client`): it starts the desktop. After it,
 `uvx rdp-kit-server link` prints the link for the browser.
+
+We ran this part on an empty Debian 13 on 31 December 2026, with server and desktop app 20261231.3 and Soul 20261231.2,
+up to the desktop and the printed link; the link itself we didn't open there.
 
 - `uvx rdp-kit-server doctor` checks the server; a problem comes with its fix.
 - A firewall on that computer must let port 3388 in, TCP and UDP: add `--open-firewall` to the
