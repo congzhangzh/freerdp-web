@@ -24,7 +24,7 @@
     old: ["hub.old", "This link is too old. Make a new one at the hub."],
     unknown: ["hub.unknown", "The hub doesn't know this link. Make a new one at the hub."],
     removed: ["hub.removed", "This browser was removed from the hub."],
-    noAnswer: ["hub.noAnswer", "The hub doesn't answer. It may be off, your network may block UDP, or it is not the hub you joined. The desktop app on Linux can also use TCP."],
+    noAnswer: ["hub.noAnswer", "The hub doesn't answer. It may be off, your network may block UDP, or it is not the hub you joined. The desktop app on Linux and Mac can also use TCP."],
     noWebTransport: ["hub.noWebTransport", "This browser can't use the hub: it has no WebTransport."],
     off: ["hub.off", "{name} is off."],
     refused: ["hub.refused", "The hub couldn't let this browser in. The hub's own messages say why."],
