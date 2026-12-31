@@ -4,7 +4,7 @@
 computer from anywhere, with FreeRDP's own server. On Linux each person can have a desktop of
 their own. Nothing to install where you sit: the browser decodes the video (HEVC and AV1).
 
-A gift from a hobby to the world, for VDI, HPC, AI, VPS, research and the community: free and
+A gift from a hobby to the world, for VDI, HPC, AI, research and the community: free and
 open source under the Apache License 2.0.
 
 **[Open the page](https://congzhangzh.github.io/freerdp-web/)** ·
