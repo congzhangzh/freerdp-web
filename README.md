@@ -39,7 +39,7 @@ uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic
 uvx rdp-kit-server link
 ```
 
-The second command prints a link. Open it in Chrome or Edge on your own computer, type your password,
+The second command prints a link. Open it in Chrome on your own computer (Edge should work too, we haven't tried it), type your password,
 and press Connect. When the browser asks whether the page may reach your local network, choose Allow.
 The page talks to the Linux server itself, over WebTransport (QUIC): no gateway and no tunnel.
 
