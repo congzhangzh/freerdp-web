@@ -32,7 +32,8 @@ SSH tunnel to a Windows PC or a Mac, and a login with the desktop app on Windows
 
 On the computer you want to reach. `192.0.2.10` is an example: put that computer's address in
 your private network (a VPN or a mesh), never a public one.
-First log in to your desktop on that computer; without a running desktop there is no link yet.
+First log in to your desktop on that computer; without a running desktop there is no link yet. No desktop on it at
+all? See below.
 
 ```sh
 uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic
@@ -42,6 +43,19 @@ uvx rdp-kit-server link
 The second command prints a link. Open it in Chrome on your own computer (Edge should work too, we haven't tried it), type your password,
 and press Connect. When the browser asks whether the page may reach your local network, choose Allow.
 The page talks to the Linux server itself, over WebTransport (QUIC): no gateway and no tunnel.
+
+**A Linux server without a desktop:** the server can start one for you. With
+[Soul](https://congzhangzh.github.io/freerdp-web/soul.html), our own small desktop:
+
+```sh
+uv tool install soul-desktop
+soul doctor                    # names the system packages that are missing, with the command
+uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic --mode headless
+uvx rdp-kit-server desktop soul
+```
+
+There the first login has to come from the desktop app (`uvx rdp-kit-client`): it starts the desktop. After it,
+`uvx rdp-kit-server link` prints the link for the browser.
 
 - `uvx rdp-kit-server doctor` checks the server; a problem comes with its fix.
 - A firewall on that computer must let port 3388 in, TCP and UDP: add `--open-firewall` to the

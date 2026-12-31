@@ -15,6 +15,11 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next
+
+- A link your server printed opens the form at once, also on a first visit: the demo window no longer covers it.
+- README: a Linux server without a desktop, step by step.
+
 ## 20261231.1
 
 - A new look: the form stands beside the first words, "See it work" shows the films as cards, and the tabs on every

@@ -75,4 +75,14 @@ check("Next leads through every demo once and back to the first", way.join() ===
 demo = { videos: videos.slice(0, 2), groups: [{ id: "x", title: "X", web: [{ id: GONE, title: "Mac" }] }] };
 g = await open("#" + GONE); check("a site whose groups have no recording at all: the flat list, and the same sentence", !g.groups.length && g.tabs.length === 2 && !g.tabs.some((x) => x.includes("*")) && g.says === SAYS.en && !g.video, JSON.stringify(g));
 
+// a first visit with a server's ready link: the form is free, the films wait behind Demos; without one the window opens by itself
+demo = { videos, groups };
+const firstVisit = async (hash) => { await send("Page.navigate", { url: "about:blank" }); await sleep(200); await send("Page.navigate", { url: `${ORIGIN}/index.html` }); await sleep(300);
+  await ev("localStorage.removeItem('freerdp-web-splash'), sessionStorage.clear()"); await send("Page.navigate", { url: "about:blank" }); await sleep(200);
+  await send("Page.navigate", { url: `${ORIGIN}/index.html${hash}` }); return until((x) => x.open, 4000); };
+g = await firstVisit(""); check("a first visit opens the demo window", g.open, JSON.stringify(g));
+g = await firstVisit("#wt=192.0.2.10:3388&hashes=" + "ab".repeat(32) + "&user=sam"); const form = await ev("document.getElementById('server').value + ' ' + document.getElementById('user').value + ' ' + !document.getElementById('demoOpen').hidden");
+check("a first visit with a server's link leaves the form free, filled in, Demos in the header", !g.open && form === "192.0.2.10:3388 sam true", form);
+await send("Page.reload"); g = await until((x) => x.open, 3000); check("and still after a reload", !g.open);
+
 console.log(fails ? `FAILED: ${fails}` : "PASSED"); chrome.kill(); await gone; rmSync(profile, { recursive: true, force: true }); process.exit(fails ? 1 : 0);

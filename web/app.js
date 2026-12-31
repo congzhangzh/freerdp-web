@@ -310,7 +310,7 @@ function loadSettings() {
   // a server's ready link (#wt=…&hashes=…&pin=…, hosts.js readyLink): the fragment, taken off the URL
   // once read, so a reload or a bookmark does not set the host up again
   if (location.hash.length > 1) {
-    try { const link = FreeRDPHosts.readyLink(location.hash); if (link) { HostsUI.openReadyLink(link); log("[page] a host from the server's link: " + (link.wt || link.gateway)); } }
+    try { const link = FreeRDPHosts.readyLink(location.hash); if (link) { try { sessionStorage.setItem("freerdp-web-from-link", "1"); } catch (e) {} HostsUI.openReadyLink(link); log("[page] a host from the server's link: " + (link.wt || link.gateway)); } }
     catch (e) { log("[page] ignored the link: " + e.message); HostsUI.say(`The link was not used: ${e.message}.`, "hosts.badLink", { why: e.message }); }
   }
   showHost(HostsUI.current());

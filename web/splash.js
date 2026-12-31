@@ -214,8 +214,10 @@
     $("demoOpen").hidden = false;
     cards();
     if (connected) return;
+    // a server's ready link (app.js marks the tab, as the page reloads itself once on a first visit): they came to
+    // connect, so the form stays free; "Demos" in the header still shows the films
     let seen = false;
-    try { seen = localStorage.getItem(KEY) === "seen"; } catch (e) {}
+    try { seen = localStorage.getItem(KEY) === "seen" || sessionStorage.getItem("freerdp-web-from-link") === "1"; } catch (e) {}
     // index.html#intro (the help pages' ▶ Demos) or a demo's address opens it as well
     const asked = indexOf(location.hash);
     if (asked !== -1) open(asked);

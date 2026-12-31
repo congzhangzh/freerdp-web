@@ -11,6 +11,8 @@
   "commands": {
     "install": { "line": "uvx rdp-kit-server install", "in": ["README.md", "web/server.js"] },
     "installDirect": { "line": "uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic", "in": ["README.md", "web/server.js", "web/safety.html"] },
+    "installHeadless": { "line": "uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic --mode headless", "in": ["README.md"] },
+    "desktopSoul": { "line": "uvx rdp-kit-server desktop soul", "in": ["README.md"] },
     "link": { "line": "uvx rdp-kit-server link", "in": ["README.md", "web/server.js", "web/safety.html"] },
     "doctor": { "line": "uvx rdp-kit-server doctor", "in": ["README.md", "web/server.js"] },
     "tunnel": { "line": "ssh -N -L 13388:127.0.0.1:3388 user@server", "in": ["README.md", "web/safety.html"] },
