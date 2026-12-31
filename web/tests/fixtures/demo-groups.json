@@ -1,6 +1,54 @@
 {
  "groups": [
   {
+   "id": "soul",
+   "title": "Soul Desktop",
+   "i18n": {
+    "zh": {
+     "title": "Soul 桌面"
+    },
+    "ja": {
+     "title": "Soul デスクトップ"
+    },
+    "fr": {
+     "title": "Bureau Soul"
+    }
+   },
+   "web": [
+    {
+     "id": "web-soul",
+     "title": "In your browser",
+     "i18n": {
+      "zh": {
+       "title": "在浏览器里"
+      },
+      "ja": {
+       "title": "ブラウザーで"
+      },
+      "fr": {
+       "title": "Dans le navigateur"
+      }
+     }
+    },
+    {
+     "id": "web-sesman-soul",
+     "title": "Waits for you",
+     "i18n": {
+      "zh": {
+       "title": "等你回来"
+      },
+      "ja": {
+       "title": "待っていてくれる"
+      },
+      "fr": {
+       "title": "Il vous attend"
+      }
+     }
+    }
+   ],
+   "app": []
+  },
+  {
    "id": "anywhere",
    "title": "Your computer from anywhere",
    "i18n": {
@@ -15,21 +63,6 @@
     }
    },
    "web": [
-    {
-     "id": "web-soul",
-     "title": "Linux, Soul",
-     "i18n": {
-      "zh": {
-       "title": "Linux，Soul"
-      },
-      "ja": {
-       "title": "Linux、Soul"
-      },
-      "fr": {
-       "title": "Linux, Soul"
-      }
-     }
-    },
     {
      "id": "windows-host",
      "title": "Windows",

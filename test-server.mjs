@@ -285,7 +285,7 @@ for (const page of readdirSync(web).filter((f) => f.endsWith(".html"))) {
   if (!html.includes('<nav aria-label="Help"')) continue;
   const nav = html.slice(html.indexOf('<nav aria-label="Help"'), html.indexOf("</nav>"));
   check(`${page}: Get a server, then Get a client in the header, no Install as app`,
-    /<a href="server.html"( aria-current="page")? data-i18n="nav.server">Get a server<\/a>\s*<a href="client.html"( aria-current="page")? data-i18n="nav.client">Get a client<\/a>/.test(nav)
+    /<a class="tab" href="server.html"( aria-current="page")? data-i18n="nav.server">Get a server<\/a>\s*<a class="tab" href="client.html"( aria-current="page")? data-i18n="nav.client">Get a client<\/a>/.test(nav)
     && !nav.includes("install.html"));
 }
 

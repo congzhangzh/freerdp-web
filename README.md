@@ -11,6 +11,15 @@ open source under the Apache License 2.0.
 [Connect](#connect) · [Demos](#demos) · [Safety](#safety) · [Release notes](CHANGELOG.md) ·
 [Release kit](https://github.com/congzhangzh/rdp-release-kit)
 
+<table>
+<tr>
+<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#web-soul"><img src="docs/media/web-soul.webp" alt="Soul, our own Linux desktop, in a browser"></a><br>
+<b>Linux, with our own desktop, Soul</b><br>straight from the browser to port 3388: open, type, move windows, watch a video</td>
+<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#web-sesman-soul"><img src="docs/media/web-sesman-soul.webp" alt="A login starts Soul, the page is closed, the next login finds the same window"></a><br>
+<b>The session manager: your desktop waits for you</b><br>one login starts it, closing the page leaves it running, the next login brings it back</td>
+</tr>
+</table>
+
 ## Connect
 
 FreeRDP's own server listens on one port, **3388**. You need [uv](https://docs.astral.sh/uv/getting-started/installation/)
@@ -71,14 +80,14 @@ They go through a gateway too: see [xrdp, through SSH and websockify](#xrdp-thro
 ## Demos
 
 Each demo is short and shows one thing. On [the page](https://congzhangzh.github.io/freerdp-web/#intro)
-they stand in five groups, and **Next** leads through them:
+they stand in six groups, and **Next** leads through them:
 
-1. **Your computer from anywhere:** your Linux, Windows or Mac desktop in the browser. It starts with
-   [Soul](https://pypi.org/project/soul-desktop/), our own Linux desktop.
-2. **Work as if you were there:** for example your camera and USB devices on the remote computer.
-3. **Sharp and fast:** the picture and its numbers.
-4. **Ways to connect:** FreeRDP's server needs one port for all of them, 3388.
-5. **Other servers:** xrdp, GNOME's own server and Windows' own Remote Desktop.
+1. **Soul Desktop:** [Soul](https://congzhangzh.github.io/freerdp-web/soul.html), our own Linux desktop, in the browser.
+2. **Your computer from anywhere:** your Windows, Mac or Linux desktop.
+3. **Work as if you were there:** for example your camera and USB devices on the remote computer.
+4. **Sharp and fast:** the picture and its numbers.
+5. **Ways to connect:** FreeRDP's server needs one port for all of them, 3388.
+6. **Other servers:** xrdp, GNOME's own server and Windows' own Remote Desktop.
 
 Click a clip to watch its video on the page; the Mac's has no video there right now. The videos are recorded by the
 [release kit](https://github.com/congzhangzh/rdp-release-kit)'s CI on throwaway computers, with sound where
@@ -86,24 +95,20 @@ the computer has a sound card.
 
 <table>
 <tr>
-<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#web-soul"><img src="docs/media/web-soul.webp" alt="Soul, our own Linux desktop, in a browser"></a><br>
-<b>Linux, with our own desktop, Soul</b><br>straight from the browser to port 3388: open, type, move windows, watch a video</td>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#windows-host"><img src="docs/media/windows-host.webp" alt="FreeRDP's shadow server on Windows Server 2025, in AV1"></a><br>
 <b>FreeRDP Shadow + Windows Server 2025, AV1</b><br>the PC's own console session, shared by the shadow server as a Windows service</td>
-</tr>
-<tr>
 <td width="50%"><img src="docs/media/mac-host.webp" alt="FreeRDP's shadow server on macOS, in AV1"><br>
 <b>FreeRDP Shadow + macOS, AV1</b><br>the Mac's own screen; web video and WebGL side by side</td>
+</tr>
+<tr>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#xrdp-gnome"><img src="docs/media/xrdp-gnome.webp" alt="xrdp with GNOME on Wayland, in AV1"></a><br>
 <b>xrdp + GNOME Wayland, AV1</b><br>sesman starts a GNOME session per user; xrdp sends it in AV1 (4:4:4)</td>
-</tr>
-<tr>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#xrdp-kde"><img src="docs/media/xrdp-kde.webp" alt="xrdp with KDE Plasma on Wayland, in AV1"></a><br>
 <b>xrdp + KDE Plasma Wayland, AV1</b><br>KWin rendering in software, no GPU on the server</td>
-<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#xrdp-xfce"><img src="docs/media/xrdp-xfce.webp" alt="upstream xrdp with Xfce"></a><br>
-<b>upstream xrdp + Xfce</b><br>Debian 13's own xrdp (0.10.1), reached over SSH and websockify</td>
 </tr>
 <tr>
+<td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#xrdp-xfce"><img src="docs/media/xrdp-xfce.webp" alt="upstream xrdp with Xfce"></a><br>
+<b>upstream xrdp + Xfce</b><br>Debian 13's own xrdp (0.10.1), reached over SSH and websockify</td>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#gnome-remote-desktop"><img src="docs/media/gnome-remote-desktop.webp" alt="gnome-remote-desktop with GNOME on Wayland"></a><br>
 <b>gnome-remote-desktop + GNOME Wayland</b><br>GNOME's own RDP server, headless</td>
 </tr>

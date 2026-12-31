@@ -1,14 +1,14 @@
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const G = require("../demo-groups.js");
-const {groups} = require("./fixtures/demo-groups.json");   // the kit's list: five groups, four languages
+const {groups} = require("./fixtures/demo-groups.json");   // the kit's list: six groups, four languages
 const ids = groups.flatMap((g) => G.SIDES.flatMap((s) => g[s] || [])).map((d) => d.id).filter(Boolean);
 const video = (id) => ({ id, title: id, caption: "", src: `demo/${id}.mp4`, poster: `demo/${id}.jpg` });
 const demo = (over) => ({ videos: ids.map(video), groups, ...over });
 const at = (id) => ids.indexOf(id);
 
-test("the kit's list: five groups, at most six demos in a row, names of at most three words, four languages", () => {
-  assert.equal(groups.length, 5);
+test("the kit's list: six groups, at most six demos in a row, names of at most three words, four languages", () => {
+  assert.equal(groups.length, 6);
   assert.equal(new Set(ids).size, ids.length);
   for (const g of groups) for (const x of [g, ...G.SIDES.flatMap((s) => g[s] || [])]) for (const l of ["zh", "ja", "fr"]) assert.ok(x.i18n[l].title, `${x.title} ${l}`);
   for (const g of groups) for (const s of G.SIDES) {
@@ -18,22 +18,22 @@ test("the kit's list: five groups, at most six demos in a row, names of at most 
 });
 test("groups and order are the kit's; every video is reachable, in its group", () => {
   const l = G.layout(demo());
-  assert.deepEqual(l.map((g) => g.id), ["anywhere", "work", "fast", "connect", "others"]);
+  assert.deepEqual(l.map((g) => g.id), ["soul", "anywhere", "work", "fast", "connect", "others"]);
   assert.equal(G.first(l[0], "web"), at("web-soul"));   // the page opens with our own Linux desktop
   for (const id of ids) assert.ok(G.place(l, at(id)), id);
-  assert.deepEqual(G.place(l, at("desktop-quic")), { group: 3, side: "app" });
+  assert.deepEqual(G.place(l, at("desktop-quic")), { group: 4, side: "app" });
 });
 test("a demo not recorded, or not on this site, is there without a video", () => {
   const l = G.layout(demo());
-  assert.equal(l[0].app.find((d) => d.title === "Mac").video, -1);
+  assert.equal(l[1].app.find((d) => d.title === "Mac").video, -1);
   const less = G.layout({ groups, videos: ids.filter((id) => id !== "mac-host").map(video) });
-  assert.equal(less[0].web.find((d) => d.title === "Mac").video, -1);
+  assert.equal(less[1].web.find((d) => d.title === "Mac").video, -1);
 });
 test("a side without a recording: the group opens on the other one; the switch goes to the same demo", () => {
   const l = G.layout(demo());
-  assert.equal(G.sideOf(l[4], "app"), "web"); assert.equal(G.sideOf(l[1], "app"), "app");
-  assert.equal(G.across(l[1], "app", at("web-camera")), at("desktop-camera"));
-  assert.equal(G.across(l[3], "app", at("web-connect-wt")), at("desktop-quic"));   // no such demo there: its first
+  assert.equal(G.sideOf(l[5], "app"), "web"); assert.equal(G.sideOf(l[0], "app"), "web"); assert.equal(G.sideOf(l[2], "app"), "app");
+  assert.equal(G.across(l[2], "app", at("web-camera")), at("desktop-camera"));
+  assert.equal(G.across(l[4], "app", at("web-connect-wt")), at("desktop-quic"));   // no such demo there: its first
 });
 test("no groups, or none usable: the flat list, as before", () => {
   for (const g of [undefined, null, {}, [], [null, {}], [{ id: "x", title: "X", web: [{ id: "gone", title: "Gone" }] }]]) assert.equal(G.layout(demo({ groups: g })), null);

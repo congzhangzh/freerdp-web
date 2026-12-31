@@ -47,7 +47,7 @@ await send("Page.enable"); await send("Runtime.enable"); await send("Network.ena
 await send("Fetch.enable", { patterns: [{ urlPattern: ORIGIN + "/*" }] });
 await send("Page.addScriptToEvaluateOnNewDocument", { source: "if (location.protocol === 'http:' && !localStorage.getItem('freerdp-web-lang')) localStorage.setItem('freerdp-web-lang', 'en');" });
 
-const { groups } = JSON.parse(readFileSync(new URL("web/tests/fixtures/demo-groups.json", import.meta.url), "utf8")), GONE = "mac-host", FIRST = "web-soul";
+const { groups } = JSON.parse(readFileSync(new URL("web/tests/fixtures/demo-groups.json", import.meta.url), "utf8")), GONE = "mac-host", FIRST = "web-soul", BESIDE = "windows-host";   // GONE's own group starts with BESIDE
 const ids = groups.flatMap((g) => ["web", "app"].flatMap((s) => g[s] || [])).map((d) => d.id).filter((x) => x && x !== GONE);
 const videos = ids.map((x) => ({ id: x, title: "Demo " + x, caption: "It shows " + x + ".", src: `demo/${x}.mp4`, poster: `demo/${x}.webp` }));
 const SAYS = { en: "This demo has no recording right now. Choose another one from the list.", zh: "这个演示目前没有录像。请从列表中选择另一个。",
@@ -58,10 +58,10 @@ const same = (l, text) => typeof COPY[l] === "string" ? text === COPY[l] : COPY[
 demo = { videos, groups };
 let g = await open("#" + GONE); await shot("demos-missing.png");
 check("a demo without a recording: its address says so, and no other demo plays", g.open && g.says === SAYS.en && !g.video && !g.src && !g.copy && g.hash === "#" + GONE, JSON.stringify(g));
-check("the list to choose from is there, its own group open, nothing chosen, Mac grey", g.groups.length === 5 && g.groups[0].endsWith("*") && g.tabs.includes("Mac-") && g.tabs.some((x) => x === "Windows") && !g.tabs.some((x) => x.includes("*")), g.tabs.join(", "));
+check("the list to choose from is there, its own group open, nothing chosen, Mac grey", g.groups.length === 6 && g.groups[1].endsWith("*") && g.tabs.includes("Mac-") && g.tabs.some((x) => x === "Windows") && !g.tabs.some((x) => x.includes("*")), g.tabs.join(", "));
 for (const l of ["zh", "ja", "fr", "en"]) { g = await language(l); check(`the sentence follows the language: ${l}`, g.says === SAYS[l] && !g.video && g.hash === "#" + GONE, g.says); }
 await click("#splashTabs [role=tab]"); g = await until((x) => x.video);
-check("a demo chosen from the list plays, with its own address and words", g.video && g.src === `demo/${FIRST}.mp4` && g.says === `It shows ${FIRST}.` && g.hash === "#" + FIRST && g.copy === COPY.en, JSON.stringify(g));
+check("a demo chosen from the list plays, with its own address and words", g.video && g.src === `demo/${BESIDE}.mp4` && g.says === `It shows ${BESIDE}.` && g.hash === "#" + BESIDE && g.copy === COPY.en, JSON.stringify(g));
 await ev(`(location.hash = "${GONE}", true)`); g = await until((x) => !x.video);
 check("the same address followed while the page is open", g.says === SAYS.en && !g.src && g.hash === "#" + GONE, JSON.stringify(g));
 await click("#splashSkip"); g = await until((x) => !x.open); const closed = !g.open && g.hash === ""; await click("#demoOpen"); g = await until((x) => x.open);

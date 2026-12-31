@@ -48,13 +48,16 @@
 <div class="shell">
 <h1 class="sr-only">FreeRDP Web</h1>
 <header class="top">
-  <a class="brand" href="index.html" aria-current="page">FreeRDP Web</a>
+  <a class="brand" href="index.html"><img src="icon-256.png" alt="" width="28" height="28">FreeRDP Web</a>
   <nav aria-label="Help" data-i18n-attr="aria-label:nav.help">
-    <button id="demoOpen" type="button" data-i18n="nav.intro" hidden>▶ Intro</button>
+    <a class="tab" href="index.html" aria-current="page" data-i18n="nav.connect">Connect</a>
+    <button class="tab" id="demoOpen" type="button" data-i18n="nav.intro" hidden>▶ Demos</button>
+    <a class="tab" href="soul.html" data-i18n="nav.soul">Soul Desktop</a>
+    <a class="tab" href="server.html" data-i18n="nav.server">Get a server</a>
+    <a class="tab" href="client.html" data-i18n="nav.client">Get a client</a>
+    <span class="nav-break" aria-hidden="true"></span>
     <a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a>
     <a href="keyboard.html" data-i18n="nav.keyboard">Keyboard</a>
-    <a href="server.html" data-i18n="nav.server">Get a server</a>
-    <a href="client.html" data-i18n="nav.client">Get a client</a>
     <a href="release-notes.html" data-i18n="nav.notes">Release notes</a>
     <a href="story.html" data-i18n="nav.story">Story</a>
     <a href="https://github.com/congzhangzh/freerdp-web" target="_blank" rel="noopener" title="The source, issues and releases" data-i18n-attr="title:nav.githubTitle">GitHub</a>
@@ -62,6 +65,8 @@
     <label><span class="sr-only" data-i18n="nav.theme">Theme</span><select id="theme" aria-label="Theme" data-i18n-attr="aria-label:nav.theme"><option value="system" data-i18n="theme.system">System</option><option value="light" data-i18n="theme.light">Light</option><option value="dark" data-i18n="theme.dark">Dark</option></select></label>
   </nav>
 </header>
+<div class="home">
+<div class="intro">
 <!-- in turn, like a marquee: the slogan, 蛮蛮 (the paired bird of the Classic of Mountains and
      Seas) and the entangled twins (you here and you in the cloud); app.js runs the turns -->
 <figure id="mascot" class="mascot">
@@ -75,38 +80,15 @@
     here and you in the cloud.</figcaption>
 </figure>
 <!-- what this is, in one line, and who it is for -->
-<p class="tagline"><b data-i18n="tag.lead">Lightning-fast remote desktop in your browser:</b><span data-i18n="tag.rest"> see and control your Linux, Windows or Mac computer
+<p class="tagline"><b data-i18n="tag.lead">Lightning-fast remote desktop in your browser</b><span data-i18n="tag.rest">See and control your Linux, Windows or Mac computer
   from anywhere, with FreeRDP's own server. On Linux each person can have a desktop of their own. Nothing to install where
   you sit: the browser decodes the video (HEVC and AV1).</span></p>
 <p class="tagline hint"><span data-i18n="tag.gift">A gift from a hobby to the world, for VDI, HPC, AI, VPS, research and the community:
   free and open source on </span><a href="https://github.com/congzhangzh/freerdp-web" target="_blank" rel="noopener">GitHub</a><span data-i18n="tag.giftEnd">.</span></p>
 
-<!-- standing safety notice: who this is from, and the route a session takes -->
-<section class="route" id="route" aria-label="Safety" data-i18n-attr="aria-label:route.label">
-  <p><b data-i18n="route.duty">Your security is your own duty.</b> <span data-i18n="route.notice2">This is an unofficial community
-    client, as is, with no warranty, not written by security professionals. Its author never opens RDP to the internet: every
-    server the release kit ships listens only on 127.0.0.1, or also on a private network (a VPN) if you add one, and xrdp's
-    gateway is SSH plus websockify. Do the same: never open an RDP port to the internet, and stop a gateway after the session.</span></p>
-  <ol class="hops" aria-label="Connection route" data-i18n-attr="aria-label:route.hops">
-    <li><b data-i18n="hop.browser">This browser</b><span data-i18n="hop.page">page</span></li>
-    <li class="via" aria-hidden="true">→</li>
-    <li id="hopGatewayItem" hidden><b data-i18n="hop.gateway">Gateway</b><span id="hopGateway"></span></li>
-    <li class="via" id="hopVia">WebTransport</li>
-    <li><b id="hopEndName">FreeRDP's server</b><span id="hopEnd">rdp-server:3388</span></li>
-  </ol>
-  <p class="hint" id="routeWt"><span data-i18n="route.wt">FreeRDP's server on Linux needs no gateway: the page reaches it on its own port, 3388 (TCP, UDP and QUIC together), by
-    WebTransport. A Windows PC, a Mac and xrdp still need a WebSocket gateway (Advanced). How, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
-  <div id="routeSsh" hidden>
-  <div class="cmd">
-    <code id="sshCmd"></code>
-    <button id="copyCmd" type="button" class="small" data-i18n="copy">Copy</button>
-  </div>
-  <p class="hint"><span data-i18n="route.run">Run it in a terminal on this computer and replace </span><code>user@server</code><span data-i18n="route.ctrlc"> with your user and server; Ctrl-C ends
-    the gateway. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span>
-    <span data-i18n="route.sshFor">This line is for xrdp. For FreeRDP's server on a Windows PC or a Mac there are two others: </span><a href="safety.html#gateway" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
-  </div>
-</section>
+</div>
 
+<div class="start">
 <!-- the saved hosts: the form below shows and edits the selected one -->
 <section class="hosts" aria-label="Hosts" data-i18n-attr="aria-label:hosts.label">
   <div class="host-list" id="hostList" role="radiogroup" aria-label="Saved hosts" data-i18n-attr="aria-label:hosts.saved"></div>
@@ -300,6 +282,51 @@
     </fieldset>
   </details>
 </form>
+<p class="never"><b data-i18n="start.never">Never open an RDP port to the internet.</b> <a href="#route" data-i18n="start.why">How it stays safe</a></p>
+</div>
+</div>
+
+<!-- standing safety notice: who this is from, and the route a session takes -->
+<section class="route" id="route" aria-label="Safety" data-i18n-attr="aria-label:route.label">
+  <p><b data-i18n="route.duty">Your security is your own duty.</b> <span data-i18n="route.notice2">This is an unofficial community
+    client, as is, with no warranty, not written by security professionals. Its author never opens RDP to the internet: every
+    server the release kit ships listens only on 127.0.0.1, or also on a private network (a VPN) if you add one, and xrdp's
+    gateway is SSH plus websockify. Do the same: never open an RDP port to the internet, and stop a gateway after the session.</span></p>
+  <ol class="hops" aria-label="Connection route" data-i18n-attr="aria-label:route.hops">
+    <li><b data-i18n="hop.browser">This browser</b><span data-i18n="hop.page">page</span></li>
+    <li class="via" aria-hidden="true">→</li>
+    <li id="hopGatewayItem" hidden><b data-i18n="hop.gateway">Gateway</b><span id="hopGateway"></span></li>
+    <li class="via" id="hopVia">WebTransport</li>
+    <li><b id="hopEndName">FreeRDP's server</b><span id="hopEnd">rdp-server:3388</span></li>
+  </ol>
+  <p class="hint" id="routeWt"><span data-i18n="route.wt">FreeRDP's server on Linux needs no gateway: the page reaches it on its own port, 3388 (TCP, UDP and QUIC together), by
+    WebTransport. A Windows PC, a Mac and xrdp still need a WebSocket gateway (Advanced). How, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+  <div id="routeSsh" hidden>
+  <div class="cmd">
+    <code id="sshCmd"></code>
+    <button id="copyCmd" type="button" class="small" data-i18n="copy">Copy</button>
+  </div>
+  <p class="hint"><span data-i18n="route.run">Run it in a terminal on this computer and replace </span><code>user@server</code><span data-i18n="route.ctrlc"> with your user and server; Ctrl-C ends
+    the gateway. Other ways, and why: </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span>
+    <span data-i18n="route.sshFor">This line is for xrdp. For FreeRDP's server on a Windows PC or a Mac there are two others: </span><a href="safety.html#gateway" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+  </div>
+</section>
+
+<!-- the demos as pictures (splash.js fills the cards; only where the site has the films) -->
+<section id="show" class="show" aria-labelledby="showTitle">
+  <h2 id="showTitle" data-i18n="show.title">See it work</h2>
+  <p class="hint" data-i18n="show.lead">Real recordings, made by our build machines. Nothing here is a mock-up.</p>
+  <div class="show-soul">
+    <a href="soul.html"><picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/demo-still.webp">
+      <img src="soul/demo.webp" width="1280" height="720" loading="lazy" alt="Soul in use: apps start from the dock, windows move, and the overview shows them all" data-i18n-attr="alt:soul.demoAlt"></picture></a>
+    <div>
+      <h3 data-i18n="show.soulTitle">Soul, our own Linux desktop</h3>
+      <p data-i18n="show.soulText">New and small. It works the way a Mac does, and you can change how it behaves while it runs. Over our server it is there in your browser.</p>
+      <p><a class="button primary" href="soul.html" data-i18n="show.soulMore">Meet Soul</a></p>
+    </div>
+  </div>
+  <div id="showCards" class="show-cards"></div>
+</section>
 
 <!-- export and import of the hosts (outside the form: forms do not nest) -->
 <dialog id="exportDialog" aria-labelledby="exportTitle">

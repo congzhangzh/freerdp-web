@@ -36,7 +36,7 @@ const TYPES = { ".html": "text/html", ".js": "text/javascript", ".css": "text/cs
   ".webmanifest": "application/manifest+json", ".webp": "image/webp", ".mp4": "video/mp4" };
 // story.html: the language of each article a reader can see, joined
 const storyShown = "[...document.querySelectorAll('article')].filter((a) => a.offsetParent !== null).map((a) => a.dataset.i18nOnly).join()";
-const PAGES = ["index.html", "safety.html", "keyboard.html", "server.html", "client.html", "install.html", "release-notes.html", "story.html"];
+const PAGES = ["index.html", "soul.html", "safety.html", "keyboard.html", "server.html", "client.html", "install.html", "release-notes.html", "story.html"];
 
 // a headless Chrome that asks for these languages; its page, driven over DevTools
 async function browser(lang) {

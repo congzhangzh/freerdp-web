@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="soul.pageTitle">Soul Desktop · FreeRDP Web</title>
+<link rel="icon" href="icon-256.png" type="image/png">
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<main class="help soul">
+  <header class="top">
+    <a class="brand" href="index.html"><img src="icon-256.png" alt="" width="28" height="28">FreeRDP Web</a>
+    <nav aria-label="Help" data-i18n-attr="aria-label:nav.help">
+      <a class="tab" href="index.html" data-i18n="nav.connect">Connect</a>
+      <a class="tab" href="index.html#intro" data-i18n="nav.intro">▶ Demos</a>
+      <a class="tab" href="soul.html" aria-current="page" data-i18n="nav.soul">Soul Desktop</a>
+      <a class="tab" href="server.html" data-i18n="nav.server">Get a server</a>
+      <a class="tab" href="client.html" data-i18n="nav.client">Get a client</a>
+      <span class="nav-break" aria-hidden="true"></span>
+      <a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a>
+      <a href="keyboard.html" data-i18n="nav.keyboard">Keyboard</a>
+      <a href="release-notes.html" data-i18n="nav.notes">Release notes</a>
+      <a href="story.html" data-i18n="nav.story">Story</a>
+      <a href="https://github.com/congzhangzh/freerdp-web" target="_blank" rel="noopener" title="The source, issues and releases" data-i18n-attr="title:nav.githubTitle">GitHub</a>
+      <label class="lang-pick"><span class="lang-label" aria-hidden="true">🌐 <span data-i18n="nav.language">Language</span></span><select id="lang" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="auto" data-i18n="lang.auto">Auto</option><option value="en" lang="en">English</option><option value="zh" lang="zh-Hans">中文</option><option value="ja" lang="ja">日本語</option><option value="fr" lang="fr">Français</option></select></label>
+      <label><span class="sr-only" data-i18n="nav.theme">Theme</span><select id="theme" aria-label="Theme" data-i18n-attr="aria-label:nav.theme"><option value="system" data-i18n="theme.system">System</option><option value="light" data-i18n="theme.light">Light</option><option value="dark" data-i18n="theme.dark">Dark</option></select></label>
+    </nav>
+  </header>
+  <section class="soul-hero">
+    <div>
+      <h1 data-i18n="soul.title">A Linux desktop you change while it runs</h1>
+      <p class="lead" data-i18n="soul.lead">Soul is our own desktop, new and small. It works the way a Mac does: a dock, one menu bar, the red, yellow and green buttons. You use it on a real screen, in a window, or from your browser.</p>
+      <p class="row"><a class="button primary" href="index.html#web-soul" data-i18n="soul.watch">▶ Watch it in a browser</a>
+        <a class="button" href="#try" data-i18n="soul.try">Try it</a>
+        <a class="button" href="https://github.com/congzhangzh/soul-desktop" target="_blank" rel="noopener" data-i18n="soul.source">Source on GitHub</a></p>
+    </div>
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/demo-still.webp"><img src="soul/demo.webp" width="1280" height="720" alt="Soul in use: apps start from the dock, windows move, and the overview shows them all" data-i18n-attr="alt:soul.demoAlt"></picture>
+  </section>
+
+  <section class="soul-remote" id="remote">
+    <picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/sesman-still.webp"><img src="soul/sesman.webp" width="960" height="540" loading="lazy" alt="A login in the browser starts Soul, a text is written, the page is closed; the next login finds the same window, and a logout ends it" data-i18n-attr="alt:soul.remoteAlt"></picture>
+    <div>
+      <h2 data-i18n="soul.remoteT">Your desktop waits for you</h2>
+      <p data-i18n="soul.remote">Nobody has to be logged in on your computer. You log in from the browser: the session manager finds your Soul or starts it, and the shadow server checks your password and shows it.</p>
+      <ul>
+        <li data-i18n="soul.remote1">Close the page: Soul keeps running.</li>
+        <li data-i18n="soul.remote2">Log in from another place: every window is where you left it.</li>
+        <li data-i18n="soul.remote3">Log out in Soul's menu: the remote desktop closes too.</li>
+      </ul>
+      <p class="row"><a class="button" href="index.html#web-sesman-soul" data-i18n="soul.remoteWatch">▶ Watch the whole film</a></p>
+    </div>
+  </section>
+
+  <section class="soul-feats">
+    <figure>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/tiling-still.webp"><img src="soul/tiling.webp" width="1280" height="720" loading="lazy" alt="A window is dragged to the side and takes half of the screen" data-i18n-attr="alt:soul.tilingAlt"></picture>
+      <figcaption><h2 data-i18n="soul.tilingT">Windows find their place</h2><p data-i18n="soul.tiling">Drag a window to the left or right for a half, into a corner for a quarter, to the top for all of the screen. The Super key with the arrows does the same.</p></figcaption>
+    </figure>
+    <figure>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/desktops-still.webp"><img src="soul/desktops.webp" width="1280" height="720" loading="lazy" alt="The overview: all windows as small pictures, and one is dragged onto a new desktop" data-i18n-attr="alt:soul.desktopsAlt"></picture>
+      <figcaption><h2 data-i18n="soul.desktopsT">Several desktops, one overview</h2><p data-i18n="soul.desktops">The Super key shows every window as a small picture. Drag one onto another desktop, or make a new one with the plus.</p></figcaption>
+    </figure>
+    <figure>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/rules-still.webp"><img src="soul/rules.webp" width="1280" height="720" loading="lazy" alt="A line is added to the rules file in a terminal, and Soul's menu has a new row at once" data-i18n-attr="alt:soul.rulesAlt"></picture>
+      <figcaption><h2 data-i18n="soul.rulesT">Its behaviour is one file</h2><p data-i18n="soul.rules">The rules are Python. Save the file, and the desktop follows at once; your windows stay open.</p></figcaption>
+    </figure>
+    <figure>
+      <picture><source media="(prefers-reduced-motion: reduce)" srcset="soul/themes-still.webp"><img src="soul/themes.webp" width="1280" height="720" loading="lazy" alt="The list of themes; the whole desktop changes its look with each one" data-i18n-attr="alt:soul.themesAlt"></picture>
+      <figcaption><h2 data-i18n="soul.themesT">Looks you may remember</h2><p data-i18n="soul.themes">Soul's own look, or DOS, Windows 3.1, 95, 2000, XP and Solaris: one click, and the whole desktop changes.</p></figcaption>
+    </figure>
+  </section>
+
+  <section class="soul-try" id="try">
+    <div>
+      <h2 data-i18n="soul.tryT">Try it in a window</h2>
+      <p data-i18n="soul.tryText">On a Linux computer with a Wayland desktop. The first line names what is missing; the second opens Soul in a window. Close the window, and it is gone.</p>
+      <div class="copyable"><pre>uvx soul-desktop doctor</pre><button type="button" class="small" data-copy="uvx soul-desktop doctor" data-i18n="copy">Copy</button></div>
+      <div class="copyable"><pre>uvx soul-desktop run</pre><button type="button" class="small" data-copy="uvx soul-desktop run" data-i18n="copy">Copy</button></div>
+    </div>
+    <div>
+      <h2 data-i18n="soul.rdpT">Use it from far away</h2>
+      <p data-i18n="soul.rdpText">On the Linux computer you want to reach. From then on a login gets Soul, and it keeps running when you disconnect.</p>
+      <div class="copyable"><pre>uv tool install soul-desktop</pre><button type="button" class="small" data-copy="uv tool install soul-desktop" data-i18n="copy">Copy</button></div>
+      <div class="copyable"><pre>uvx rdp-kit-server@latest install --mode headless</pre><button type="button" class="small" data-copy="uvx rdp-kit-server@latest install --mode headless" data-i18n="copy">Copy</button></div>
+      <div class="copyable"><pre>uvx rdp-kit-server@latest desktop soul</pre><button type="button" class="small" data-copy="uvx rdp-kit-server@latest desktop soul" data-i18n="copy">Copy</button></div>
+      <p><span data-i18n="soul.rdpNext">Then connect to port 3388 with your account's password, with the app or from this page. How: </span><a href="server.html" data-i18n="nav.server">Get a server</a></p>
+    </div>
+  </section>
+
+  <p class="warn"><b data-i18n="soul.alphaT">Alpha.</b> <span data-i18n="soul.alpha">Made for one daily user so far. It needs Linux x86_64 and has no input method for Chinese or Japanese yet. Apps in it can read the clipboard and take pictures of the screen.</span></p>
+  <p class="hint" data-i18n="soul.films">The films are recorded from the real Soul, version 20261230.1, by its build machines.</p>
+</main>
+<script src="help.js"></script>
+</body>
+</html>

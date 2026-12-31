@@ -15,6 +15,16 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next
+
+- A new look: the form stands beside the first words, "See it work" shows the films as cards, and the tabs on every
+  page lead to Connect, Demos, Soul Desktop, Get a server and Get a client.
+- A page for Soul, our own Linux desktop (`soul.html`), with films of what it does and the commands to try it.
+- The demos start with a group of their own for Soul. New in it: a login starts your desktop, it waits for you when the
+  page is closed, and a logout ends it (the session manager).
+- Changed tests: `web/tests/demo-groups.test.cjs`, `web/tests/missing-demo.test.cjs`, `test-demos.mjs` (six groups, Soul's is the first), `test-page.mjs`
+  (knows the new film), `test-i18n.mjs` (also checks `soul.html`), `test-server.mjs` (the two links are tabs now).
+
 ## 20261230.1
 
 - The demos open with our own Linux desktop, Soul, and "Next" leads through all of them, group by group
