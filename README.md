@@ -91,6 +91,11 @@ ssh -N -L 13388:127.0.0.1:3388 user@server
 
 Press Ctrl-C in both terminals after the session.
 
+### By an ID, through a hub of your own
+
+Desktop app on Linux, a preview: reach your computers by a nine-digit ID through a hub of your own. This web page
+can't use the hub yet. How to set it up: [Reach it by an ID](https://github.com/congzhangzh/rdp-kit-server#reach-it-by-an-id-through-a-hub-of-your-own-linux-a-preview) in rdp-kit-server's README.
+
 ### xrdp and other RDP servers
 
 They go through a gateway too: see [xrdp, through SSH and websockify](#xrdp-through-ssh-and-websockify).
