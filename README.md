@@ -94,7 +94,7 @@ Press Ctrl-C in both terminals after the session.
 ### By an ID, through a hub of your own
 
 A preview: reach your computers by a nine-digit ID through a hub of your own, with the desktop app or right here
-in the browser. How to set it up: [Reach it by an ID](https://github.com/congzhangzh/rdp-kit-server#reach-it-by-an-id-through-a-hub-of-your-own-linux-a-preview) in rdp-kit-server's README.
+in the browser. How to set it up: [Reach it by an ID](https://github.com/congzhangzh/rdp-kit-server#reach-it-by-an-id-through-a-hub-of-your-own-a-preview) in rdp-kit-server's README.
 
 ### xrdp and other RDP servers
 
