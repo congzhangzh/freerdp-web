@@ -90,6 +90,17 @@
     sayLink(h, `“${h.name}”: a new host from the link. Check the address before you connect.`, "hosts.newFromLink", { name: h.name });
     return true;
   }
+  // a computer of the session hub (hub.js): a host of its own, made at the first pick
+  function openHub(address, name) {
+    if (busy) return false;
+    let h = state.hosts.find((x) => x.host === address);
+    if (!h) { h = H.blank(H.uniqueName(state, name)); state.hosts.push(h); }
+    Object.assign(h, { host: address, transport: "tcp", direct: false, wtAddress: "" });
+    lock();
+    state.selected = h.id; store(); render();
+    selectListener(h);
+    return true;
+  }
   // a ready link (H.readyLink): the saved host it names by all of its addresses, whose WebTransport
   // hashes it renews (the server's are the newest) and nothing else; any other link makes a host of
   // its own. A saved host's certificate pin is never set or replaced by a link: the page says it.
@@ -447,7 +458,7 @@
       return l.change;
     },
     onSelect(fn) { selectListener = fn; },
-    openLink, openReadyLink, say,
+    openLink, openHub, openReadyLink, say,
     // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options.
     // id: another host than the one on the form (the session's own)
     update(patch, id = state.selected) {

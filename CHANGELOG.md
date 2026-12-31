@@ -15,6 +15,12 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next
+
+- Your computers through your own session hub (a preview): open the link `rdp-kit-server hub invite web` prints, press Join, and
+  the page lists the computers of your hub; a click connects. Later visits need no link; "Leave this hub" ends it. The first time
+  the page shows the computer's key, to compare. It needs UDP to the hub; where a network lets none through, use the desktop app.
+
 ## 20261231.2
 
 - A link your server printed opens the form at once, also on a first visit: the demo window no longer covers it.

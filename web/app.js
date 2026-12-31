@@ -247,10 +247,11 @@ const HostsUI = window.FreeRDPHostsUI;
 // by WebTransport (the host's wtAddress); with Direct TCP (the installed app) the RDP server itself
 // (directHost). The WebSocket gateway, the xrdp way, is in Advanced (the host's "host"). His fault 3,
 // 2026-12-12: the page's main field was the gateway, 127.0.0.1:3390, and its hints spoke of 3389.
+const hubOf = (h) => (globalThis.FreeRDPHub?.idOf(h.host) || "").replace(/(...)(?=.)/g, "$1 ");   // a computer of the session hub: its ID
 function showTarget(h) {
-  const direct = $("direct").checked;
+  const direct = $("direct").checked, hub = hubOf(h);
   showTargetLabel();
-  $("server").placeholder = "rdp-server:3388";
+  $("server").placeholder = hub || "rdp-server:3388"; $("server").readOnly = !!hub;   // the hub knows where it is
   $("server").value = direct ? h.directHost : h.wtAddress || "";
   $("gateway").value = h.host;
 }
@@ -685,6 +686,7 @@ function portHint() {
 function serverHint() {
   const h = formHost(), port = portOf($("server").value);
   const text = h.direct ? ""
+    : hubOf(h) ? t("hub.way", "Through your hub")
     : port === "3390" ? t("form.server3390", "3390 is usually a WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
     : port === "3389" ? t("form.server3389", "3389 is xrdp's or Windows' own RDP port, which the page reaches only through a WebSocket gateway (Advanced). FreeRDP's server listens on 3388.")
     : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the way for a Windows PC, a Mac or xrdp.`, { gateway: h.host })
@@ -715,13 +717,13 @@ function transportChoices() {
 function updateRoute() {
   transportChoices();
   portHint();
-  const h = formHost(), gw = byGateway(h);
+  const h = formHost(), hub = hubOf(h), gw = !hub && byGateway(h);
   $("hopGatewayItem").hidden = !gw;
   $("routeSsh").hidden = !gw; $("routeWt").hidden = gw || h.direct;
   const directWt = h.direct && (() => { const p = globalThis.FreeRDPWebTransport?.planDirect({ ...HostsUI.current(), direct: true }, typeof WebTransport === "function"); return p && !p.skip && !p.fail; })();
   $("hopVia").textContent = gw ? "SSH" : directWt ? "WebTransport / TCP" : h.direct ? "TCP" : "WebTransport";
   $("hopEndName").textContent = gw || h.direct ? t("hop.rdp", "RDP server") : t("hop.server", "FreeRDP's server");
-  $("hopEnd").textContent = gw ? "127.0.0.1:3389" : $("server").value.trim() || "rdp-server:3388";
+  $("hopEnd").textContent = gw ? "127.0.0.1:3389" : hub || $("server").value.trim() || "rdp-server:3388";
   if (!gw) return;
   $("hopGateway").textContent = h.host;
   const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec(h.host);
@@ -2756,7 +2758,8 @@ async function connect(againPassword = null, retrying = false) {
       // built again for each connection, from the browser's own WebSocket: a class from the
       // connection before (WebTransport, or Direct TCP in the installed app) never stays under it
       if (wt?.skip) wtHooks.fallback(wt.skip);
-      const Base = wt && !wt.skip ? FreeRDPWebTransport.socketClass(NativeWebSocket, wt, wtHooks) : FreeRDPWebTransport.readFirst(NativeWebSocket, unreadOf);
+      const hubId = globalThis.FreeRDPHub?.idOf(host.host);   // a computer reached through the session hub (hub.js)
+      const Base = hubId ? FreeRDPHub.socketClass(hubId, wtHooks) : wt && !wt.skip ? FreeRDPWebTransport.socketClass(NativeWebSocket, wt, wtHooks) : FreeRDPWebTransport.readFirst(NativeWebSocket, unreadOf);
       if (wt && !wt.skip) log(wt.fail ? `[page] QUIC only (WebTransport), but ${wt.fail}` : `[page] WebTransport to ${wt.url}${wt.fallback ? `, the gateway if it fails (${FreeRDPWebTransport.TIMEOUT_MS / 1000} s at most)` : ", no fallback (this host: QUIC only)"}`);
       const gatewayUrl = wt && !wt.skip ? null : conn.gatewayUrl;
       window.WebSocket = class extends Base {
@@ -2902,7 +2905,7 @@ const afterWt = (why) => {
   return conn.directWt ? t("info.direct", "direct TCP (IWA)") : t("info.gateway", "WebSocket gateway");
 };
 // the Transport row: the name, then the mode in its own brackets (FreeRDP's contract, release .7)
-const shownTransport = () => globalThis.FreeRDPWebTransport?.modeShown(info.transport, rdpUdp.mode || "auto", conn.autoWhy, t) ?? info.transport;
+const shownTransport = () => (globalThis.FreeRDPHub?.idOf(HostsUI.current().host) && conn.opened ? info.transport : null) ?? globalThis.FreeRDPWebTransport?.modeShown(info.transport, rdpUdp.mode || "auto", conn.autoWhy, t) ?? info.transport;
 // whether the client takes FreeRDP's /transport:<mode> (its SOCKFS hook marks it; agreed with the kit side)
 const transportOption = () => Module?.freerdpTransports?.mode === true;
 // why a named mode can't run for this host here ("" = it can)
