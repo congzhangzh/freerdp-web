@@ -20,8 +20,8 @@ idle).
 - Your computers through your own session hub (a preview): open the link `rdp-kit-server hub invite web` prints, press Join, and
   the page lists the computers of your hub; a click connects. Later visits need no link; "Leave this hub" ends it. The first time
   the page shows the computer's key, to compare. It needs UDP to the hub; where a network lets none through, use the desktop app.
-- The demos' new film "By ID, through your own hub" shows the desktop app: a line under it says that this page can't use
-  the hub yet, and leads to rdp-kit-server's README. The same in our README.
+- The demos' new film "By ID, through your own hub" shows the desktop app: a line under it says that this page can do it
+  too, and leads to rdp-kit-server's README. The same in our README.
 
 ## 20261231.2
 
