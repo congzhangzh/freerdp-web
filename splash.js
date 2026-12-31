@@ -87,6 +87,7 @@
   }
   // under the video: what it shows and with what (the kit's title), when, with which version; then the caption
   function describe(v) {
+    $("splashHub").hidden = !v || idOf(v) !== "desktop-hub";   // the hub's film shows the desktop app; the line says that this page can do it too
     if (!v) { $("splashCaption").textContent = t("splash.missing", "This demo has no recording right now. Choose another one from the list."); return; }
     $("splashCopy").textContent = t("hosts.link", "Copy link");
     $("splashFacts").textContent = [kitWords(v, "title"), ...G.recorded(v)].join(" · ");

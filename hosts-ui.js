@@ -90,6 +90,17 @@
     sayLink(h, `“${h.name}”: a new host from the link. Check the address before you connect.`, "hosts.newFromLink", { name: h.name });
     return true;
   }
+  // a computer of the session hub (hub.js): a host of its own, made at the first pick
+  function openHub(address, name) {
+    if (busy) return false;
+    let h = state.hosts.find((x) => x.host === address);
+    if (!h) { h = H.blank(H.uniqueName(state, name)); state.hosts.push(h); }
+    Object.assign(h, { host: address, transport: "tcp", direct: false, wtAddress: "" });
+    lock();
+    state.selected = h.id; store(); render();
+    selectListener(h);
+    return true;
+  }
   // a ready link (H.readyLink): the saved host it names by all of its addresses, whose WebTransport
   // hashes it renews (the server's are the newest) and nothing else; any other link makes a host of
   // its own. A saved host's certificate pin is never set or replaced by a link: the page says it.
@@ -447,7 +458,7 @@
       return l.change;
     },
     onSelect(fn) { selectListener = fn; },
-    openLink, openReadyLink, say,
+    openLink, openHub, openReadyLink, say,
     // the form's edits; false (and nothing stored) when they are not allowed, e.g. /p: in Extra options.
     // id: another host than the one on the form (the session's own)
     update(patch, id = state.selected) {
@@ -476,6 +487,8 @@
         throw Object.assign(new Error(t("status.gatewayFirst3", "This host is set to TCP only: enter the WebSocket gateway in Advanced, or tick Direct TCP in the installed app.")), { focus: "transport" });
       if (!address) throw Object.assign(new Error(h.direct ? t("status.rdpFirst", "Enter the RDP server first.")
         : t("status.serverFirst", "Enter the server first: host:3388 for FreeRDP's server (its ready link fills it), or for xrdp a WebSocket gateway in Advanced.")), { focus: "server" });
+      const astray = globalThis.FreeRDPHub?.astray(h);
+      if (astray) throw Object.assign(new Error(t("hub.astray", `${astray} names no computer of a hub. Nothing was sent. Pick the computer from the list of your hub.`, { address: astray })), { focus: "server" });
       // host: the gateway ("" when none) or Direct TCP's server; server: the address it connects as (/v:);
       // transport, wtAddress, wtHashes: which way the connection goes (wt-shim.js plans it from these)
       const base = { host: h.direct ? h.directHost : h.host, server: address, username: h.user, extra: h.extra, direct: h.direct,
