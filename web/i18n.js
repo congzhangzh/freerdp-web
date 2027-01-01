@@ -983,7 +983,7 @@
 
     // ---- manual.html: its frame; the parts' names stand in the page, in each language
     "manual.pageTitle": "手册 · FreeRDP Web",
-    "manual.lead": "四个部分，每部分只有几页，都是 PDF 文件，会在新标签页中打开。",
+    "manual.lead": "一本小册子，分四个部分，约 30 张小页，是一个 PDF 文件，会在新标签页中打开。",
     "manual.others": "其他语言",
 
     // ---- install.html and install.js
@@ -2028,7 +2028,7 @@
 
     // ---- manual.html: its frame; the parts' names stand in the page, in each language
     "manual.pageTitle": "マニュアル · FreeRDP Web",
-    "manual.lead": "4 つの部分に分かれた、それぞれ数ページの PDF です。新しいタブで開きます。",
+    "manual.lead": "4 つの部からなる、小さな約 30 ページの一冊の PDF です。新しいタブで開きます。",
     "manual.others": "ほかの言語",
 
     // ---- install.html and install.js
@@ -3073,7 +3073,7 @@
 
     // ---- manual.html: its frame; the parts' names stand in the page, in each language
     "manual.pageTitle": "Manuel · FreeRDP Web",
-    "manual.lead": "Quatre parties de quelques pages chacune, en PDF. Elles s’ouvrent dans un nouvel onglet.",
+    "manual.lead": "Un seul livret en quatre parties, environ 30 petites pages, en PDF. Il s’ouvre dans un nouvel onglet.",
     "manual.others": "Dans d’autres langues",
 
     // ---- install.html and install.js

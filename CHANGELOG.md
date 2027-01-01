@@ -15,6 +15,11 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next
+
+- The manual is one booklet for each language now, small pages with a cover, contents and the four parts inside, instead of four
+  PDFs: easier to read on a phone and to pass on. The text is the same. `web/manual/` holds 4 files instead of 16.
+
 ## 20270101.4
 
 - FreeRDP's server behind SSH needs one line now, `ssh -N -L 13390:127.0.0.1:3390 user@server`: on Linux the server brings

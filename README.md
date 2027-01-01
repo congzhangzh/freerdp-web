@@ -206,8 +206,8 @@ a passphrase if you ask). **Session settings** choose sound, clipboard, the vide
 and a priority (save bandwidth, or reduce server load); **Advanced** holds the transport, the
 gateway, Direct TCP for the installed app, the passkey vault and free-form FreeRDP options. The help pages
 (`safety.html`, `manual.html`, `keyboard.html`, `server.html`, `client.html`, and `install.html`, linked from
-`client.html`) sit next to it. **Manual** (`manual.html`) leads to the manual's four parts as PDFs, which the site serves
-itself (`web/manual/`, made from the release kit's sources). **Get a server** (`server.html`) lists FreeRDP's shadow
+`client.html`) sit next to it. **Manual** (`manual.html`) leads to the manual, one PDF booklet in each of four
+languages, which the site serves itself (`web/manual/`, made from the release kit's `docs/manual`). **Get a server** (`server.html`) lists FreeRDP's shadow
 servers first, which share a computer's own screen (Linux, Windows, a Mac), then the release
 kit's xrdp packages per distribution, and **Get a client** (`client.html`) the three ways to connect: this
 page, the installed app, and the kit's native clients with RDP Kit Client and its videos. Both read
