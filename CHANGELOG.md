@@ -15,7 +15,7 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
-## Next
+## 20270101.4
 
 - FreeRDP's server behind SSH needs one line now, `ssh -N -L 13390:127.0.0.1:3390 user@server`: on Linux the server brings
   its own web gateway. The two lines with websockify stay in Safety and tunnels, for a server on Windows or a Mac and for
