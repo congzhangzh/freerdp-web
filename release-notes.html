@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="notes.pageTitle">Release notes · FreeRDP Web</title>
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css?v=20270101.3">
-<script src="theme.js?v=20270101.3"></script>
-<script src="i18n.js?v=20270101.3"></script>
+<link rel="stylesheet" href="ui.css?v=20270101.4">
+<script src="theme.js?v=20270101.4"></script>
+<script src="i18n.js?v=20270101.4"></script>
 </head>
 <body>
 <main class="help">
@@ -21,6 +21,7 @@
       <a class="tab" href="client.html" data-i18n="nav.client">Get a client</a>
       <span class="nav-break" aria-hidden="true"></span>
       <a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a>
+      <a href="manual.html" data-i18n="nav.manual">Manual</a>
       <a href="keyboard.html" data-i18n="nav.keyboard">Keyboard</a>
       <a href="release-notes.html" aria-current="page" data-i18n="nav.notes">Release notes</a>
       <a href="story.html" data-i18n="nav.story">Story</a>
@@ -36,6 +37,12 @@
   <!-- shown only in Chinese (i18n.js): the entries below stay in English -->
   <p class="note" data-i18n="notes.english" data-i18n-only="zh ja fr" hidden></p>
 
+  <h2>20270101.4 <span class="muted">· 1 January 2027</span></h2>
+  <ul>
+    <li><b>Your Linux server behind SSH: one line.</b> The server brings its own web gateway from release 20270101.4 on, and <code>uvx rdp-kit-server link</code> prints the line and a link that names the server's certificate. Tried with Chromium and Firefox; Safari doesn't let the page open such a connection.</li>
+    <li><b>The <a href="manual.html">manual</a> is in the menu:</b> four parts, in English, 中文, 日本語 and français. The PDF files open in a new tab.</li>
+    <li>The line for xrdp uses port 3391 on the server now, because 3390 belongs to our gateway. What you type in the page stays the same.</li>
+  </ul>
   <h2>20270101.2 <span class="muted">· 1 January 2027</span></h2>
   <ul>
     <li><b>The right port for our server behind a gateway.</b> The page asks what stands behind the gateway: FreeRDP's server (port 3388) comes first, with its two lines, and xrdp (port 3389) keeps its one. Until now the page showed only xrdp's line.</li>

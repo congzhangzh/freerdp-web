@@ -662,8 +662,8 @@ showHotkeys();
 //  - FreeRDP's server: this browser → WebTransport → the server's address (UDP doesn't cross an SSH
 //    tunnel: no SSH line);
 //  - a host that goes by its gateway: this browser → gateway → SSH → what stands behind it, one of two:
-//    FreeRDP's server (127.0.0.1:3388, chosen at the start; two lines, a tunnel and websockify on this
-//    computer) or xrdp (127.0.0.1:3389; one line, websockify on the server's 3390, next to xrdp). Both
+//    FreeRDP's server (chosen at the start; one line, a tunnel to its own web gateway, the server's 3390)
+//    or xrdp (127.0.0.1:3389; one line, websockify on the server's 3391, next to xrdp). Both
 //    follow the gateway's own port on this computer. user@server is fixed text, never the User field:
 //    the notice is what a screen share or a recording shows first;
 //  - Direct TCP (the installed app): this browser → TCP → the RDP server.
@@ -678,7 +678,7 @@ const portOf = (v) => /:(\d{1,5})$/.exec(v.trim())?.[1];
 function portHint() {
   const port = portOf($("gateway").value);
   const text = $("direct").checked ? ""
-    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself. If it was installed with --enable-quic, put it in Server above, which reaches it by WebTransport. Through SSH, enter websockify's port here (usually 3390).")
+    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself. If it was installed with --enable-quic, put it in Server above, which reaches it by WebTransport. Through SSH, enter the first port of your ssh line here (13390).")
     : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter websockify's port (usually 3390).`)
     : "";
   $("portHint").hidden = !text; $("portHint").textContent = text;
@@ -688,7 +688,7 @@ function serverHint() {
   const h = formHost(), port = portOf($("server").value);
   const text = h.direct ? ""
     : hubOf(h) ? t("hub.way", "Through your hub")
-    : port === "3390" ? t("form.server3390", "3390 is usually a WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
+    : port === "3390" || port === "13390" ? t("form.serverGateway", `${port} is usually a WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.`, { port })
     : port === "3389" ? t("form.server3389", "3389 is xrdp's or Windows' own RDP port, which the page reaches only through a WebSocket gateway (Advanced). FreeRDP's server listens on 3388.")
     : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the way for xrdp, or a server you reach only through SSH.`, { gateway: h.host })
     : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server and open the link it prints. xrdp, and a server you reach only through SSH, need a gateway (Advanced).")
@@ -736,12 +736,12 @@ function updateRoute() {
   $("behindOurs").checked = !xrdp; $("behindXrdp").checked = xrdp; $("routeOurs").hidden = xrdp; $("routeXrdp").hidden = !xrdp;
   const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec(h.host);
   const port = m ? m[1] : "3390";
-  $("gatewayCmd").textContent = `uvx websockify 127.0.0.1:${port} 127.0.0.1:13388`;
-  $("sshCmd").textContent = `ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`;
+  $("tunnelCmd").textContent = `ssh -N -L ${port}:127.0.0.1:3390 user@server`;
+  $("sshCmd").textContent = `ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 127.0.0.1:3389`;
 }
 $("server").addEventListener("input", updateRoute);
 $("gateway").addEventListener("input", updateRoute);
-for (const [button, line] of [["copyTunnel", "tunnelCmd"], ["copyGateway", "gatewayCmd"], ["copyCmd", "sshCmd"]])
+for (const [button, line] of [["copyTunnel", "tunnelCmd"], ["copyCmd", "sshCmd"]])
   $(button).onclick = () => navigator.clipboard.writeText($(line).textContent).then(
     () => { $(button).textContent = t("copied", "Copied"); setTimeout(() => { $(button).textContent = t("copy", "Copy"); }, 1500); },
     () => { getSelection().selectAllChildren($(line)); $(button).textContent = t("copyPress", "Press Ctrl+C"); });
