@@ -17,7 +17,7 @@ reading anything. Expert controls exist, but out of the way.
 | Element | Decision |
 |---|---|
 | Form | Gateway, User, Password, **Connect**. A real `<form>` with `autocomplete="username"` / `"current-password"`, so the browser's password manager offers to save and fill the password. The page itself never stores a password. |
-| Safety notice | Always at the top: the route the selected host takes. For FreeRDP's server on Linux: *this browser → WebTransport → server:3388*. For a host with a gateway: *this browser → gateway 127.0.0.1:3390 → SSH → RDP 127.0.0.1:3389* and the one-line SSH command that builds it for xrdp, with a Copy button. The command follows the gateway port; `user@server` stays fixed text, never the user name typed in the form, because this notice is on screen in a screen share or a recording. |
+| Safety notice | Always at the top: the route the selected host takes. For FreeRDP's server, installed with `--enable-quic`: *this browser → WebTransport → server:3388*. For a host with a gateway, a choice of what stands behind it: FreeRDP's server (chosen at the start), *this browser → gateway 127.0.0.1:3390 → SSH → 127.0.0.1:3388* with its two lines, the tunnel and websockify, or xrdp, *… → SSH → RDP 127.0.0.1:3389* with its one SSH line; each line has a Copy button. The commands follow the gateway port; `user@server` stays fixed text, never the user name typed in the form, because this notice is on screen in a screen share or a recording. |
 | Before the session | No black canvas: only the form. The canvas appears when the session starts. |
 | Help | Four pages, linked from the top of every page: **Safety and tunnels** (`safety.html`), **Keyboard** (`keyboard.html`), **Get a server** (`server.html`), **Get a client** (`client.html`). **Install as app** (`install.html`) is linked from Get a client and from Direct TCP, not from the header: most visitors don't need it (since 20261030.2). Help is reachable by click and keyboard, never only through a tooltip. |
 | Look | One left-aligned column, system font, light and dark from the system setting. No web fonts: an Isolated Web App cannot load them. |
@@ -282,7 +282,7 @@ were a main one. `client.html` puts the three ways to connect side by side, the 
 
 | Way | What the page says |
 |---|---|
-| 1. In this browser | nothing to install; a web page cannot open TCP itself, so it reaches FreeRDP's server on Linux by WebTransport and the others through a WebSocket gateway, with a link to Safety and tunnels |
+| 1. In this browser | nothing to install; a web page cannot open TCP itself, so it reaches FreeRDP's server on Linux or Windows by WebTransport, and xrdp or a server behind SSH through a WebSocket gateway, with a link to Safety and tunnels |
 | 2. As a Chrome app | connects with no gateway, but takes two Chrome flags and developer mode today, so *you probably don't need it*; the steps are on Install as app |
 | 3. A native client | from `install.json`'s `clients`: the table, RDP Kit Client with its `uvx rdp-kit-client` line, demo.json's videos of it, *All files and checksums*; any other RDP client works too |
 

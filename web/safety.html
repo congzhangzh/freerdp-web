@@ -30,8 +30,9 @@
     </nav>
   </header>
   <h1 data-i18n="nav.safety">Safety and tunnels</h1>
-  <p class="lead" data-i18n="safety.ours">From a browser there are two ways. FreeRDP's server on Linux takes the page directly. A Windows PC, a Mac
-    and xrdp need a small gateway, because they can't take a browser directly yet.</p>
+  <p class="lead" data-i18n="safety.ours">From a browser there are two ways. A server of ours on Linux or Windows takes the page
+    directly, on its own port 3388, when it was installed with --enable-quic. On a Mac the same command is there; we
+    haven't tried it. xrdp, and a server you reach only through SSH, need a gateway.</p>
 
   <p class="warn" data-i18n="safety.warn">This is a hobby project, not written by security professionals. Keeping your servers
     safe is up to you.</p>
@@ -51,26 +52,30 @@
   <table>
     <tr><th data-i18n="safety.port">Port</th><th data-i18n="safety.listens">What listens</th><th data-i18n="safety.where">Where</th></tr>
     <tr><td data-i18n="safety.pagePort">the page's</td><td data-i18n="safety.pageServer">the web server that delivers this page (GitHub Pages, or your own)</td><td data-i18n="safety.anywhere">anywhere</td></tr>
-    <tr><td>3388</td><td><span data-i18n="safety.ourPort">FreeRDP's server, the release kit's: RDP over TCP and UDP, and on Linux QUIC (WebTransport) too, on one port. The page's </span><b data-i18n="form.server">Server</b><span data-i18n="safety.field"> field</span></td><td data-i18n="safety.ourWhere">on the server: 127.0.0.1, or its address in a private network (a VPN or a mesh)</td></tr>
-    <tr><td>3390</td><td><span data-i18n="safety.gatewayPort2">the gateway, websockify: WebSocket in, TCP out, for a Windows PC, a Mac or xrdp. The page's </span><b data-i18n="hop.gateway">Gateway</b><span data-i18n="safety.fieldAdv"> field, in Advanced</span></td><td data-i18n="safety.gatewayWhere">127.0.0.1 on your computer, forwarded by SSH</td></tr>
+    <tr><td>3388</td><td><span data-i18n="safety.ourPort">FreeRDP's server, the release kit's: RDP over TCP and UDP, and with --enable-quic also
+    QUIC (WebTransport), on one port. The page's </span><b data-i18n="form.server">Server</b><span data-i18n="safety.field"> field</span></td><td data-i18n="safety.ourWhere">on the server: 127.0.0.1, or its address in a private network (a VPN or a mesh)</td></tr>
+    <tr><td>3390</td><td><span data-i18n="safety.gatewayPort2">the gateway, websockify: WebSocket in, TCP out, for xrdp or a server you reach only through SSH. The page's </span><b data-i18n="hop.gateway">Gateway</b><span data-i18n="safety.fieldAdv"> field, in Advanced</span></td><td data-i18n="safety.gatewayWhere">127.0.0.1 on your computer; for xrdp, SSH forwards it there</td></tr>
     <tr><td>3389</td><td data-i18n="safety.rdpPort">the RDP server, xrdp or GNOME Remote Desktop</td><td data-i18n="safety.rdpWhere">127.0.0.1 on the server</td></tr>
   </table>
 
-  <h2 id="linux" data-i18n="safety.linux">Linux: straight from the browser</h2>
+  <h2 id="linux" data-i18n="safety.linux">Linux or Windows: straight from the browser</h2>
   <p><span data-i18n="safety.linuxHow">On the server. 192.0.2.10 is an example: put this computer's address in your private network (a VPN or a
     mesh). You need uv. If a firewall runs on it, add </span><code class="opt">--open-firewall</code><span data-i18n="safety.linuxHowEnd"> to the first command.</span></p>
-  <p data-i18n="kit.desktopFirst">First log in to your desktop on that computer; without a running desktop there is no link yet.</p>
+  <p data-i18n="kit.desktopFirst">On Linux, first log in to your desktop on that computer; without a running desktop there is no link yet.</p>
   <div class="copyable"><pre>uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic
 uvx rdp-kit-server link</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
   <p data-i18n="safety.linuxLink">The second command prints a ready link. Open it in your browser, type your password, and connect. Only open a
     link that comes from your own server.</p>
+  <p data-i18n="safety.windowsHow">On Windows, run both commands in an administrator's PowerShell and add --open-firewall to
+    the first: Windows' firewall usually keeps other computers out. On a Mac the second command needs sudo in front; we
+    haven't tried the browser's way there.</p>
   <p data-i18n="safety.linuxPlain">A plain install, without those two options, listens only on its own computer (127.0.0.1). An SSH tunnel brings the
     desktop app there, but not a browser directly: WebTransport goes over UDP, which SSH doesn't carry.</p>
 
-  <h2 id="gateway" data-i18n="safety.winmac">A Windows PC or a Mac: through a gateway</h2>
-  <p data-i18n="safety.winmacWhy">These servers have no direct way from a browser yet. The desktop app needs no gateway: through the first line's
-    tunnel below, open 127.0.0.1:13388 with uvx rdp-kit-client. For the browser, run each line in a terminal of its own, on your
-    computer:</p>
+  <h2 id="gateway" data-i18n="safety.winmac">A server you reach only through SSH: a gateway</h2>
+  <p data-i18n="safety.winmacWhy">An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands
+    in between. The desktop app needs no gateway: through the first line's tunnel below, open 127.0.0.1:13388 with
+    uvx rdp-kit-client. For the browser, run each line in a terminal of its own, on your computer:</p>
   <div class="copyable"><pre>ssh -N -L 13388:127.0.0.1:3388 user@server</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
   <div class="copyable"><pre>uvx websockify 127.0.0.1:3390 127.0.0.1:13388</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
   <p data-i18n="safety.winmacForm">Then open the page: in Advanced, put 127.0.0.1:3390 as the gateway, leave Server empty, and connect. The other

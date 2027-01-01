@@ -28,12 +28,12 @@ on the computers that run these commands. On Linux we last ran them on 25 Decemb
 server and log in; a Mac may get a slightly older release. We didn't run two things for this page: the
 SSH tunnel to a Windows PC or a Mac, and a login with the desktop app on Windows.
 
-### Linux: straight from the browser
+### Linux or Windows: straight from the browser
 
 On the computer you want to reach. `192.0.2.10` is an example: put that computer's address in
 your private network (a VPN or a mesh), never a public one.
-First log in to your desktop on that computer; without a running desktop there is no link yet. No desktop on it at
-all? See below.
+On Linux, first log in to your desktop on that computer; without a running desktop there is no link yet. No desktop
+on it at all? See below.
 
 ```sh
 uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic
@@ -42,7 +42,11 @@ uvx rdp-kit-server link
 
 The second command prints a link. Open it in Chrome on your own computer (Edge should work too, we haven't tried it), type your password,
 and press Connect. When the browser asks whether the page may reach your local network, choose Allow.
-The page talks to the Linux server itself, over WebTransport (QUIC): no gateway and no tunnel.
+The page talks to the server itself, over WebTransport (QUIC): on Linux and Windows no gateway and no tunnel.
+
+On Windows, run both commands in an administrator's PowerShell and add `--open-firewall` to the first: Windows'
+firewall usually keeps other computers out. On a Mac the same commands are there, the second with `sudo` in front;
+we haven't tried the browser's way there.
 
 **A Linux server without a desktop:** the server can start one for you. With
 [Soul](https://congzhangzh.github.io/freerdp-web/soul.html), our own small desktop:
@@ -67,14 +71,14 @@ up to the desktop and the printed link; the link itself we didn't open there.
 - A plain `uvx rdp-kit-server install`, without those two options, listens only on its own computer
   (127.0.0.1). Then use the desktop app or a gateway, both through SSH, as below.
 
-### A Windows PC or a Mac
+### Only through SSH
 
 ```sh
 uvx rdp-kit-server install
 ```
 
-These two servers have no direct way from a browser yet. Reach them through SSH (the computer
-needs its SSH server on). On your own computer:
+An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands in between. The computer
+you want to reach needs its SSH server on. On your own computer:
 
 ```sh
 ssh -N -L 13388:127.0.0.1:3388 user@server
@@ -98,7 +102,7 @@ in the browser. How to set it up: [Reach it by an ID](https://github.com/congzha
 
 ### xrdp and other RDP servers
 
-They go through a gateway too: see [xrdp, through SSH and websockify](#xrdp-through-ssh-and-websockify).
+They need a gateway: see [xrdp, through SSH and websockify](#xrdp-through-ssh-and-websockify).
 
 ## Demos
 
@@ -155,9 +159,10 @@ A web page that runs FreeRDP's SDL3 client, compiled to WebAssembly, to
 connect to an RDP server from a browser. It keeps your saved hosts in the browser, and
 their passwords, if you want, in a passkey protected vault ([`web/VAULT.md`](web/VAULT.md)).
 
-A browser cannot open TCP connections. The page reaches FreeRDP's server on Linux by
-WebTransport (QUIC, on the server's own port 3388), and every other RDP server through a
-WebSocket gateway, [websockify](https://github.com/novnc/websockify).
+A browser cannot open TCP connections. A server of ours on Linux or Windows takes the page directly, by
+WebTransport (QUIC), on its own port 3388, when it was installed with `--enable-quic`. On a Mac the same command is
+there; we haven't tried it. xrdp, and a server you reach only through SSH, need a WebSocket gateway,
+[websockify](https://github.com/novnc/websockify).
 
 ## How fast, measured
 

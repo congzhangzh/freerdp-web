@@ -34,10 +34,9 @@
 
   <h2 id="browser" data-i18n="cli.browser">In the browser</h2>
   <h3 id="page" data-i18n="cli.page">As a page</h3>
-  <p><span data-i18n="cli.browserOpen">Nothing to install: open </span><a href="index.html">FreeRDP Web</a><span data-i18n="cli.browserWhy"> and
-    connect. A web page cannot open a TCP connection itself. It reaches FreeRDP's server on Linux by
-    WebTransport, on the server's own port (3388); a Windows PC, a Mac and xrdp need a small WebSocket
-    gateway. </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="cli.browserEnd"> has
+  <p><span data-i18n="cli.browserOpen">Nothing to install: open </span><a href="index.html">FreeRDP Web</a><span data-i18n="cli.browserWhy"> and connect. A web page cannot open a TCP connection itself. A server of ours on Linux or
+    Windows takes the page directly, on its own port 3388, when it was installed with --enable-quic. On a Mac the same
+    command is there; we haven't tried it. xrdp, and a server you reach only through SSH, need a gateway. </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="cli.browserEnd"> has
     the commands for each.</span></p>
 
   <h3 id="app" data-i18n="cli.app">As a Chrome app</h3>

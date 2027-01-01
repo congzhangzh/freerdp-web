@@ -4,8 +4,10 @@
   "gatewayPort": 3390,
   "xrdpPort": 3389,
   "exampleAddress": "192.0.2.10",
-  "direct": ["Linux"],
-  "throughGateway": ["Windows", "Mac", "xrdp"],
+  "direct": ["Linux", "Windows"],
+  "directNotTried": ["Mac"],
+  "directNeeds": "--enable-quic",
+  "throughGateway": ["xrdp", "SSH"],
   "oldNames": ["freerdp-tk"],
   "lastRun": { "date": "2026-12-25", "server": "20261224.3", "client": "20261225.3" },
   "commands": {
@@ -15,8 +17,8 @@
     "desktopSoul": { "line": "uvx rdp-kit-server desktop soul", "in": ["README.md"] },
     "link": { "line": "uvx rdp-kit-server link", "in": ["README.md", "web/server.js", "web/safety.html"] },
     "doctor": { "line": "uvx rdp-kit-server doctor", "in": ["README.md", "web/server.js"] },
-    "tunnel": { "line": "ssh -N -L 13388:127.0.0.1:3388 user@server", "in": ["README.md", "web/safety.html"] },
-    "gateway": { "line": "uvx websockify 127.0.0.1:3390 127.0.0.1:13388", "in": ["README.md", "web/safety.html"] },
+    "tunnel": { "line": "ssh -N -L 13388:127.0.0.1:3388 user@server", "in": ["README.md", "web/safety.html", "web/index.html"] },
+    "gateway": { "line": "uvx websockify 127.0.0.1:3390 127.0.0.1:13388", "in": ["README.md", "web/safety.html", "web/index.html"] },
     "client": { "line": "uvx rdp-kit-client", "in": ["README.md", "web/safety.html", "web/server.js"] }
   }
 }

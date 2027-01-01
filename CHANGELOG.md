@@ -15,6 +15,16 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next
+
+- A host that goes by a gateway: the page asks what stands behind it. FreeRDP's server (3388) comes first, with its two lines,
+  the SSH tunnel and websockify; xrdp (3389) keeps its one line. Until now the page showed only xrdp's line, which ends at 3389,
+  where our server doesn't listen. Both follow the Gateway field's port.
+- The direct way from a browser is named for Windows too, on every page and in the README: with `--enable-quic`, on the
+  server's own port 3388. On a Mac the same command is there; we haven't tried it. Get a server shows the commands.
+- Safety and tunnels says why a gateway is needed at all: an SSH tunnel carries only TCP, and a browser can't speak plain TCP.
+- The facts test compares the texts on the direct way, in all four languages, with `docs/facts.json`.
+
 ## 20270101.1
 
 - The link of `hub invite web` shows the Join button at once, also on a first visit: the demo window no longer covers it.

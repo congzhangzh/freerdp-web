@@ -181,16 +181,19 @@
     if (after.length) p.append(el("code", { class: "opt", text: option }), after.join(option));
     return p;
   };
-  // straight from a browser: the Linux server only (its QUIC, WebTransport); the Windows and macOS
-  // servers are built without QUIC (the kit's build/quic.sh), so a browser reaches them by a gateway
-  const kitWeb = (system) => system === "linux" ? [
+  // straight from a browser (the server's QUIC, WebTransport): the same command on every system; the ready
+  // link needs an administrator on Windows and the Mac, where only they can read the server's certificate
+  const kitWeb = (system) => [
     withOption(t("srv.kitWeb", "To open it straight from a browser (FreeRDP Web), install it this way instead. 192.0.2.10 is an example: put this computer's address in your private network (a VPN or a mesh), never a public one. If a firewall runs on it, add --open-firewall to the first command."), "--open-firewall"),
-    el("p", { text: t("kit.desktopFirst", "First log in to your desktop on that computer; without a running desktop there is no link yet.") }),
+    ...(system === "linux" ? [el("p", { text: t("kit.desktopFirst", "On Linux, first log in to your desktop on that computer; without a running desktop there is no link yet.") })] : []),
+    ...(system === "macos" ? [el("p", { text: t("srv.kitWebMac", "We haven't tried this on a Mac yet.") })] : []),
     copyable("uvx rdp-kit-server install --bind 192.0.2.10 --enable-quic"),
-    el("p", { text: t("srv.kitLink", "Then print the ready link, and open it in your browser:") }),
-    copyable("uvx rdp-kit-server link"),
-  ] : [el("p", {}, t("srv.kitGateway", "From a browser this server still needs a gateway; there is no direct way yet. The two lines are on "),
-    el("a", { href: "safety.html#gateway", text: t("nav.safety", "Safety and tunnels") }), t("punct.period", "."))];
+    el("p", { text: system === "windows" ? t("srv.kitLinkWin", "Then, in an administrator's PowerShell, print the ready link, and open it in your browser:")
+      : t("srv.kitLink", "Then print the ready link, and open it in your browser:") }),
+    copyable((system === "macos" ? "sudo " : "") + "uvx rdp-kit-server link"),
+    ...(system === "linux" ? [] : [el("p", {}, t("srv.kitGateway", "If you reach this server only through SSH, a browser needs a small gateway. The two lines are on "),
+      el("a", { href: "safety.html#gateway", text: t("nav.safety", "Safety and tunnels") }), t("punct.period", "."))]),
+  ];
   const kitServer = (system, more) => [
     el("h3", { id: system + "-kit", text: t("srv.kitEasy", "The easy way: rdp-kit-server") }),
     el("p", { text: t("srv.kitWhy", "One command installs FreeRDP's server the way this system expects, on 127.0.0.1:3388. It asks for administrator rights once and says what it adds. You need uv.") }),

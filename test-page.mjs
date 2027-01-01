@@ -175,9 +175,27 @@ await type("user", "synthetic-user");
 await ev("document.getElementById('hostNew').click(), true");
 await type("hostName", "Lab"); await type("gateway", "127.0.0.1:13390"); await type("user", "lab-user");
 check("New host: a second host, selected, named as typed", JSON.stringify(await hosts()) === JSON.stringify(["My server", "Lab*"]));
+// what stands behind the gateway: FreeRDP's server (3388) at the start, xrdp (3389) when picked; clicked as a visitor does
+const behind = (id) => ev(`document.getElementById('${id}').closest('label').click(), true`);
+const box = () => ev(`(() => { const shown = (id) => document.getElementById(id).offsetParent !== null, text = (id) => document.getElementById(id).textContent;
+  return { picked: document.querySelector('input[name=behind]:checked').value, end: text('hopEndName') + ' ' + text('hopEnd'), gateway: text('hopGateway'),
+    lines: ['tunnelCmd', 'gatewayCmd', 'sshCmd'].filter(shown).map(text) }; })()`);
+const OURS = (port) => ["ssh -N -L 13388:127.0.0.1:3388 user@server", `uvx websockify 127.0.0.1:${port} 127.0.0.1:13388`];
+const XRDP = (port) => [`ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`];
+const isBox = async (picked, gatewayPort) => { const b = await box();
+  return b && b.picked === picked && b.gateway === `127.0.0.1:${gatewayPort}` && b.end === (picked === "ours" ? "FreeRDP's server 127.0.0.1:3388" : "RDP server 127.0.0.1:3389")
+    && JSON.stringify(b.lines) === JSON.stringify((picked === "ours" ? OURS : XRDP)(gatewayPort)); };
+check("a host with a gateway: FreeRDP's server on 3388 first, its two lines, websockify on the gateway's port", await isBox("ours", 13390), JSON.stringify(await box()));
+await type("gateway", "127.0.0.1:3390");
+check("the same at the usual gateway port, 3390", await isBox("ours", 3390), JSON.stringify(await box()));
+await type("gateway", "127.0.0.1:13390"); await behind("behindXrdp");
+check("xrdp picked: its one line to 3389, on the gateway's port, and the route's last box", await isBox("xrdp", 13390), JSON.stringify(await box()));
 check("the SSH line: local port from the gateway, websockify on the server's 3390, never the typed user",
   await ev("document.getElementById('sshCmd').textContent") === "ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:13390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389");
 check("the SSH line's hint says what to replace", await ev("document.querySelector('.cmd + .hint code').textContent") === "user@server");
+await type("gateway", "127.0.0.1:3390");
+check("xrdp at the usual gateway port: the line it always was", await isBox("xrdp", 3390), JSON.stringify(await box()));
+await type("gateway", "127.0.0.1:13390");
 check("the host bar shows the gateway, never a user", await (async () => { const bar = await ev("document.getElementById('hostList').textContent");
   return bar.includes("127.0.0.1:13390") && !/lab-user|synthetic-user/.test(bar); })());
 await ev("document.querySelector('#hostList .host').click(), true");
@@ -209,6 +227,8 @@ await type("server", "");
 check("back to empty: no hint", await hint("serverHint") === "" && await hint("portHint") === "");
 // from here on this host is an xrdp host (the checks below export, import and link it by its gateway)
 await type("gateway", "127.0.0.1:3390");
+check("another host's choice is its own: this one starts with FreeRDP's server", await isBox("ours", 3390), JSON.stringify(await box()));
+await behind("behindXrdp");
 check("an xrdp host: the route shows its gateway, SSH and xrdp's 3389, with the SSH line", /127\.0\.0\.1:3390[\s\S]*SSH[\s\S]*127\.0\.0\.1:3389/.test(await routeText())
   && !await ev("document.getElementById('routeSsh').hidden") && /via the WebSocket gateway|goes through the WebSocket gateway 127\.0\.0\.1:3390/.test(await hint("serverHint")));
 
@@ -426,6 +446,9 @@ const follow = async (link) => {
 await follow(`?v=${pick.where}`);
 check(`a link with a saved host's address selects that host (${pick.where})`,
   !!(await hosts())?.[pick.i]?.endsWith("*") && await ev("location.search") === "", `${JSON.stringify(await hosts())}, ${await ev("location.search")}`);
+// a saved host after a load: the choice starts with FreeRDP's server again, on that host's own gateway port
+check("a saved host with a gateway, after a load: FreeRDP's server first, its lines on the host's port",
+  /^127\.0\.0\.1:\d+$/.test(pick.where) && await isBox("ours", pick.where.split(":")[1]), `${pick.where} ${JSON.stringify(await box())}`);
 await follow("?v=192.0.2.7:3390");
 const linked = await hosts();
 check("a link with a new address adds a host for it", linked.length === 5 && linked[4] === "192.0.2.7:3390*"

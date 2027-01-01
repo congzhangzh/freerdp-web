@@ -29,7 +29,7 @@ test("README: 3389 only in the xrdp part, 3390 only in the gateway parts", () =>
   const [rest, xrdp] = between(read("README.md"), "\n## xrdp, through SSH and websockify", "\n## Working on the page");
   assert.ok(xrdp.includes(String(facts.xrdpPort)));
   assert.ok(!rest.includes(String(facts.xrdpPort)), "3389 outside the xrdp part");
-  const [rest2, gateway] = between(rest, "\n### A Windows PC or a Mac", "\n### xrdp and other");
+  const [rest2, gateway] = between(rest, "\n### Only through SSH", "\n### xrdp and other");
   assert.ok(gateway.includes(String(facts.gatewayPort)));
   assert.ok(!rest2.includes(String(facts.gatewayPort)), "3390 outside the gateway parts");
   assert.ok(rest2.indexOf(String(facts.port)) > 0, "our port first");
@@ -47,7 +47,30 @@ test("an old name stands only where the page says it is old", () => {
     for (const old of facts.oldNames) assert.ok(!l.includes(old) || allowed[f]?.test(l), `${f}:${i + 1} ${old}`);
   });
 });
-// "no gateway" is true for FreeRDP's server on Linux and for the installed app (its own TCP) only
+// the direct way, in every language, as the facts have it (until 20270101.1 the page said that Windows had none)
+const MAC = { en: "haven't tried", zh: "还没试过", ja: "まだ試していません", fr: "pas encore essayé" };
+// a key's English: in the HTML, or in the script that gives it with its key
+const english = {};
+for (const f of pages) for (const m of read(f).matchAll(/data-i18n="([^"]+)"[^>]*>([^<]*)<|\bt\("([^"]+)",\s*(?:"([^"]*)"|`([^`]*)`)/g)) english[m[1] ?? m[3]] = (m[2] ?? m[4] ?? m[5]).replace(/\s+/g, " ");
+const ALL = { en: english, ...TABLES };
+test("the direct way: each text names the systems, the option, what was not tried, and who needs a gateway", () => {
+  const says = (where, text, lang) => { for (const w of [...facts.direct, ...facts.directNotTried, facts.directNeeds, MAC[lang]]) assert.ok(text.includes(w), `${where} lacks ${w}: ${text}`); };
+  for (const [lang, table] of Object.entries(ALL)) {
+    for (const k of ["route.wt", "safety.ours", "cli.browserWhy", "adv.wtHint2"]) says(`${lang} ${k}`, table[k], lang);
+    for (const k of ["route.wt", "safety.ours", "cli.browserWhy"]) for (const w of [facts.port, ...facts.throughGateway]) assert.ok(table[k].includes(String(w)), `${lang} ${k} lacks ${w}`);
+    for (const w of facts.direct) assert.ok(table["safety.linux"].includes(w), `${lang} safety.linux lacks ${w}`);
+  }
+  const what = read("README.md").split("\n## What it is\n")[1].split("\n## ")[0]; says("README", what.replace(/\s+/g, " "), "en");
+  assert.ok(read("README.md").includes(`\n### ${facts.direct.join(" or ")}: straight from the browser\n`));
+});
+test("no text sends one of our direct servers through a gateway because of its system", () => {
+  const GATEWAY = /gateway|网关|ゲートウェイ|passerelle/i, SYSTEM = /Windows|\bMacs?\b|macOS/;
+  const OWN = ["form.server3389", "srv.winRdpWhy"];   // Windows' own Remote Desktop, no server of ours
+  for (const [lang, table] of Object.entries(ALL)) for (const [k, v] of Object.entries(table)) if (!OWN.includes(k))
+    for (const s of v.split(/[。；]|[.;] /)) assert.ok(!(GATEWAY.test(s) && SYSTEM.test(s)) || s.includes(facts.directNeeds), `${lang} ${k}: ${s}`);
+  for (const t of Object.values(ALL).flatMap((x) => Object.values(x))) assert.ok(!/no direct way|没有直接的方式|直接の方法はありません|pas encore d’accès direct/.test(t), t);
+});
+// "no gateway" is true for FreeRDP's server on Linux and Windows and for the installed app (its own TCP) only
 test("whoever says no gateway is needed says where: Linux, or the installed app", () => {
   const NONE = {
     en: /no gateway|needs none|need(s)? no (gateway|tunnel)|without a gateway/i,

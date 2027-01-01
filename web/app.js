@@ -658,26 +658,27 @@ function showHotkeys() {
 showHotkeys();
 
 // ---- the route of the safety notice, for the selected host (his fault 3, 2026-12-12: one address for
-// FreeRDP's server, 3388, WebTransport first; 3390 and 3389 only on the xrdp path):
+// FreeRDP's server, 3388, WebTransport first; 3390 is the gateway's, 3389 xrdp's):
 //  - FreeRDP's server: this browser → WebTransport → the server's address (UDP doesn't cross an SSH
 //    tunnel: no SSH line);
-//  - a host that goes by its gateway (xrdp): this browser → gateway → SSH → RDP 127.0.0.1:3389, and the
-//    one-line SSH command: its local end follows the gateway's port, websockify stays on the server's
-//    3390, next to xrdp on 3389. user@server is fixed text, never the User field: the notice is what a
-//    screen share or a recording shows first;
+//  - a host that goes by its gateway: this browser → gateway → SSH → what stands behind it, one of two:
+//    FreeRDP's server (127.0.0.1:3388, chosen at the start; two lines, a tunnel and websockify on this
+//    computer) or xrdp (127.0.0.1:3389; one line, websockify on the server's 3390, next to xrdp). Both
+//    follow the gateway's own port on this computer. user@server is fixed text, never the User field:
+//    the notice is what a screen share or a recording shows first;
 //  - Direct TCP (the installed app): this browser → TCP → the RDP server.
 // What the form says now, as a host (Memory.addressOf decides the way, as at Connect)
 const formHost = () => ({ direct: $("direct").checked, directHost: $("server").value.trim(), wtAddress: $("server").value.trim(),
   host: $("gateway").value.trim(), transport: $("transport").value });
 const byGateway = (h) => !h.direct && !FreeRDPServerMemory.goesByWebTransport(h) && !!h.host;
 // An address typed in the wrong field, said as he types; Connect still tries (a server may use any port).
-// Server: 3390 is xrdp's gateway, 3389 an RDP port behind one. Gateway: 3388 is FreeRDP's server itself,
+// Server: 3390 is the gateway, 3389 an RDP port behind one. Gateway: 3388 is FreeRDP's server itself,
 // 3389 an RDP port (the page reaches RDP only through a WebSocket gateway or by WebTransport).
 const portOf = (v) => /:(\d{1,5})$/.exec(v.trim())?.[1];
 function portHint() {
   const port = portOf($("gateway").value);
   const text = $("direct").checked ? ""
-    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself. On Linux, put it in Server above, which reaches it by WebTransport. For a Windows PC or a Mac, enter websockify's port here (usually 3390).")
+    : port === "3388" ? t("form.port3388", "3388 is FreeRDP's server itself. If it was installed with --enable-quic, put it in Server above, which reaches it by WebTransport. Through SSH, enter websockify's port here (usually 3390).")
     : port === "3389" ? t("form.rdpPort2", `3389 is an RDP server's own port, not a gateway: the page cannot reach RDP there over WebSocket. Enter websockify's port (usually 3390).`)
     : "";
   $("portHint").hidden = !text; $("portHint").textContent = text;
@@ -689,8 +690,8 @@ function serverHint() {
     : hubOf(h) ? t("hub.way", "Through your hub")
     : port === "3390" ? t("form.server3390", "3390 is usually a WebSocket gateway: put it in Advanced as the gateway. FreeRDP's server listens on 3388.")
     : port === "3389" ? t("form.server3389", "3389 is xrdp's or Windows' own RDP port, which the page reaches only through a WebSocket gateway (Advanced). FreeRDP's server listens on 3388.")
-    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the way for a Windows PC, a Mac or xrdp.`, { gateway: h.host })
-    : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server (Linux) and open the link it prints. A Windows PC or a Mac needs a gateway (Advanced).")
+    : !h.wtAddress && h.host ? t("form.viaGateway", `This host goes through the WebSocket gateway ${h.host} (Advanced): the way for xrdp, or a server you reach only through SSH.`, { gateway: h.host })
+    : h.wtAddress && !["tcp", "tcp+udp"].includes(modeOf(h.transport)) && !$("wtHashes").value.trim() ? t("form.needHashes", "WebTransport needs the server's certificate SHA-256 (Advanced). The server's ready link fills it: run rdp-kit-server link on the server and open the link it prints. xrdp, and a server you reach only through SSH, need a gateway (Advanced).")
     : "";
   $("serverHint").hidden = !text; $("serverHint").textContent = text;
 }
@@ -714,6 +715,11 @@ function transportChoices() {
     : notes.join(" · ");
   $("transportHint").hidden = !text; $("transportHint").textContent = text;
 }
+// what stands behind the gateway, per host, until the page is closed: FreeRDP's server unless xrdp is picked
+const xrdpBehind = new Set();
+for (const id of ["behindOurs", "behindXrdp"]) $(id).addEventListener("change", () => {
+  xrdpBehind[$("behindXrdp").checked ? "add" : "delete"](HostsUI.current().id); updateRoute();
+});
 function updateRoute() {
   transportChoices();
   portHint();
@@ -722,19 +728,23 @@ function updateRoute() {
   $("routeSsh").hidden = !gw; $("routeWt").hidden = gw || h.direct;
   const directWt = h.direct && (() => { const p = globalThis.FreeRDPWebTransport?.planDirect({ ...HostsUI.current(), direct: true }, typeof WebTransport === "function"); return p && !p.skip && !p.fail; })();
   $("hopVia").textContent = gw ? "SSH" : directWt ? "WebTransport / TCP" : h.direct ? "TCP" : "WebTransport";
-  $("hopEndName").textContent = gw || h.direct ? t("hop.rdp", "RDP server") : t("hop.server", "FreeRDP's server");
-  $("hopEnd").textContent = gw ? "127.0.0.1:3389" : hub || $("server").value.trim() || "rdp-server:3388";
+  const xrdp = gw && xrdpBehind.has(HostsUI.current().id);
+  $("hopEndName").textContent = xrdp || h.direct ? t("hop.rdp", "RDP server") : t("hop.server", "FreeRDP's server");
+  $("hopEnd").textContent = gw ? (xrdp ? "127.0.0.1:3389" : "127.0.0.1:3388") : hub || $("server").value.trim() || "rdp-server:3388";
   if (!gw) return;
   $("hopGateway").textContent = h.host;
+  $("behindOurs").checked = !xrdp; $("behindXrdp").checked = xrdp; $("routeOurs").hidden = xrdp; $("routeXrdp").hidden = !xrdp;
   const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec(h.host);
   const port = m ? m[1] : "3390";
+  $("gatewayCmd").textContent = `uvx websockify 127.0.0.1:${port} 127.0.0.1:13388`;
   $("sshCmd").textContent = `ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`;
 }
 $("server").addEventListener("input", updateRoute);
 $("gateway").addEventListener("input", updateRoute);
-$("copyCmd").onclick = () => navigator.clipboard.writeText($("sshCmd").textContent).then(
-  () => { $("copyCmd").textContent = t("copied", "Copied"); setTimeout(() => { $("copyCmd").textContent = t("copy", "Copy"); }, 1500); },
-  () => { getSelection().selectAllChildren($("sshCmd")); $("copyCmd").textContent = t("copyPress", "Press Ctrl+C"); });
+for (const [button, line] of [["copyTunnel", "tunnelCmd"], ["copyGateway", "gatewayCmd"], ["copyCmd", "sshCmd"]])
+  $(button).onclick = () => navigator.clipboard.writeText($(line).textContent).then(
+    () => { $(button).textContent = t("copied", "Copied"); setTimeout(() => { $(button).textContent = t("copy", "Copy"); }, 1500); },
+    () => { getSelection().selectAllChildren($(line)); $(button).textContent = t("copyPress", "Press Ctrl+C"); });
 
 // ---- Advanced: direct TCP and the passkey vault
 function showDirectHint() {
