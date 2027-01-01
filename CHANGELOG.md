@@ -15,7 +15,7 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
-## Next
+## 20270101.2
 
 - A host that goes by a gateway: the page asks what stands behind it. FreeRDP's server (3388) comes first, with its two lines,
   the SSH tunnel and websockify; xrdp (3389) keeps its one line. Until now the page showed only xrdp's line, which ends at 3389,
