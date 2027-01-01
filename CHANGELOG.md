@@ -15,7 +15,13 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
-## Next
+## 20270101.1
+
+- The link of `hub invite web` shows the Join button at once, also on a first visit: the demo window no longer covers it.
+- The hub's words name no system any more: the desktop app runs on Linux, a Mac and Windows. Where the hub doesn't answer,
+  the page says that the desktop app on a Mac can use TCP too.
+
+## 20261231.4
 
 - Your computers through your own session hub (a preview): open the link `rdp-kit-server hub invite web` prints, press Join, and
   the page lists the computers of your hub; a click connects. Later visits need no link; "Leave this hub" ends it. The first time

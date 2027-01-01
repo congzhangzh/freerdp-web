@@ -342,7 +342,8 @@
   const JOIN_OVER = ["used", "old", "unknown"];   // such a link will never work again
   const hubOf = (link) => { try { return parse(link).address; } catch (e) { return ""; } };
   // before anything else of the page runs: the code must not stay in the address line, or in a picture of it
-  if (/^#hub=/.test(location.hash)) { sessionStorage.setItem(LINK, location.hash); history.replaceState(null, "", location.pathname + location.search); }
+  // (and the demos stay shut, as with a server's link: splash.js)
+  if (/^#hub=/.test(location.hash)) { sessionStorage.setItem(LINK, location.hash); sessionStorage.setItem("freerdp-web-from-link", "1"); history.replaceState(null, "", location.pathname + location.search); }
   document.addEventListener("DOMContentLoaded", panel);
   root.FreeRDPHub = { join, leave, list, ask, trust, idOf, astray, socketClass, numbers };
 })(window);
