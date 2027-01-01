@@ -159,7 +159,7 @@ A web page that runs FreeRDP's SDL3 client, compiled to WebAssembly, to
 connect to an RDP server from a browser. It keeps your saved hosts in the browser, and
 their passwords, if you want, in a passkey protected vault ([`web/VAULT.md`](web/VAULT.md)).
 
-A browser cannot open TCP connections. A server of ours on Linux or Windows takes the page directly, by
+A browser cannot open TCP connections. FreeRDP's server on Linux or Windows takes the page directly, by
 WebTransport (QUIC), on its own port 3388, when it was installed with `--enable-quic`. On a Mac the same command is
 there; we haven't tried it. xrdp, and a server you reach only through SSH, need a WebSocket gateway,
 [websockify](https://github.com/novnc/websockify).
