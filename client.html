@@ -5,9 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title data-i18n="cli.pageTitle">Get a client · FreeRDP Web</title>
 <link rel="icon" href="icon-256.png" type="image/png">
-<link rel="stylesheet" href="ui.css?v=20270101.1">
-<script src="theme.js?v=20270101.1"></script>
-<script src="i18n.js?v=20270101.1"></script>
+<link rel="stylesheet" href="ui.css?v=20270101.2">
+<script src="theme.js?v=20270101.2"></script>
+<script src="i18n.js?v=20270101.2"></script>
 </head>
 <body>
 <main class="help">
@@ -34,10 +34,9 @@
 
   <h2 id="browser" data-i18n="cli.browser">In the browser</h2>
   <h3 id="page" data-i18n="cli.page">As a page</h3>
-  <p><span data-i18n="cli.browserOpen">Nothing to install: open </span><a href="index.html">FreeRDP Web</a><span data-i18n="cli.browserWhy"> and
-    connect. A web page cannot open a TCP connection itself. It reaches FreeRDP's server on Linux by
-    WebTransport, on the server's own port (3388); a Windows PC, a Mac and xrdp need a small WebSocket
-    gateway. </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="cli.browserEnd"> has
+  <p><span data-i18n="cli.browserOpen">Nothing to install: open </span><a href="index.html">FreeRDP Web</a><span data-i18n="cli.browserWhy"> and connect. A web page cannot open a TCP connection itself. FreeRDP's server on Linux or
+    Windows takes the page directly, on its own port 3388, when it was installed with --enable-quic. On a Mac the same
+    command is there; we haven't tried it. xrdp, and a server you reach only through SSH, need a gateway. </span><a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="cli.browserEnd"> has
     the commands for each.</span></p>
 
   <h3 id="app" data-i18n="cli.app">As a Chrome app</h3>
@@ -58,7 +57,7 @@
 
   <p><a href="index.html" data-i18n="back">Back to FreeRDP Web</a></p>
 </main>
-<script src="help.js?v=20270101.1"></script>
-<script src="server.js?v=20270101.1"></script>
+<script src="help.js?v=20270101.2"></script>
+<script src="server.js?v=20270101.2"></script>
 </body>
 </html>

@@ -139,6 +139,8 @@ body.session .mascot, body.session .home, body.session .show { display:none; }
 .hops li span { font-family:var(--mono); font-size:12px; color:var(--muted); }
 .hops .via { padding:0; border:0; background:none; color:var(--muted); font-size:12px; }
 .cmd { display:flex; gap:8px; align-items:stretch; }
+.cmd + .cmd { margin-top:8px; }
+.behind { margin:0 0 10px; }
 .cmd code { flex:1; min-width:0; padding:6px 9px; border:1px solid var(--line); border-radius:5px; background:var(--panel);
   overflow-wrap:anywhere; user-select:all; }
 
