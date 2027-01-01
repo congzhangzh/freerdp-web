@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## Next
+
+- FreeRDP's server behind SSH needs one line now, `ssh -N -L 13390:127.0.0.1:3390 user@server`: on Linux the server brings
+  its own web gateway. The two lines with websockify stay in Safety and tunnels, for a server on Windows or a Mac and for
+  older ones. xrdp keeps its line.
+- The gateway box says how to have the server's certificate checked from the first connection: the link that
+  `uvx rdp-kit-server link` prints names it.
+
 ## 20270101.2
 
 - A host that goes by a gateway: the page asks what stands behind it. FreeRDP's server (3388) comes first, with its two lines,

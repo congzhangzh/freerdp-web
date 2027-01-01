@@ -74,12 +74,20 @@ uvx rdp-kit-server link</pre><button class="small" data-copy data-i18n="copy">Co
 
   <h2 id="gateway" data-i18n="safety.winmac">A server you reach only through SSH: a gateway</h2>
   <p data-i18n="safety.winmacWhy">An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands
-    in between. The desktop app needs no gateway: through the first line's tunnel below, open 127.0.0.1:13388 with
-    uvx rdp-kit-client. For the browser, run each line in a terminal of its own, on your computer:</p>
+    in between. FreeRDP's server on Linux brings its own, on 127.0.0.1:3390, which only its own computer reaches. One
+    line in a terminal on your computer leads there:</p>
+  <div class="copyable"><pre>ssh -N -L 13390:127.0.0.1:3390 user@server</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
+  <p data-i18n="safety.winmacForm">Then open the page: in Advanced, put 127.0.0.1:13390 as the gateway, leave Server empty, and connect. The other
+    computer needs its SSH server on. After the session, press Ctrl-C in the terminal.</p>
+  <p data-i18n="safety.certLink">The first time, the browser trusts the certificate it meets. To have it checked from the start, run
+    uvx rdp-kit-server link on the server: it prints the line above and a link that fills the page in and names the
+    certificate. The browser then takes no other one.</p>
+  <p data-i18n="safety.twoLines">A server on Windows or a Mac, and an older one on Linux, doesn't bring it. There, two lines do the same, each in a
+    terminal of its own on your computer, and the page gets 127.0.0.1:3390:</p>
   <div class="copyable"><pre>ssh -N -L 13388:127.0.0.1:3388 user@server</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
   <div class="copyable"><pre>uvx websockify 127.0.0.1:3390 127.0.0.1:13388</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
-  <p data-i18n="safety.winmacForm">Then open the page: in Advanced, put 127.0.0.1:3390 as the gateway, leave Server empty, and connect. The other
-    computer needs its SSH server on. After the session, press Ctrl-C in both terminals.</p>
+  <p data-i18n="safety.appTunnel">The desktop app needs no gateway: through the first of these two lines, open 127.0.0.1:13388 with
+    uvx rdp-kit-client.</p>
 
   <details class="panel" id="xrdp">
   <summary><span data-i18n="safety.xrdp">xrdp and other RDP servers</span> <small data-i18n="safety.xrdpSub">SSH and websockify on the server</small></summary>

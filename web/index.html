@@ -232,7 +232,7 @@
           <option value="tcp" data-i18n="adv.modeTcp">TCP only (WebSocket gateway / Direct TCP)</option>
         </select>
         <small id="transportHint" hidden></small></label>
-      <label><span data-i18n="adv.gateway">WebSocket gateway (websockify), for xrdp or a server you reach only through SSH</span>
+      <label><span data-i18n="adv.gateway">WebSocket gateway, for a server you reach only through SSH, or for xrdp (websockify)</span>
         <input id="gateway" name="gateway" placeholder="127.0.0.1:3390" spellcheck="false" autocomplete="off">
         <small id="portHint" hidden></small></label>
       <label><span data-i18n="adv.wtHashes">Certificate SHA-256 (from the server's log; several: comma separated)</span>
@@ -316,16 +316,14 @@
     </div>
   </div>
   <div id="routeOurs">
-  <p data-i18n="route.why">An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands in between.</p>
+  <p data-i18n="route.why">An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands in between: FreeRDP's server on Linux brings its own.</p>
   <div class="cmd">
-    <code id="tunnelCmd">ssh -N -L 13388:127.0.0.1:3388 user@server</code>
+    <code id="tunnelCmd">ssh -N -L 13390:127.0.0.1:3390 user@server</code>
     <button id="copyTunnel" type="button" class="small" data-i18n="copy">Copy</button>
   </div>
-  <div class="cmd">
-    <code id="gatewayCmd">uvx websockify 127.0.0.1:3390 127.0.0.1:13388</code>
-    <button id="copyGateway" type="button" class="small" data-i18n="copy">Copy</button>
-  </div>
-  <p class="hint"><span data-i18n="route.runEach">Run each line in a terminal of its own on this computer, and replace </span><code>user@server</code><span data-i18n="route.ctrlcBoth"> with your user and server. After the session, press Ctrl-C in both. Other ways, and why: </span><a href="safety.html#gateway" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
+  <p class="hint"><span data-i18n="route.run">Run it in a terminal on this computer and replace </span><code>user@server</code><span data-i18n="route.ctrlcTunnel"> with your user and server; Ctrl-C ends the tunnel.</span>
+    <span data-i18n="route.certLink">The first time, this browser trusts the certificate it meets. To have it checked from the start, run uvx rdp-kit-server link on the server and open the link it prints: it names the certificate.</span>
+    <span data-i18n="route.older">A server on Windows or a Mac, or an older one, needs two lines: </span><a href="safety.html#gateway" data-i18n="nav.safety">Safety and tunnels</a><span data-i18n="punct.period">.</span></p>
   </div>
   <div id="routeXrdp" hidden>
   <div class="cmd">

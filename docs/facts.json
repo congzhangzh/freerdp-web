@@ -17,8 +17,9 @@
     "desktopSoul": { "line": "uvx rdp-kit-server desktop soul", "in": ["README.md"] },
     "link": { "line": "uvx rdp-kit-server link", "in": ["README.md", "web/server.js", "web/safety.html"] },
     "doctor": { "line": "uvx rdp-kit-server doctor", "in": ["README.md", "web/server.js"] },
-    "tunnel": { "line": "ssh -N -L 13388:127.0.0.1:3388 user@server", "in": ["README.md", "web/safety.html", "web/index.html"] },
-    "gateway": { "line": "uvx websockify 127.0.0.1:3390 127.0.0.1:13388", "in": ["README.md", "web/safety.html", "web/index.html"] },
+    "tunnel": { "line": "ssh -N -L 13388:127.0.0.1:3388 user@server", "in": ["README.md", "web/safety.html"] },
+    "webGateway": { "line": "ssh -N -L 13390:127.0.0.1:3390 user@server", "in": ["README.md", "web/safety.html", "web/index.html"] },
+    "gateway": { "line": "uvx websockify 127.0.0.1:3390 127.0.0.1:13388", "in": ["web/safety.html"] },
     "client": { "line": "uvx rdp-kit-client", "in": ["README.md", "web/safety.html", "web/server.js"] }
   }
 }

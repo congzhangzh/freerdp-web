@@ -77,23 +77,29 @@ up to the desktop and the printed link; the link itself we didn't open there.
 uvx rdp-kit-server install
 ```
 
-An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands in between. The computer
-you want to reach needs its SSH server on. On your own computer:
+The computer you want to reach needs its SSH server on. Run one line on your own computer, and press Ctrl-C there after
+the session.
+
+**With the browser.** An SSH tunnel carries only TCP. A browser can't speak plain TCP, so a small gateway stands in
+between; our server on Linux brings its own, which only its own computer reaches:
+
+```sh
+ssh -N -L 13390:127.0.0.1:3390 user@server
+```
+
+Then open [the page](https://congzhangzh.github.io/freerdp-web/), put `127.0.0.1:13390` in Advanced as the gateway,
+leave Server empty, and connect. The first time, the browser trusts the certificate it meets. To have it checked from
+the start, run `uvx rdp-kit-server link` on the server: it prints the line above and a link that fills the page in and
+names the certificate.
+
+A server on Windows or a Mac, or an older one on Linux, doesn't bring it: there, two lines do the same
+([Safety and tunnels](https://congzhangzh.github.io/freerdp-web/safety.html#gateway)).
+
+**With the desktop app,** `uvx rdp-kit-client`, open `127.0.0.1:13388` after:
 
 ```sh
 ssh -N -L 13388:127.0.0.1:3388 user@server
 ```
-
-- **With the desktop app:** run `uvx rdp-kit-client` and open `127.0.0.1:13388`.
-- **With the browser:** in a second terminal, start a small gateway. Then open
-  [the page](https://congzhangzh.github.io/freerdp-web/), put `127.0.0.1:3390` in Advanced as the
-  gateway, leave Server empty, and connect.
-
-  ```sh
-  uvx websockify 127.0.0.1:3390 127.0.0.1:13388
-  ```
-
-Press Ctrl-C in both terminals after the session.
 
 ### By an ID, through a hub of your own
 

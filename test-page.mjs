@@ -179,13 +179,13 @@ check("New host: a second host, selected, named as typed", JSON.stringify(await 
 const behind = (id) => ev(`document.getElementById('${id}').closest('label').click(), true`);
 const box = () => ev(`(() => { const shown = (id) => document.getElementById(id).offsetParent !== null, text = (id) => document.getElementById(id).textContent;
   return { picked: document.querySelector('input[name=behind]:checked').value, end: text('hopEndName') + ' ' + text('hopEnd'), gateway: text('hopGateway'),
-    lines: ['tunnelCmd', 'gatewayCmd', 'sshCmd'].filter(shown).map(text) }; })()`);
-const OURS = (port) => ["ssh -N -L 13388:127.0.0.1:3388 user@server", `uvx websockify 127.0.0.1:${port} 127.0.0.1:13388`];
+    lines: ['tunnelCmd', 'sshCmd'].filter(shown).map(text) }; })()`);
+const OURS = (port) => [`ssh -N -L ${port}:127.0.0.1:3390 user@server`];
 const XRDP = (port) => [`ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`];
 const isBox = async (picked, gatewayPort) => { const b = await box();
   return b && b.picked === picked && b.gateway === `127.0.0.1:${gatewayPort}` && b.end === (picked === "ours" ? "FreeRDP's server 127.0.0.1:3388" : "RDP server 127.0.0.1:3389")
     && JSON.stringify(b.lines) === JSON.stringify((picked === "ours" ? OURS : XRDP)(gatewayPort)); };
-check("a host with a gateway: FreeRDP's server on 3388 first, its two lines, websockify on the gateway's port", await isBox("ours", 13390), JSON.stringify(await box()));
+check("a host with a gateway: FreeRDP's server on 3388 first, its one line, from the gateway's port", await isBox("ours", 13390), JSON.stringify(await box()));
 await type("gateway", "127.0.0.1:3390");
 check("the same at the usual gateway port, 3390", await isBox("ours", 3390), JSON.stringify(await box()));
 await type("gateway", "127.0.0.1:13390"); await behind("behindXrdp");
