@@ -281,7 +281,7 @@ Network Access protection; it blocks the connection otherwise, with
 
 ```sh
 ./rdp-gateway.sh user@server            # RDP on the server's port 3389
-./rdp-gateway.sh user@server 3390       # another RDP port
+./rdp-gateway.sh user@server 3388       # another RDP port
 ```
 
 If websockify already runs on the server (on its 127.0.0.1:3391), a plain
