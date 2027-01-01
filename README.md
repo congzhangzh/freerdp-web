@@ -248,7 +248,7 @@ include:
 
 ```sh
 ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
-    -L 127.0.0.1:3390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389
+    -L 127.0.0.1:3390:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 127.0.0.1:3389
 ```
 
 Then open the page, put `127.0.0.1:3390` in Advanced as the gateway, and connect. Ctrl-C in the ssh
@@ -259,8 +259,9 @@ offers no safe encryption, run the two commands it shows on the server, then con
 
 These details in that line matter:
 
-- `websockify 127.0.0.1:3390 …` listens on the server's loopback only;
-  `websockify 3390 localhost:3389` would offer the bridge to the network.
+- `websockify 127.0.0.1:3391 …` listens on the server's loopback only (3390 there is our own
+  server's web gateway, if that server runs beside xrdp); `websockify 3391 localhost:3389` would offer the
+  bridge to the network.
 - `-tt` always gives websockify a terminal (even when ssh has none), so it gets
   the hang-up signal and ends when the connection ends;
   without it, websockify keeps running on the server.
@@ -283,14 +284,14 @@ Network Access protection; it blocks the connection otherwise, with
 ./rdp-gateway.sh user@server 3390       # another RDP port
 ```
 
-If websockify already runs on the server (on its 127.0.0.1:3390), a plain
-forward is enough: `ssh -N -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3390 user@server`.
+If websockify already runs on the server (on its 127.0.0.1:3391), a plain
+forward is enough: `ssh -N -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3391 user@server`.
 
 <details>
 <summary><b>Advanced: 2. port → socket, 3. socket → socket</b> (Unix sockets on the server)</summary>
 
 Loopback keeps the network out, but not the server's other local users: any account on
-that machine can reach 127.0.0.1:3389 and :3390. A Unix socket is a file with an owner and
+that machine can reach 127.0.0.1:3389 and :3391. A Unix socket is a file with an owner and
 a mode, so only the users it allows can open it. Your computer's side stays `127.0.0.1:3390`.
 
 **Once, on the server**, for 2 and 3: xrdp moves from TCP to a socket in a setgid directory
@@ -303,12 +304,12 @@ sudo sed -i 's#^\( *\)port=\(tcp://[^ ]*:\)\{0,1\}3389 *$#\1port=unix://./run/xr
 sudo systemctl restart xrdp
 ```
 
-**2. Port → socket**: websockify on 127.0.0.1:3390, xrdp on the socket. xrdp listens on no
+**2. Port → socket**: websockify on 127.0.0.1:3391, xrdp on the socket. xrdp listens on no
 TCP port; websockify still does while the tunnel runs (3 closes that).
 
 ```sh
 ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes \
-    -L 127.0.0.1:3390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 --unix-target=/run/xrdp-ws/xrdp.socket
+    -L 127.0.0.1:3390:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 --unix-target=/run/xrdp-ws/xrdp.socket
 ```
 
 **3. Socket → socket**: nothing listens but sshd. websockify's socket goes to

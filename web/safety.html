@@ -103,7 +103,7 @@ uvx rdp-kit-server link</pre><button class="small" data-copy data-i18n="copy">Co
   <h3 data-i18n="safety.way1">1. Port → port: the normal port forward (recommended)</h3>
   <p><span data-i18n="safety.install">Install it once with the server's package manager (Debian and Ubuntu: </span><code>apt install websockify</code><span data-i18n="safety.installFedora">;
     Fedora: </span><code>dnf install python3-websockify</code><span data-i18n="safety.installEnd">). One line then starts the tunnel and the gateway:</span></p>
-  <div class="copyable"><pre>ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
+  <div class="copyable"><pre>ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 127.0.0.1:3389</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
   <p><code>-tt</code><span data-i18n="safety.tt"> always gives websockify a terminal on the server, even when ssh itself runs without one (from a
     script or a shortcut). When the connection ends, the server closes that terminal and websockify gets the hang-up
     signal and stops. Without a terminal it keeps running there. A connection that dies silently (the network gone)
@@ -119,14 +119,14 @@ uvx rdp-kit-server link</pre><button class="small" data-copy data-i18n="copy">Co
       another host you can log in to, and ssh hops through it. Everything else stays the same.</span></li>
   </ul>
 
-  <p data-i18n="safety.already">If websockify already runs on the server's 127.0.0.1:3390 (a service you set up), only forward the port:</p>
-  <div class="copyable"><pre>ssh -N -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3390 user@server</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
+  <p data-i18n="safety.already">If websockify already runs on the server's 127.0.0.1:3391 (a service you set up), only forward the port:</p>
+  <div class="copyable"><pre>ssh -N -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3391 user@server</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
   <p><span data-i18n="safety.none">No websockify on the server at all? The repository's </span><code>rdp-gateway.sh --local user@server</code><span data-i18n="safety.noneEnd">
     forwards the RDP port over SSH and runs websockify on your computer instead.</span></p>
 
   <details class="panel">
   <summary><span data-i18n="safety.adv">Advanced: 2. port → socket, 3. socket → socket</span> <small data-i18n="safety.advSub">Unix sockets on the server</small></summary>
-  <p><span data-i18n="safety.advWhy">In 1, websockify listens on the server's 127.0.0.1:3390 and xrdp on 127.0.0.1:3389. Loopback keeps the network
+  <p><span data-i18n="safety.advWhy">In 1, websockify listens on the server's 127.0.0.1:3391 and xrdp on 127.0.0.1:3389. Loopback keeps the network
     out, but not the server's other local users: any account on that machine can reach both ports. A Unix socket is
     a file with an owner and a mode, so only the users it allows can open it. Your computer's side stays
     </span><code>127.0.0.1:3390</code><span data-i18n="safety.advWhyEnd">, the page's Gateway field, in both.</span></p>
@@ -141,10 +141,10 @@ sudo systemctl restart xrdp</pre><button class="small" data-copy data-i18n="copy
   <p><span data-i18n="safety.check">Check: </span><code>ls -l /run/xrdp-ws/xrdp.socket</code><span data-i18n="safety.checkShows"> shows </span><code data-i18n="safety.checkMode">srw-rw---- root &lt;your group&gt;</code><span data-i18n="safety.checkAnd">, and
     </span><code>ss -tln</code><span data-i18n="safety.checkEnd"> no longer lists 3389.</span></p>
 
-  <h3 data-i18n="safety.way2">2. Port → socket: websockify on 127.0.0.1:3390, xrdp on the socket</h3>
+  <h3 data-i18n="safety.way2">2. Port → socket: websockify on 127.0.0.1:3391, xrdp on the socket</h3>
   <p data-i18n="safety.way2Why">xrdp listens on no TCP port any more. websockify still does while the tunnel runs, and it opens the socket as
     you, so during your session the server's other users could still reach xrdp through it; 3 closes that.</p>
-  <div class="copyable"><pre>ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 --unix-target=/run/xrdp-ws/xrdp.socket</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
+  <div class="copyable"><pre>ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:3390:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 --unix-target=/run/xrdp-ws/xrdp.socket</pre><button class="small" data-copy data-i18n="copy">Copy</button></div>
 
   <h3 data-i18n="safety.way3">3. Socket → socket: nothing listens but sshd</h3>
   <p><span data-i18n="safety.way3Why">websockify listens on a socket too, in </span><code data-i18n="safety.runUser">/run/user/&lt;your ID&gt;</code><span data-i18n="safety.way3Line"> (mode 0700, yours only). The line

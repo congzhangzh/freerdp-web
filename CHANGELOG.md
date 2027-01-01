@@ -19,7 +19,10 @@ idle).
 
 - FreeRDP's server behind SSH needs one line now, `ssh -N -L 13390:127.0.0.1:3390 user@server`: on Linux the server brings
   its own web gateway. The two lines with websockify stay in Safety and tunnels, for a server on Windows or a Mac and for
-  older ones. xrdp keeps its line.
+  older ones.
+- The line for xrdp starts websockify on the server's port 3391, in the gateway box, Safety and tunnels, the README and
+  `rdp-gateway.sh`: 3390 there is our own server's web gateway. What you type in the page stays 127.0.0.1:3390, and the old line
+  still works on a server without our gateway.
 - The gateway box says how to have the server's certificate checked from the first connection: the link that
   `uvx rdp-kit-server link` prints names it.
 

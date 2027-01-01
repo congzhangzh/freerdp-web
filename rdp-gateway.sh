@@ -5,14 +5,14 @@
 #
 # runs, in one ssh command:
 #
-#   ssh -tt -L 127.0.0.1:3390:127.0.0.1:3390 user@server \
-#       websockify 127.0.0.1:3390 127.0.0.1:3389
+#   ssh -tt -L 127.0.0.1:3390:127.0.0.1:3391 user@server \
+#       websockify 127.0.0.1:3391 127.0.0.1:3389
 #
 # so websockify runs on the server, next to the RDP server, and this side
 # needs nothing but ssh (built into Windows 10/11, macOS and Linux; the
 # line above also works by hand there). The page connects to
 # 127.0.0.1:3390, its default gateway. Two details matter:
-#   - websockify listens on the server's 127.0.0.1 only; "websockify 3390
+#   - websockify listens on the server's 127.0.0.1 only; "websockify 3391
 #     localhost:3389" would offer the bridge to the whole network
 #   - -tt gives it a terminal, so it ends with the connection (without it,
 #     websockify keeps running on the server after you disconnect)
@@ -29,9 +29,9 @@
 # RDP server still asks for its credentials, but the gateway checks nothing.
 #
 # Environment: WS_PORT (the page's gateway port, default 3390),
-# SERVER_WS_PORT (websockify's port on the server, default WS_PORT; e.g.
-# WS_PORT=13390 SERVER_WS_PORT=3390), TUN_PORT (--local: local end of the
-# SSH forward, default WS_PORT + 1), SSH_OPTS (more ssh options, e.g.
+# SERVER_WS_PORT (websockify's port on the server, default 3391: 3390 there
+# is our own server's web gateway), TUN_PORT (--local: local end of the SSH
+# forward, default WS_PORT + 1), SSH_OPTS (more ssh options, e.g.
 # "-p 2222 -i ~/.ssh/id_ed25519").
 set -eu
 
@@ -43,7 +43,7 @@ fi
 TARGET=${1:?usage: $0 [--local] user@server [RDP port]}
 RDP_PORT=${2:-3389}
 WS_PORT=${WS_PORT:-3390}
-SERVER_WS_PORT=${SERVER_WS_PORT:-$WS_PORT}
+SERVER_WS_PORT=${SERVER_WS_PORT:-3391}
 TUN_PORT=${TUN_PORT:-$((WS_PORT + 1))}
 SSH_OPTS=${SSH_OPTS:-}
 

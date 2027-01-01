@@ -181,7 +181,7 @@ const box = () => ev(`(() => { const shown = (id) => document.getElementById(id)
   return { picked: document.querySelector('input[name=behind]:checked').value, end: text('hopEndName') + ' ' + text('hopEnd'), gateway: text('hopGateway'),
     lines: ['tunnelCmd', 'sshCmd'].filter(shown).map(text) }; })()`);
 const OURS = (port) => [`ssh -N -L ${port}:127.0.0.1:3390 user@server`];
-const XRDP = (port) => [`ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`];
+const XRDP = (port) => [`ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 127.0.0.1:3389`];
 const isBox = async (picked, gatewayPort) => { const b = await box();
   return b && b.picked === picked && b.gateway === `127.0.0.1:${gatewayPort}` && b.end === (picked === "ours" ? "FreeRDP's server 127.0.0.1:3388" : "RDP server 127.0.0.1:3389")
     && JSON.stringify(b.lines) === JSON.stringify((picked === "ours" ? OURS : XRDP)(gatewayPort)); };
@@ -190,11 +190,11 @@ await type("gateway", "127.0.0.1:3390");
 check("the same at the usual gateway port, 3390", await isBox("ours", 3390), JSON.stringify(await box()));
 await type("gateway", "127.0.0.1:13390"); await behind("behindXrdp");
 check("xrdp picked: its one line to 3389, on the gateway's port, and the route's last box", await isBox("xrdp", 13390), JSON.stringify(await box()));
-check("the SSH line: local port from the gateway, websockify on the server's 3390, never the typed user",
-  await ev("document.getElementById('sshCmd').textContent") === "ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:13390:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389");
+check("the SSH line: local port from the gateway, websockify on the server's 3391, never the typed user",
+  await ev("document.getElementById('sshCmd').textContent") === "ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:13390:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 127.0.0.1:3389");
 check("the SSH line's hint says what to replace", await ev("document.querySelector('.cmd + .hint code').textContent") === "user@server");
 await type("gateway", "127.0.0.1:3390");
-check("xrdp at the usual gateway port: the line it always was", await isBox("xrdp", 3390), JSON.stringify(await box()));
+check("xrdp at the usual gateway port: 3390 on this computer, 3391 on the server", await isBox("xrdp", 3390), JSON.stringify(await box()));
 await type("gateway", "127.0.0.1:13390");
 check("the host bar shows the gateway, never a user", await (async () => { const bar = await ev("document.getElementById('hostList').textContent");
   return bar.includes("127.0.0.1:13390") && !/lab-user|synthetic-user/.test(bar); })());

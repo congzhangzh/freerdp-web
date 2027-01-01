@@ -663,7 +663,7 @@ showHotkeys();
 //    tunnel: no SSH line);
 //  - a host that goes by its gateway: this browser → gateway → SSH → what stands behind it, one of two:
 //    FreeRDP's server (chosen at the start; one line, a tunnel to its own web gateway, the server's 3390)
-//    or xrdp (127.0.0.1:3389; one line, websockify on the server's 3390, next to xrdp). Both
+//    or xrdp (127.0.0.1:3389; one line, websockify on the server's 3391, next to xrdp). Both
 //    follow the gateway's own port on this computer. user@server is fixed text, never the User field:
 //    the notice is what a screen share or a recording shows first;
 //  - Direct TCP (the installed app): this browser → TCP → the RDP server.
@@ -737,7 +737,7 @@ function updateRoute() {
   const m = /^(?:127\.0\.0\.1|localhost|\[::1\]):(\d{1,5})$/.exec(h.host);
   const port = m ? m[1] : "3390";
   $("tunnelCmd").textContent = `ssh -N -L ${port}:127.0.0.1:3390 user@server`;
-  $("sshCmd").textContent = `ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3390 user@server websockify 127.0.0.1:3390 127.0.0.1:3389`;
+  $("sshCmd").textContent = `ssh -tt -o ServerAliveInterval=30 -o ServerAliveCountMax=3 -o ExitOnForwardFailure=yes -L 127.0.0.1:${port}:127.0.0.1:3391 user@server websockify 127.0.0.1:3391 127.0.0.1:3389`;
 }
 $("server").addEventListener("input", updateRoute);
 $("gateway").addEventListener("input", updateRoute);
