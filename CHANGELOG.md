@@ -15,7 +15,7 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
-## Next
+## 20270101.5
 
 - The manual is one booklet for each language now, small pages with a cover, contents and the four parts inside, instead of four
   PDFs: easier to read on a phone and to pass on. The text is the same. `web/manual/` holds 4 files instead of 16.
