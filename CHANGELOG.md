@@ -15,7 +15,7 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
-## Next
+## 20270101.6
 
 - **Manual: a search for a number finds it in the Japanese and Chinese booklets.** Their digits were full-width in the PDF's text, so a
   search for 3388 found half of its places. The pages look the same.
