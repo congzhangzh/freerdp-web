@@ -65,6 +65,7 @@
     "soul.alpha": "目前只为一位每天使用它的用户而做。需要 Linux x86_64，还没有中文或日文输入法。其中的应用可以读取剪贴板，也可以截取屏幕。",
     "soul.films": "影片里是真正的 Soul，版本 20261230.1；鼠标和键盘由脚本操作。",
     "nav.safety": "安全与隧道",
+    "nav.manual": "手册",
     "nav.keyboard": "键盘",
     "nav.server": "获取服务器",
     "nav.client": "获取客户端",
@@ -980,6 +981,11 @@
     "cli.nativeWhy": "FreeRDP 自己的 Windows、macOS 和 Linux 客户端，由发布工具包构建，附带 RDP Kit Client：一个保存你的连接的窗口。其他 RDP 客户端也都可以用，包括 Windows 自带的远程桌面连接。",
     "cli.fallback": "适合你电脑的文件：",
 
+    // ---- manual.html: its frame; the parts' names stand in the page, in each language
+    "manual.pageTitle": "手册 · FreeRDP Web",
+    "manual.lead": "四个部分，每部分只有几页，都是 PDF 文件，会在新标签页中打开。",
+    "manual.others": "其他语言",
+
     // ---- install.html and install.js
     "inst.pageTitle": "安装 FreeRDP Web",
     "inst.title": "把 FreeRDP Web 安装为应用",
@@ -1104,6 +1110,7 @@
     "soul.alpha": "いまは毎日使う 1 人のために作られています。Linux x86_64 が必要で、中国語や日本語の入力メソッドはまだありません。中のアプリはクリップボードを読み、画面を撮ることができます。",
     "soul.films": "動画に映っているのは本物の Soul、バージョン 20261230.1 です。マウスとキーボードはスクリプトが操作しています。",
     "nav.safety": "安全とトンネル",
+    "nav.manual": "マニュアル",
     "nav.keyboard": "キーボード",
     "nav.server": "サーバーを入手",
     "nav.client": "クライアントを入手",
@@ -2019,6 +2026,11 @@
     "cli.nativeWhy": "Windows・macOS・Linux 向けの FreeRDP 純正クライアントです。リリースキットがビルドしたもので、接続先を保存しておけるウィンドウ RDP Kit Client が付属します。ほかの RDP クライアントも使えます。Windows 標準のリモート デスクトップ接続もその一つです。",
     "cli.fallback": "お使いのコンピューター向けのファイル：",
 
+    // ---- manual.html: its frame; the parts' names stand in the page, in each language
+    "manual.pageTitle": "マニュアル · FreeRDP Web",
+    "manual.lead": "4 つの部分に分かれた、それぞれ数ページの PDF です。新しいタブで開きます。",
+    "manual.others": "ほかの言語",
+
     // ---- install.html and install.js
     "inst.pageTitle": "FreeRDP Web をインストール",
     "inst.title": "FreeRDP Web をアプリとしてインストール",
@@ -2143,6 +2155,7 @@
     "soul.alpha": "Fait pour l’instant pour un seul utilisateur quotidien. Il lui faut Linux x86_64, et il n’a pas encore de méthode de saisie pour le chinois ou le japonais. Ses applications peuvent lire le presse-papiers et photographier l’écran.",
     "soul.films": "Les films montrent le vrai Soul, version 20261230.1 ; un script déplace la souris et tape.",
     "nav.safety": "Sécurité et tunnels",
+    "nav.manual": "Manuel",
     "nav.keyboard": "Clavier",
     "nav.server": "Obtenir un serveur",
     "nav.client": "Obtenir un client",
@@ -3057,6 +3070,11 @@
     "cli.native": "Un client natif",
     "cli.nativeWhy": "Le client de FreeRDP lui-même pour Windows, macOS et Linux, compilé par le kit de publication, avec RDP Kit Client, une fenêtre qui conserve vos connexions. Tout autre client RDP fonctionne aussi, y compris la Connexion Bureau à distance de Windows.",
     "cli.fallback": "Les fichiers pour votre ordinateur : ",
+
+    // ---- manual.html: its frame; the parts' names stand in the page, in each language
+    "manual.pageTitle": "Manuel · FreeRDP Web",
+    "manual.lead": "Quatre parties de quelques pages chacune, en PDF. Elles s’ouvrent dans un nouvel onglet.",
+    "manual.others": "Dans d’autres langues",
 
     // ---- install.html and install.js
     "inst.pageTitle": "Installer FreeRDP Web",

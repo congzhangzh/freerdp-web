@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title data-i18n="manual.pageTitle">Manual · FreeRDP Web</title>
+<link rel="icon" href="icon-256.png" type="image/png">
+<link rel="stylesheet" href="ui.css">
+<script src="theme.js"></script>
+<script src="i18n.js"></script>
+</head>
+<body>
+<main class="help">
+  <header class="top">
+    <a class="brand" href="index.html"><img src="icon-256.png" alt="" width="28" height="28">FreeRDP Web</a>
+    <nav aria-label="Help" data-i18n-attr="aria-label:nav.help">
+      <a class="tab" href="index.html" data-i18n="nav.connect">Connect</a>
+      <a class="tab" href="index.html#intro" data-i18n="nav.intro">▶ Demos</a>
+      <a class="tab" href="soul.html" data-i18n="nav.soul">Soul Desktop</a>
+      <a class="tab" href="server.html" data-i18n="nav.server">Get a server</a>
+      <a class="tab" href="client.html" data-i18n="nav.client">Get a client</a>
+      <span class="nav-break" aria-hidden="true"></span>
+      <a href="safety.html" data-i18n="nav.safety">Safety and tunnels</a>
+      <a href="manual.html" aria-current="page" data-i18n="nav.manual">Manual</a>
+      <a href="keyboard.html" data-i18n="nav.keyboard">Keyboard</a>
+      <a href="release-notes.html" data-i18n="nav.notes">Release notes</a>
+      <a href="story.html" data-i18n="nav.story">Story</a>
+      <a href="https://github.com/congzhangzh/freerdp-web" target="_blank" rel="noopener" title="The source, issues and releases" data-i18n-attr="title:nav.githubTitle">GitHub</a>
+      <label class="lang-pick"><span class="lang-label" aria-hidden="true">🌐 <span data-i18n="nav.language">Language</span></span><select id="lang" aria-label="Language" data-i18n-attr="aria-label:nav.language"><option value="auto" data-i18n="lang.auto">Auto</option><option value="en" lang="en">English</option><option value="zh" lang="zh-Hans">中文</option><option value="ja" lang="ja">日本語</option><option value="fr" lang="fr">Français</option></select></label>
+      <label><span class="sr-only" data-i18n="nav.theme">Theme</span><select id="theme" aria-label="Theme" data-i18n-attr="aria-label:nav.theme"><option value="system" data-i18n="theme.system">System</option><option value="light" data-i18n="theme.light">Light</option><option value="dark" data-i18n="theme.dark">Dark</option></select></label>
+    </nav>
+  </header>
+  <h1 data-i18n="nav.manual">Manual</h1>
+  <p class="lead" data-i18n="manual.lead">Four parts, a few pages each, as PDF files. They open in a new tab.</p>
+
+  <!-- The manual's PDFs (manual/<part>.<language>.pdf) are made from the release kit's sources and served by this
+       site. The page's language comes first: data-i18n-only shows its list here, and the other three below. An
+       English load runs no apply(), so "hidden" is written on what English does not show. -->
+  <dl class="manual" lang="en" data-i18n-only="en">
+    <dt><a href="manual/user.en.pdf" target="_blank" rel="noopener">User</a></dt><dd>Connect, work, change something while you are connected, get help.</dd>
+    <dt><a href="manual/admin.en.pdf" target="_blank" rel="noopener">Administrator</a></dt><dd>Install the server, set it up, keep it running, remove it.</dd>
+    <dt><a href="manual/security.en.pdf" target="_blank" rel="noopener">Security</a></dt><dd>What is protected, how, and where it ends. Read its first page before you open a server to a network.</dd>
+    <dt><a href="manual/performance.en.pdf" target="_blank" rel="noopener">Performance</a></dt><dd>What makes it quick, what to change when it is slow, and what we measured.</dd>
+  </dl>
+  <dl class="manual" lang="zh-Hans" data-i18n-only="zh" hidden>
+    <dt><a href="manual/user.zh.pdf" target="_blank" rel="noopener">用户</a></dt><dd>连接、使用、在连接期间更改设置、求助。</dd>
+    <dt><a href="manual/admin.zh.pdf" target="_blank" rel="noopener">管理员</a></dt><dd>安装服务器、设置、日常运行、卸载。</dd>
+    <dt><a href="manual/security.zh.pdf" target="_blank" rel="noopener">安全</a></dt><dd>保护什么、怎样保护、到哪里为止。在把服务器开放给某个网络之前，请先读它的第一页。</dd>
+    <dt><a href="manual/performance.zh.pdf" target="_blank" rel="noopener">性能</a></dt><dd>快在哪里、觉得慢时怎么调、我们测到了什么。</dd>
+  </dl>
+  <dl class="manual" lang="ja" data-i18n-only="ja" hidden>
+    <dt><a href="manual/user.ja.pdf" target="_blank" rel="noopener">ユーザー</a></dt><dd>接続する、使う、接続中に設定を変える、困ったときは。</dd>
+    <dt><a href="manual/admin.ja.pdf" target="_blank" rel="noopener">管理者</a></dt><dd>サーバーのインストール、設定、日々の運用、アンインストール。</dd>
+    <dt><a href="manual/security.ja.pdf" target="_blank" rel="noopener">セキュリティ</a></dt><dd>何を、どう守り、どこまでなのか。サーバーをネットワークに公開する前に、最初のページを読んでください。</dd>
+    <dt><a href="manual/performance.ja.pdf" target="_blank" rel="noopener">性能</a></dt><dd>速さの理由、遅いときに変えること、測定した結果。</dd>
+  </dl>
+  <dl class="manual" lang="fr" data-i18n-only="fr" hidden>
+    <dt><a href="manual/user.fr.pdf" target="_blank" rel="noopener">Utilisateur</a></dt><dd>Se connecter, travailler, changer un réglage en cours de session, obtenir de l’aide.</dd>
+    <dt><a href="manual/admin.fr.pdf" target="_blank" rel="noopener">Administrateur</a></dt><dd>Installer le serveur, le régler, le faire tourner, le désinstaller.</dd>
+    <dt><a href="manual/security.fr.pdf" target="_blank" rel="noopener">Sécurité</a></dt><dd>Ce qui est protégé, comment, et jusqu’où. Lisez sa première page avant d’ouvrir un serveur à un réseau.</dd>
+    <dt><a href="manual/performance.fr.pdf" target="_blank" rel="noopener">Performances</a></dt><dd>Ce qui le rend rapide, quoi changer quand il est lent, et ce que nous avons mesuré.</dd>
+  </dl>
+
+  <h2 data-i18n="manual.others">In other languages</h2>
+  <p class="manual-other" lang="en" data-i18n-only="zh ja fr" hidden><b>English</b>
+    <a href="manual/user.en.pdf" target="_blank" rel="noopener">User</a>
+    <a href="manual/admin.en.pdf" target="_blank" rel="noopener">Administrator</a>
+    <a href="manual/security.en.pdf" target="_blank" rel="noopener">Security</a>
+    <a href="manual/performance.en.pdf" target="_blank" rel="noopener">Performance</a></p>
+  <p class="manual-other" lang="zh-Hans" data-i18n-only="en ja fr"><b>中文</b>
+    <a href="manual/user.zh.pdf" target="_blank" rel="noopener">用户</a>
+    <a href="manual/admin.zh.pdf" target="_blank" rel="noopener">管理员</a>
+    <a href="manual/security.zh.pdf" target="_blank" rel="noopener">安全</a>
+    <a href="manual/performance.zh.pdf" target="_blank" rel="noopener">性能</a></p>
+  <p class="manual-other" lang="ja" data-i18n-only="en zh fr"><b>日本語</b>
+    <a href="manual/user.ja.pdf" target="_blank" rel="noopener">ユーザー</a>
+    <a href="manual/admin.ja.pdf" target="_blank" rel="noopener">管理者</a>
+    <a href="manual/security.ja.pdf" target="_blank" rel="noopener">セキュリティ</a>
+    <a href="manual/performance.ja.pdf" target="_blank" rel="noopener">性能</a></p>
+  <p class="manual-other" lang="fr" data-i18n-only="en zh ja"><b>Français</b>
+    <a href="manual/user.fr.pdf" target="_blank" rel="noopener">Utilisateur</a>
+    <a href="manual/admin.fr.pdf" target="_blank" rel="noopener">Administrateur</a>
+    <a href="manual/security.fr.pdf" target="_blank" rel="noopener">Sécurité</a>
+    <a href="manual/performance.fr.pdf" target="_blank" rel="noopener">Performances</a></p>
+
+  <p><a href="index.html" data-i18n="back">Back to FreeRDP Web</a></p>
+</main>
+</body>
+</html>

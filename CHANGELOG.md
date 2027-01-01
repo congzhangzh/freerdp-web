@@ -25,6 +25,8 @@ idle).
   still works on a server without our gateway.
 - The gateway box says how to have the server's certificate checked from the first connection: the link that
   `uvx rdp-kit-server link` prints names it.
+- **Manual** in the menu: the manual's four parts (User, Administrator, Security, Performance) as PDFs in English, Chinese,
+  Japanese and French, the page's language first. The site serves them itself (`web/manual/`), and they open in a new tab.
 
 ## 20270101.2
 

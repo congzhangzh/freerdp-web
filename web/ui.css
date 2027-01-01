@@ -453,6 +453,13 @@ body.session #logPanel:not([open]) { display:none; }
 .help td code, .help li code { overflow-wrap:anywhere; }
 .help .ok { color:#2e7d32; } .help .bad { color:var(--caution); }
 .help td a { overflow-wrap:anywhere; }
+/* the manual (manual.html): the page's language as a list, the others a line each */
+.help .manual { margin:0; }
+.help .manual dt { margin-top:14px; font-size:17px; font-weight:600; }
+.help .manual dd { margin:2px 0 0; color:var(--muted); }
+.help .manual-other:not([hidden]) { display:flex; flex-wrap:wrap; gap:4px 16px; margin:8px 0; }
+.help .manual-other b { min-width:5em; }
+@media (max-width:600px) { .help .manual-other b { flex-basis:100%; } }
 /* Get a server (server.js): a card per distribution; a long command wraps inside its box */
 .help pre.wrap { white-space:pre-wrap; overflow-wrap:anywhere; }
 /* tabs: links, one panel shown (server.js) */
