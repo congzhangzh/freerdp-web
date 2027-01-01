@@ -24,7 +24,7 @@
     old: ["hub.old", "This link is too old. Make a new one at the hub."],
     unknown: ["hub.unknown", "The hub doesn't know this link. Make a new one at the hub."],
     removed: ["hub.removed", "This browser was removed from the hub."],
-    noAnswer: ["hub.noAnswer", "The hub doesn't answer. It may be off, your network may block UDP, or it is not the hub you joined. The desktop app on Linux can also use TCP."],
+    noAnswer: ["hub.noAnswer", "The hub doesn't answer. It may be off, your network may block UDP, or it is not the hub you joined. The desktop app on Linux and Mac can also use TCP."],
     noWebTransport: ["hub.noWebTransport", "This browser can't use the hub: it has no WebTransport."],
     off: ["hub.off", "{name} is off."],
     refused: ["hub.refused", "The hub couldn't let this browser in. The hub's own messages say why."],
@@ -342,7 +342,8 @@
   const JOIN_OVER = ["used", "old", "unknown"];   // such a link will never work again
   const hubOf = (link) => { try { return parse(link).address; } catch (e) { return ""; } };
   // before anything else of the page runs: the code must not stay in the address line, or in a picture of it
-  if (/^#hub=/.test(location.hash)) { sessionStorage.setItem(LINK, location.hash); history.replaceState(null, "", location.pathname + location.search); }
+  // (and the demos stay shut, as with a server's link: splash.js)
+  if (/^#hub=/.test(location.hash)) { sessionStorage.setItem(LINK, location.hash); sessionStorage.setItem("freerdp-web-from-link", "1"); history.replaceState(null, "", location.pathname + location.search); }
   document.addEventListener("DOMContentLoaded", panel);
   root.FreeRDPHub = { join, leave, list, ask, trust, idOf, astray, socketClass, numbers };
 })(window);
