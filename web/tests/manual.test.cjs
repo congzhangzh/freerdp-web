@@ -1,4 +1,5 @@
-// The manual: one booklet for each of four languages is a file of this site, and manual.html leads to each of them
+// The manual (one booklet in each of four languages) and the solution book (one short booklet for each problem, in five:
+// Traditional Chinese too) are files of this site, and manual.html leads to each of them
 const {test} = require("node:test");
 const assert = require("node:assert/strict");
 const {readdirSync, readFileSync} = require("node:fs");
@@ -7,10 +8,11 @@ const I = require("../i18n.js");
 const web = join(__dirname, "..");
 const read = (f) => readFileSync(join(web, f), "utf8");
 const file = (l) => `freerdp-all-in-one-manual.${l}.pdf`;
+const solution = (l) => `freerdp-all-in-one-solution-home.${l}.pdf`;
 const page = read("manual.html");
 
-test("four PDFs and nothing else, each a whole PDF that names no author and no folder", () => {
-  const want = I.LANGS.map(file).sort();
+test("the booklets and nothing else, each a whole PDF that names no author and no folder", () => {
+  const want = [...I.LANGS.map(file), ...[...I.LANGS, "zh-Hant"].map(solution)].sort();
   assert.deepEqual(readdirSync(join(web, "manual")).sort(), want);
   for (const f of want) {
     const s = readFileSync(join(web, "manual", f), "latin1");
@@ -19,15 +21,26 @@ test("four PDFs and nothing else, each a whole PDF that names no author and no f
   }
 });
 test("each language: its booklet with the four parts named when the page is in it, and below when it is not", () => {
-  const blocks = [...page.matchAll(/<(dl|p) class="manual(?:-other)?" lang="([\w-]+)" data-i18n-only="([^"]+)"( hidden)?>([\s\S]*?)<\/\1>/g)];
+  const blocks = [...page.matchAll(/<(dl|p) class="manual(?:-other)?" lang="(en|zh-Hans|ja|fr)" data-i18n-only="([^"]+)"( hidden)?>([\s\S]*?)<\/\1>/g)];
   assert.equal(blocks.length, 8);
   for (const lang of I.LANGS) {
     const shown = blocks.filter((b) => b[3].split(" ").includes(lang));
-    const links = shown.map((b) => [...b[5].matchAll(/href="manual\/([^"]+)"/g)].map((m) => m[1]));
+    const links = shown.map((b) => [...b[5].matchAll(/href="manual\/([^"]*-manual[^"]*)"/g)].map((m) => m[1]));
     assert.equal(shown[0][1], "dl", lang);
     assert.equal(shown[0][5].match(/<dd><b>/g).length, 4, lang);
     assert.deepEqual(links, [lang, ...I.LANGS.filter((l) => l !== lang)].map((l) => [file(l)]), lang);
     // an English load runs no apply(): "hidden" is in the HTML on what English does not show
+    for (const b of blocks) if (lang === "en") assert.equal(Boolean(b[4]), !shown.includes(b), b[0].slice(0, 80));
+  }
+});
+test("the solution book: the page's language first, every other one below, Traditional Chinese always", () => {
+  const blocks = [...page.matchAll(/<(dl|p) class="manual(?: solution|-other)" lang="([\w-]+)" data-i18n-only="([^"]+)"( hidden)?>([\s\S]*?)<\/\1>/g)];
+  assert.equal(blocks.length, 9);
+  for (const lang of I.LANGS) {
+    const shown = blocks.filter((b) => b[3].split(" ").includes(lang));
+    const links = shown.map((b) => b[5].match(/href="manual\/([^"]*solution[^"]*)"/)[1]);
+    assert.equal(shown[0][1], "dl", lang);
+    assert.deepEqual(links, [lang, ...I.LANGS.filter((l) => l !== lang), "zh-Hant"].map(solution), lang);
     for (const b of blocks) if (lang === "en") assert.equal(Boolean(b[4]), !shown.includes(b), b[0].slice(0, 80));
   }
 });

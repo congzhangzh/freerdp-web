@@ -15,6 +15,12 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20270102.4
+
+- **A solution book: one problem, one short booklet.** The first part is *my home computer*: reach your own computer at home
+  from a laptop or a phone, through a hub that runs on that same computer, step by step, with its limits. In English, Simplified
+  and Traditional Chinese, Japanese and French, under **Manual** in the menu (`web/manual/freerdp-all-in-one-solution-home.*.pdf`).
+
 ## 20270102.3
 
 - **Manual: the cover shows the release it comes with,** `v20270102.3`, in all four languages. The booklets in 20270102.1 and

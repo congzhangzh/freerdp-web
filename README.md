@@ -11,6 +11,11 @@ open source under the Apache License 2.0.
 [Connect](#connect) · [Demos](#demos) · [Safety](#safety) · [Release notes](CHANGELOG.md) ·
 [Release kit](https://github.com/congzhangzh/rdp-release-kit)
 
+📖 **[The manual](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-manual.en.pdf)**: one booklet. Also in [中文](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-manual.zh.pdf) · [日本語](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-manual.ja.pdf) · [français](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-manual.fr.pdf).
+
+🧭 **[Solution 1: my home computer](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-solution-home.en.pdf)**: reach it from your laptop or phone, step by step. Also in
+[中文](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-solution-home.zh.pdf) · [繁體中文](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-solution-home.zh-Hant.pdf) · [日本語](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-solution-home.ja.pdf) · [français](https://github.com/congzhangzh/freerdp-web/blob/main/web/manual/freerdp-all-in-one-solution-home.fr.pdf).
+
 <table>
 <tr>
 <td width="50%"><a href="https://congzhangzh.github.io/freerdp-web/#web-soul"><img src="docs/media/web-soul.webp" alt="Soul, our own Linux desktop, in a browser"></a><br>
@@ -207,7 +212,8 @@ and a priority (save bandwidth, or reduce server load); **Advanced** holds the t
 gateway, Direct TCP for the installed app, the passkey vault and free-form FreeRDP options. The help pages
 (`safety.html`, `manual.html`, `keyboard.html`, `server.html`, `client.html`, and `install.html`, linked from
 `client.html`) sit next to it. **Manual** (`manual.html`) leads to the manual, one PDF booklet in each of four
-languages, which the site serves itself (`web/manual/`, made from the release kit's `docs/manual`). **Get a server** (`server.html`) lists FreeRDP's shadow
+languages, and to the solution book, one short booklet for each problem in five. The site serves them itself
+(`web/manual/`, made from the release kit's `docs/manual`). **Get a server** (`server.html`) lists FreeRDP's shadow
 servers first, which share a computer's own screen (Linux, Windows, a Mac), then the release
 kit's xrdp packages per distribution, and **Get a client** (`client.html`) the three ways to connect: this
 page, the installed app, and the kit's native clients with RDP Kit Client and its videos. Both read
