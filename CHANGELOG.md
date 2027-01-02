@@ -15,6 +15,11 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20270102.3
+
+- **Manual: the cover shows the release it comes with,** `v20270102.3`, in all four languages. The booklets in 20270102.1 and
+  20270102.2 still said 20270101.6. Nothing else in them changed.
+
 ## 20270101.6
 
 - **Manual: a search for a number finds it in the Japanese and Chinese booklets.** Their digits were full-width in the PDF's text, so a
