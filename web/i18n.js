@@ -986,7 +986,7 @@
     "manual.lead": "一本小册子，分四个部分，约 30 张小页，是一个 PDF 文件，会在新标签页中打开。",
     "manual.others": "其他语言",
     "manual.solutions": "方案手册",
-    "manual.solutionsLead": "一个问题，一本短短的小册子：从头到尾，一步一步。",
+    "manual.solutionsLead": "从你自己的处境开始：从头到尾，一步一步。每个方案都有自己的链接，可以单独转给别人。",
 
     // ---- install.html and install.js
     "inst.pageTitle": "安装 FreeRDP Web",
@@ -2032,8 +2032,8 @@
     "manual.pageTitle": "マニュアル · FreeRDP Web",
     "manual.lead": "4 つの部からなる、小さな約 30 ページの一冊の PDF です。新しいタブで開きます。",
     "manual.others": "ほかの言語",
-    "manual.solutions": "解決ブック",
-    "manual.solutionsLead": "一つの困りごとに、一冊の短い小冊子。最初から最後まで、一歩ずつ。",
+    "manual.solutions": "ソリューションブック",
+    "manual.solutionsLead": "あなたの場面から始めます。最初から最後まで、一歩ずつ。どの解決にも自分のリンクがあり、一つだけ人に渡せます。",
 
     // ---- install.html and install.js
     "inst.pageTitle": "FreeRDP Web をインストール",
@@ -3080,7 +3080,7 @@
     "manual.lead": "Un seul livret en quatre parties, environ 30 petites pages, en PDF. Il s’ouvre dans un nouvel onglet.",
     "manual.others": "Dans d’autres langues",
     "manual.solutions": "Le livre des solutions",
-    "manual.solutionsLead": "Un problème, un petit livret : tout le chemin, étape par étape.",
+    "manual.solutionsLead": "Partez de votre propre situation : tout le chemin, étape par étape. Chaque solution a son propre lien, pour la transmettre seule.",
 
     // ---- install.html and install.js
     "inst.pageTitle": "Installer FreeRDP Web",

@@ -15,6 +15,14 @@ How fast the client is, measured, and why: [20261025.1](#202610251), the JSPI bu
 35 % smaller download, connects about 30 % sooner, half the processor time or less while
 idle).
 
+## 20270102.5
+
+- **The solution book is whole: five solutions in one book.** My home computer, a server for the team, my family's computer, two
+  closed networks, a desktop in the cloud. It has a cover, a contents page with the lists of figures and tables, a first page that
+  leads from your situation to your solution, numbered drawings and tables, a list of words and sources. In five languages
+  (`web/manual/freerdp-all-in-one-solutions.*.pdf`, instead of the first part's `…-solution-home.*.pdf`). Each solution has its own
+  link, for example `manual/freerdp-all-in-one-solutions.en.pdf#solution-3`.
+
 ## 20270102.4
 
 - **A solution book: one problem, one short booklet.** The first part is *my home computer*: reach your own computer at home
